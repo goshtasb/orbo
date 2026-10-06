@@ -9,6 +9,7 @@ Durations are estimates for one developer plus Claude Code. Each milestone ends 
 | SP1 On-device models | Can small open models see the screen and talk fast and frugally enough? | Vision: Qwen3-VL 2B, SmolVLM2 2.2B. Text: Qwen3 1.7B/4B, SmolLM3 3B (all Apache 2.0, docs/plan/engines.md). llama.cpp on the Pixel 11 Pro XL; `model-bench` for CPU baselines | Meets nfr.md budgets; ADR-007 names the models |
 | SP2 Lock | Can we hold a kid in approved apps with no escapes? | Prototype launcher + pinning + DND; run lock-escape script with adults and 2 kids | Zero escapes on Pixel + 1 Samsung; list of OEM quirks |
 | SP3 Play policy (moved to pre-release) | Will Play accept accessibility-based child monitoring? | Internal-testing upload once a Play account exists (last step) | Accepted to internal track, or a documented fallback |
+| SP5 iOS screen visibility (ADR-009) | Can iOS Orbo read screens and step in? | ReplayKit broadcast + Vision OCR + brain in extension; Screen Time shields; test iPhone | ADR-009 exit criteria met, or iOS scope revised |
 | SP4 iOS entitlement | Will Apple grant Family Controls? | Submit the entitlement request now (long lead time) | Request filed; answer tracked |
 
 ## M1 — Foundations (≈ 2 weeks)
