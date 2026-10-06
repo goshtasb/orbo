@@ -5,7 +5,7 @@ import com.orbo.brain.PolicySource
 
 internal val GENERATED_POLICY = PolicySource(
     version = "1.1.0",
-    digest = "ed6fdd48d64677ca",
+    digest = "dcd8756eaa1ae982",
     categories = listOf("adult", "violence", "self_harm", "hate_bullying", "stranger_contact", "purchase", "substances_weapons", "gambling", "scary", "leaving_app"),
     action = mapOf(
         "adult" to mapOf("little" to "step_in_flag", "big" to "step_in_flag"),

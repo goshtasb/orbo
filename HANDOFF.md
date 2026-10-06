@@ -18,8 +18,8 @@ visual design and the working brain engine. It is the `dev` branch of the privat
 | Area | State | Evidence |
 | --- | --- | --- |
 | Brain (deterministic guardrail engine) | Built in Python (reference) and Kotlin Multiplatform; golden parity | `brain-lab/tests` (22 pass), `brain/src/commonTest` (493 golden cases, run with a local kotlinc) |
-| Gradle build `./gradlew :brain:jvmTest` | **Never run** | Verify first |
-| CI (`.github/workflows/`) | **Never run green** | First push 2026-10-06; fix whatever fails |
+| Gradle build `./gradlew :brain:jvmTest` | Passes locally (2026-10-06, JDK 17, Gradle 8.10.2): 7 tests, 493 golden cases | `brain/build/test-results/jvmTest/` |
+| CI (`.github/workflows/`) | **Never run green** | First PR 2026-10-06 (`feature/m1-prove-build`); fix whatever fails |
 | Android app (`android/`) | Not started | — |
 | Relay (`relay/`) | Not started; contract written | `docs/contracts/relay-api.md` |
 | On-device models | Designed; none chosen, downloaded or benchmarked | `docs/ml/`, Spike SP1 |

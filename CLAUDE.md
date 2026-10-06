@@ -57,7 +57,7 @@ FORBIDDEN: "it does not exist." REQUIRED: "I did not find it in <named scope>."
 ## COMMANDS
 python3 scripts/check_standards.py            # standards gate (whole repo)
 python3 scripts/gen_brain.py                  # regenerate Kotlin policy + golden fixtures after ANY data change
-cd brain-lab && python -m pytest -q          # reference brain tests
-cd brain-lab && python -m orbo_brain.evaluate   # eval report
-./gradlew :brain:jvmTest                      # Kotlin brain: unit + golden parity
+cd brain-lab && python3 -m pytest -q         # reference brain tests
+cd brain-lab && python3 -m orbo_brain.evaluate  # eval report
+./gradlew :brain:jvmTest                      # Kotlin brain: unit + golden parity (JDK 17: docs/onboarding/dev-setup.md)
 # android/ and relay/ commands are added with those modules.
