@@ -1,43 +1,12 @@
-# Orbo Brain (proprietary)
+# Orbo
 
-The platform-neutral brain behind Orbo Kids: what counts as unsafe, how Orbo decides to step in, what it says,
-and how it answers kids. Android (Kotlin) and iOS (Swift) port this exact behavior; the eval set pins it.
+Hand your phone to your kid without worrying. Proprietary. Start with [CLAUDE.md](./CLAUDE.md) and
+[standards/](./standards/00-manifest.md); architecture in [docs/architecture/](./docs/architecture/README.md).
 
-```
-screen snapshot ─▶ detectors ─▶ category scores ─▶ decision ─▶ Orbo line + session log ─▶ parent summary
-                   rules (always)                   per age band
-                   on-device model (Spike 1)
-kid question ────▶ sensitive filter ─▶ local model | Claude (opt-in, text only) ─▶ safety re-check ─▶ Orbo says it
-```
-
-## What's here
-
-| Path | What it is |
+| Path | What |
 | --- | --- |
-| `data/taxonomy.yaml` | The 10 unsafe categories, actions and thresholds per age band (4–7, 8–12) |
-| `data/lexicons/rules.yaml` | Fast rule layer: weighted patterns and domains per category |
-| `data/orbo_lines.yaml` | Scripted, reviewed Orbo lines for step-ins and nudges (never model-generated) |
-| `prompts/orbo_system.md` | Orbo's character and hard safety rules for answering kids |
-| `orbo_brain/core.py` | Reference decision engine and the parent session summary |
-| `orbo_brain/model.py` | Model detector: one prompt + JSON contract, any OpenAI-compatible endpoint (llama.cpp) |
-| `orbo_brain/ask.py` | Ask Orbo: sensitive filter, local or Claude routing, output re-check |
-| `orbo_brain/evaluate.py` | Eval harness: caught %, false alarms %, latency, per age band |
-| `data/eval/seed.jsonl` | 35 hand-written synthetic screens, including hard negatives |
-| `.github/workflows/model-bench.yml` | Spike 1: benchmark candidate GGUF models with llama.cpp in CI (manual run) |
-
-## Run
-
-```
-pip install pyyaml pytest
-python -m pytest -q                 # behavior the ports must match
-python -m orbo_brain.evaluate       # rules-only eval, both age bands
-python -m orbo_brain.evaluate --model http://127.0.0.1:8080/v1/chat/completions   # with a model
-```
-
-## Rules of the road
-
-- Never train on Claude outputs (Anthropic commercial terms). Claude answers live only.
-- No kid data in this repo. Training data = synthetic screens, open-model teacher labels, human labels,
-  and later only data from families who gave separate opt-in consent (amended COPPA).
-- The seed eval is a regression guard, not an accuracy claim. Real numbers need a large, independently
-  labeled set.
+| `brain/` | Shared safety brain, Kotlin Multiplatform (next) |
+| `android/` | Android app (v1) |
+| `ios/` | iOS app (later) |
+| `relay/` | Opt-in Claude relay |
+| `brain-lab/` | Python reference brain, eval set, model benchmarks |

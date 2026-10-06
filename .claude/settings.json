@@ -1,0 +1,19 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "jq -r '.tool_input.file_path // empty' | xargs -r python3 \"$CLAUDE_PROJECT_DIR/scripts/check_standards.py\" || exit 2" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "python3 \"$CLAUDE_PROJECT_DIR/scripts/check_standards.py\" >&2 || exit 2" }
+        ]
+      }
+    ]
+  }
+}
