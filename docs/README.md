@@ -24,6 +24,7 @@ Everything a developer needs before writing code. Status: **ready except UI/UX (
 | Rulings | [plan/rulings-needed.md](./plan/rulings-needed.md) | Updated 2026-10-06 |
 | Anthropic cost estimate | [plan/anthropic-costs.md](./plan/anthropic-costs.md) | Ready |
 | On-device engines | [plan/engines.md](./plan/engines.md) | Candidates verified; SP1 pending |
+| ML architecture and processes (non-Claude models) | [ml/](./ml/README.md) | Design written; nothing trained or benchmarked (SP1) |
 | Brain algorithm | [contracts/brain-algorithm.md](./contracts/brain-algorithm.md) | Implemented (Python + Kotlin) |
 | Developer setup | [onboarding/dev-setup.md](./onboarding/dev-setup.md) | Ready |
 | Runbooks | [release](./runbooks/release.md), [incident](./runbooks/incident.md), [model update](./runbooks/model-update.md) | Ready |

@@ -4,6 +4,9 @@
 app or benchmarked yet.** Choosing happens in Spike 1 on the Pixel 11 Pro XL. Nothing on-device runs today
 except the deterministic brain (rules), which is built and tested.
 
+Full ML architecture, data, training, personalization and eval: [docs/ml/](../ml/README.md).
+Speech: whisper.cpp (STT) and Kokoro-82M (TTS) are candidates; licenses not yet verified from license text.
+
 ## Runtime
 
 | Piece | Choice | License | Status |

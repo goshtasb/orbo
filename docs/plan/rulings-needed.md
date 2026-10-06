@@ -10,11 +10,14 @@ Ruled by Ashkan 2026-10-06: R1, R2, R4, R5, R6 accepted as recommended; R3 reope
 | R4 ✅ | Taxonomy sign-off | The 10 categories, each age band's action and threshold (`brain-lab/data/taxonomy.yaml`) | Approve as is, or mark changes | Policy v1.0.0 freeze |
 | R5 ✅ done (policy 1.1.0) | Leetspeak (`p0rn`, `s3x`) | (a) Global number-to-letter folding (breaks real numbers and prices). (b) Explicit rule variants for known evasions. | (b) | Rule authoring |
 | R6 ✅ | Default allowlist in setup | Start empty (parent picks every app) vs. suggested kid apps pre-checked | Empty, with a suggested list the parent taps to add | Setup UX |
+| R8 | Personalization bounds (docs/ml/personalization.md) | How far parent feedback can loosen soft categories | `loosen_max` 1,000 bp, `tighten_max` 2,000 bp; hard lines (adult, self_harm, stranger_contact) never loosen | Personalization build (after ADR-006) |
+| R9 | Model memory plan (docs/ml/model-architecture.md §3) | (A) one vision model for screens and answers; (B) separate text model loaded per question | (A), unless SP1 shows answers are too weak | SP1 scope |
+| R10 | Training budget | Rent GPUs only if SP1 misses a gate | Cap at $150 for v1; ask before opening any GPU account | Fine-tuning |
 | R7 | App id / package name | `com.orbo.app` placeholder (used by the brain as the launcher id) | Pick the final id before first Play upload (needs a domain you own) | Play internal testing |
 
 ## Open
 - **ADR-006** (deterministic guardrails, intelligent behavior): confirm or amend.
-- **R7** final app id.
+- **R7** final app id. **R8–R10** ML defaults (docs/ml/).
 - **UI/UX** approval.
 - **Anthropic account**: cost estimate in [anthropic-costs.md](./anthropic-costs.md); connect when you approve.
 - **Apple Family Controls** entitlement request (long lead time; only needed for iOS).

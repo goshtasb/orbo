@@ -24,6 +24,15 @@ StepInEvent     { sessionId: UUID, at: Instant, action: nudge|step_in|step_in_fl
 SensitiveFlag   { sessionId: UUID, at: Instant, kind: sensitive_question }   // never the question itself
 ```
 
+Proposed with ADR-006 (not built; see [personalization.md](../ml/personalization.md) §4):
+
+```text
+KidAdaptation   { profileId: UUID, offsets: Map<Category, Int /*bp*/>, interests: List<String(≤20)>(≤5),
+                  readingLevel: early|fluent|strong?, updatedAt: Instant }
+AdaptationChange{ profileId: UUID, at: Instant, category: Category, from: Int, to: Int,
+                  cause: too_strict|missed|slider|reset }
+```
+
 Not modeled on purpose: screen text, URLs visited, questions, answers, audio, images, contacts, location.
 
 ## Parental rights (COPPA)
