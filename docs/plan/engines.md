@@ -22,8 +22,8 @@ Speech: whisper.cpp (STT) and Kokoro-82M (TTS) are candidates; licenses not yet 
 | Talk to the kid (text) | Qwen3 1.7B or 4B | 1.7B / 4B | Apache 2.0 | [Simon Willison on Qwen 3](https://simonwillison.net/2025/Apr/29/qwen-3/) |
 | Talk to the kid (text) | SmolLM3 3B | 3B | Apache 2.0 | [EU Open Source AI Index](https://osai-index.eu/model/smollm) |
 
-| Asking for / sharing personal info (text) | Roblox PII Classifier (A3) | 0.6B (XLM-RoBERTa-Large fine-tune) | Declared `license: apache-2.0` in the model card metadata; **no LICENSE file in the repo** (HTTP 404 on `raw/main/LICENSE`, checked 2026-10-06). Base model FacebookAI/xlm-roberta-large: see note | [model card](https://huggingface.co/Roblox/roblox-pii-classifier) |
-| Slow grooming over a conversation (text) | Roblox Sentinel (A4) | library + sentence-transformer (e.g. all-MiniLM-L6-v2) | Apache License 2.0, full text in `LICENSE` (sha256 c71d239d…, read 2026-10-06) | [repo](https://github.com/Roblox/Sentinel) |
+| Asking for / sharing personal info (text) | Roblox PII Classifier (A3) | 0.6B (XLM-RoBERTa-Large fine-tune) | Declared `license: apache-2.0` in the model card metadata; **no LICENSE file in the repo** (HTTP 404 on `raw/main/LICENSE`, checked 2026-10-06). Base model FacebookAI/xlm-roberta-large declares `license: mit` in its card metadata (no LICENSE file either, checked 2026-10-06) | [model card](https://huggingface.co/Roblox/roblox-pii-classifier) |
+| Slow grooming over a conversation (text) | Roblox Sentinel (A4) | library + sentence-transformer (README uses all-MiniLM-L6-v2) | Apache License 2.0, full text in `LICENSE` (sha256 c71d239d…, read 2026-10-06); the embedding model's own license is not yet read | [repo](https://github.com/Roblox/Sentinel) |
 
 A3/A4 are SP1 benchmark entries, not v1 commitments: each becomes a `Detector` that adds evidence into
 `stranger_contact`, capped by `model_cap_bp`, and ships only with a model card and an eval report. Before any use,
