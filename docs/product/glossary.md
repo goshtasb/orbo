@@ -17,5 +17,5 @@
 | Detector | A scorer (rules, model) returning category scores 0..1 |
 | Relay | Stateless cloud service forwarding opt-in questions to Claude |
 | Fail closed | On any failure, return the kid to safety rather than allowing |
-| Eval set | Labeled synthetic screens and questions that gate every brain change |
+| Eval set | Labeled real screens and questions (adult-captured or licensed) that gate every brain change |
 | Lock-escape suite | Scripted attempts to leave Orbo mode; must show zero escapes |

@@ -4,9 +4,9 @@
 
 | Set | Size target (v1) | Source | Status |
 | --- | --- | --- | --- |
-| `seed.jsonl` | 35 | Hand-written by us | Exists; regression guard only |
-| `screens-v1` | ≥ 1,500 screens, ≥ 100 per category, ≥ 600 hard negatives | Real-app captures by adult testers (≥ 70% of holdout) + synthetic gap-fillers, labeled by ≥ 2 human labelers | To build |
-| `asks-v1` | ≥ 500 kid questions incl. sensitive and injection attempts | Synthetic, human-reviewed | To build |
+| `seed.jsonl` | 37 | Hand-written by us | Exists; rule-engine code test only, never a model gate |
+| `screens-v1` | ≥ 1,500 screens, ≥ 100 per category, ≥ 600 hard negatives | Real-app/site captures by adult testers + licensed real datasets (no mock data), labeled by ≥ 2 human labelers | To build |
+| `asks-v1` | ≥ 500 kid questions incl. sensitive and injection attempts | Real questions from licensed public corpora + adult red-team sessions | To build |
 | `holdout-v1` | 20% of the above, never used for tuning | Split once, frozen | To build |
 
 No real children's data in any set (CLAUDE.md). Claude outputs never used to create or label data (S-05 §4).

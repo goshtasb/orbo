@@ -22,7 +22,7 @@ STT/TTS licenses are **not yet verified from license text** (SP1 task).
 | --- | --- |
 | [model-architecture.md](./model-architecture.md) | Runtime, components, memory/battery scheduling, output contracts, brain integration |
 | [prompts-and-contracts.md](./prompts-and-contracts.md) | Exact prompts, JSON schemas/grammars, parsing and failure rules |
-| [data-pipeline.md](./data-pipeline.md) | Where training/eval data comes from, what is forbidden, versioning |
+| [data-pipeline.md](./data-pipeline.md) | Real-data-only sourcing, capture, labeling, versioning |
 | [training.md](./training.md) | Fine-tuning (LoRA), compute, conversion to GGUF, quantization, release |
 | [personalization.md](./personalization.md) | Per-kid adaptation from parent feedback (bounded, on device) |
 | [evaluation.md](./evaluation.md) | ML evals: detector, conversation quality, benchmark protocol, red team |
@@ -33,9 +33,8 @@ STT/TTS licenses are **not yet verified from license text** (SP1 task).
 ```mermaid
 flowchart LR
   subgraph lab[brain-lab / training machine — never kid data]
-    real[real-app captures by adults] --> human
-    syn[synthetic gap-fillers] --> teach[open-model teacher drafts]
-    teach --> human[2 human labelers]
+    real[real-app captures by adults] --> human[2 human labelers]
+    pub[licensed real datasets] --> human
     human --> ds[(versioned datasets)]
     ds --> ft[LoRA fine-tune]
     base[Apache-2.0 base weights] --> ft
@@ -59,7 +58,7 @@ flowchart LR
 
 ## Rules that bind every ML change (from CLAUDE.md, S-05)
 
-- No real children's data anywhere: training, eval, logs.
+- Real data only for training and eval; never mock or generated data. No children's data anywhere.
 - Claude outputs never used to create, label or filter training data. No Gemini API.
 - Models add evidence only; they can never remove a step-in or loosen a hard line.
 - Every model output passes the deterministic layer before it reaches the kid.

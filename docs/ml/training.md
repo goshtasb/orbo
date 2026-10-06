@@ -64,7 +64,6 @@ the fp16 checkpoint.
 | --- | --- | --- | --- |
 | LoRA on 2B VLM, ~2k items × 2 epochs | 1× H100 80 GB (rented) | 1–2 h | ~$3–$6 |
 | LoRA on 4B text model | 1× H100 | 1–2 h | ~$3–$6 |
-| Teacher drafting (~3k items, 30B-class open model) | 1× H100 | 3–6 h | ~$5–$15 |
 | Hyperparameter sweep (8 runs) | 1× H100 | 8–16 h | ~$15–$40 |
 
 Rental price used: ~$1.4–$2.4 per H100-hour seen at GPU clouds in Oct 2026 web search (not a quote; check

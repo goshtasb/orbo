@@ -36,7 +36,8 @@ FORBIDDEN: "it does not exist." REQUIRED: "I did not find it in <named scope>."
 ## ENVIRONMENTS — NON-NEGOTIABLE
 - Branches: `dev` = development, `main` = release. PUSH TO `dev` ONLY. `main` needs Ashkan's written approval.
 - Relay: `relay-dev` for development; `relay-prod` only with written approval. State the target before deploying.
-- Never use real children's data in development, tests or evals. Synthetic data only.
+- Never use real children's data in development, tests or evals. Models train and are evaluated on REAL data
+  only (adult-captured real apps/sites, licensed real datasets); never mock or generated data (docs/ml/data-pipeline.md).
 
 ## CONVENTIONS
 - `standards/00-manifest.md` is the source of truth for how code is written. READ IT FIRST for any

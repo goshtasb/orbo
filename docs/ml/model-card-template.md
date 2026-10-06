@@ -20,7 +20,7 @@ with the reason, never blank.
 ## Data
 - Training datasets + versions (or "none"):
 - Provenance check passed (`check_data.py` report):
-- Confirm: no real children's data · no Claude/Gemini outputs · no sexual imagery
+- Confirm: no real children's data · no Claude/Gemini outputs · no sexual imagery · real data only (no mock/generated items)
 
 ## Evaluation (attach report path)
 - Holdout set versions:

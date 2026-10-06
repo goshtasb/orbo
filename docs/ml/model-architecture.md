@@ -99,7 +99,7 @@ failure as "no evidence" (vision) or "fallback line" (answers). Both paths are c
 
 1. Setup: parent chooses download (Wi-Fi default). Manifest fetched from `models.orbo.app`.
 2. Verify Ed25519 signature on manifest, then SHA-256 of each file. Fail → delete, retry, rules-only.
-3. Warm-up inference on a bundled synthetic screen; record load time locally (not sent).
+3. Warm-up inference on a bundled real captured screen; record load time locally (not sent).
 4. Update: new manifest version → download in background → verify → swap at next session start.
 5. Rollback: manifest lists `minVersion`; kill-switch flag in manifest disables the model (rules-only).
 

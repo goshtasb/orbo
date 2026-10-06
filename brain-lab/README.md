@@ -23,7 +23,7 @@ kid question ────▶ sensitive filter ─▶ local model | Claude (opt-i
 | `orbo_brain/model.py` | Optional model detector for experiments only (not part of the guarantee, ADR-005) |
 | `orbo_brain/ask.py` | Ask gate: deterministic routing and answer check (+ shell helpers for experiments) |
 | `orbo_brain/evaluate.py` | Eval harness: caught %, false alarms %, latency, per age band |
-| `data/eval/seed.jsonl` | 35 hand-written synthetic screens, including hard negatives |
+| `data/eval/seed.jsonl` | 37 hand-written rule-engine test cases (code tests, never model training or gates) |
 | `.github/workflows/model-bench.yml` | Spike 1: benchmark candidate GGUF models with llama.cpp in CI (manual run) |
 
 ## Run
@@ -38,7 +38,7 @@ python -m orbo_brain.evaluate --model http://127.0.0.1:8080/v1/chat/completions 
 ## Rules of the road
 
 - Never train on Claude outputs (Anthropic commercial terms). Claude answers live only.
-- No kid data in this repo. Training data = synthetic screens, open-model teacher labels, human labels,
-  and later only data from families who gave separate opt-in consent (amended COPPA).
+- No kid data in this repo. Models train and are evaluated on real data only: adult-captured real apps and
+  sites plus licensed real datasets, human-labeled (docs/ml/data-pipeline.md). Never mock or generated data.
 - The seed eval is a regression guard, not an accuracy claim. Real numbers need a large, independently
   labeled set.
