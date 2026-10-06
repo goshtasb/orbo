@@ -66,6 +66,10 @@ The rule layer decides every snapshot in ≤ 5 ms. The VLM runs **only** when al
 3. One of: rule score for any category is in the grey zone (> 0 and < threshold); visible text < 40
    characters (image-heavy screen); app is a browser or video app; 10 s since last VLM run on this app.
 4. Rate limit: ≤ 1 run per 2 s, ≤ 20 per minute. Battery saver on → ≤ 1 per 10 s.
+5. **Frame confirmation (requirement, A1 in docs/strategy/competitor-learnings.md; Ashkan 2026-10-06):** an
+   image category counts as evidence only when the model scores it above threshold on 2 of the last 3 frames of
+   the same screen (same app, perceptual hash within the change threshold). Window size and the 2-of-3 rule live in
+   brain data (`frame_confirm`, to add), not in code. Rules still act on the first frame.
 
 Result is asynchronous: rules answer first; the model result arrives later and can only escalate
 (`Detector` combine is monotonic). Step-in deadline stays ≤ 1.5 s p95 (nfr.md).

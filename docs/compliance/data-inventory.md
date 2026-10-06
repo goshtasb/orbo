@@ -36,6 +36,10 @@ current ourselves and revisit counsel when the company can justify it.
 - Google Play: `isMonitoringTool=child_monitoring`; accessibility disclosure and consent; Families policy
   data limits (no advertising ID, no persistent identifiers, no precise location) applied even if the app is
   listed for parents.
+- **Play accessibility disclosure (A6, before SP3):** write Orbo's AccessibilityService declaration form answers
+  and the in-app prominent disclosure modeled on the wording Play accepted for approved monitoring apps
+  (Bark, Qustodio); keep both texts in this folder (`play-accessibility-disclosure.md`, to write) and link them
+  from the SP3 upload checklist. The in-app disclosure is shown in P6 before the Accessibility permission.
 
 ## Open legal questions (self-research backlog)
 

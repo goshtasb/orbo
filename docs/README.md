@@ -23,6 +23,7 @@ Everything a developer needs before writing code. Status: **ready; UX approved 2
 | Eval specification | [quality/eval-spec.md](./quality/eval-spec.md) | Ready (datasets to build) |
 | Plan, spikes, backlog | [plan/milestones.md](./plan/milestones.md) | Ready |
 | Rulings | [plan/rulings-needed.md](./plan/rulings-needed.md) | Updated 2026-10-06 |
+| Competitor learnings (what we adopt, what we never copy) | [strategy/competitor-learnings.md](./strategy/competitor-learnings.md) | Ruled 2026-10-06; §3 binding |
 | Anthropic cost estimate | [plan/anthropic-costs.md](./plan/anthropic-costs.md) | Ready |
 | On-device engines | [plan/engines.md](./plan/engines.md) | Candidates verified; SP1 pending |
 | ML architecture and processes (non-Claude models) | [ml/](./ml/README.md) | Design written; nothing trained or benchmarked (SP1) |
