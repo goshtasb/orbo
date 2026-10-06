@@ -6,8 +6,8 @@ Everything lives on the phone, encrypted at rest (S-06 §5). The relay stores no
 
 | Store | Tech | Contents | Retention |
 | --- | --- | --- | --- |
-| `settings` | DataStore (Proto), Keystore-encrypted | Consent record, profiles, allowlists, cloud-help flag, policy version | Until parent deletes |
-| `summaries` | Room (SQLCipher or Keystore-wrapped) | Session rows + step-in event rows | 30 days default (parent can set 1–30) |
+| `settings` | Typed DataStore, JSON snapshot encrypted with a Keystore AES-GCM key (ADR-010, proposed) | Consent record, profiles, allowlists, cloud-help flag, policy version | Until parent deletes |
+| `summaries` | Same mechanism, own file (ADR-010; was "Room (SQLCipher)") | Session rows + step-in event rows + per-event parent feedback | 30 days default (parent can set 1–30) |
 | `model` | App-private files | GGUF model + signed manifest | Until replaced |
 | In memory only | — | Screen snapshots, audio, transcripts, questions, answers | Dropped after use |
 
@@ -19,8 +19,8 @@ KidProfile      { id: UUID, nickname: String(≤20), ageBand: little|big, allowl
                   cloudHelp: Boolean=false, sessionLimitMin: Int? }
 Session         { id: UUID, profileId: UUID, startedAt: Instant, endedAt: Instant?, appsUsed: Set<AppId>,
                   policyVersion: String, endReason: parent_exit|fail_closed|time_limit }
-StepInEvent     { sessionId: UUID, at: Instant, action: nudge|step_in|step_in_flag,
-                  category: String?, appId: AppId }
+StepInEvent     { id: UUID, sessionId: UUID, at: Instant, action: nudge|step_in|step_in_flag,
+                  category: String?, appId: AppId, feedback: fine|too_strict? }   // feedback: parent's P9 button
 SensitiveFlag   { sessionId: UUID, at: Instant, kind: sensitive_question }   // never the question itself
 ```
 
@@ -46,5 +46,5 @@ Not modeled on purpose: screen text, URLs visited, questions, answers, audio, im
 
 ## Migrations
 
-Room schema exported to `android/app/schemas/`; every version has a migration test. Never destructive
-migrations on `settings`.
+Each snapshot carries `schemaVersion`; a migration is a pure function `(oldJson) -> newSnapshot` with a test
+per version (ADR-010). Never destructive migrations on `settings`.

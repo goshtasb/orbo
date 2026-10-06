@@ -37,4 +37,14 @@
     <string name="a11y_orbo_speaking" formatted="false">Orbo is speaking</string>
     <string name="a11y_fingerprint" formatted="false">Touch the fingerprint sensor</string>
     <string name="a11y_back" formatted="false">Back</string>
+    <!-- NEW (engineering, Round 1 build) — PENDING COPY REVIEW: words the mock shows but the copy deck has no key for -->
+    <string name="rel_today" formatted="false">Today</string>
+    <string name="rel_yesterday" formatted="false">Yesterday</string>
+    <string name="minutes_short">%1$d min</string>
+    <string name="p9_subtitle">%1$s · %2$s–%3$s</string>
+    <string name="p8_no_sessions" formatted="false">No sessions yet</string>
+    <string name="a11y_last_session">Last session: %1$s</string>
+    <string name="a11y_orbo_waving" formatted="false">Orbo is waving</string>
+    <string name="a11y_kid_app">Open %1$s</string>
+    <string name="a11y_hold_to_hear">Hold to hear the name</string>
 </resources>
