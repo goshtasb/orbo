@@ -3,17 +3,22 @@
 Read first: [CLAUDE.md](../../CLAUDE.md), [standards/](../../standards/00-manifest.md),
 [compliance](../compliance/data-inventory.md) (every contributor must know the kid-data rules).
 
-## Toolchain (pin exact versions in the first M1 PR)
+## Toolchain (pinned 2026-10-06; versions verified on the first `:brain:jvmTest` run)
 
-| Tool | Use |
-| --- | --- |
-| JDK 17 | Android / KMP builds |
-| Android Studio (current stable) + SDK 35, NDK (for llama.cpp) | Android app, brain |
-| Kotlin 2.x with KMP plugin | `brain/` |
-| Xcode (current) | iOS framework builds (later) |
-| Python 3.12 | `brain-lab/` |
-| Node 20+ / Wrangler (if Cloudflare Workers) | `relay/` |
-| gitleaks | Local secret scan |
+| Tool | Version | Use |
+| --- | --- | --- |
+| JDK | 17 (CI: Temurin 17; macOS: `brew install openjdk@17`, 17.0.20.1 verified) | Android / KMP builds |
+| Gradle | 8.10.2 via `./gradlew` (never a system Gradle) | Build |
+| Kotlin | 2.1.0 (`build.gradle.kts`) with the Multiplatform plugin | `brain/` |
+| Android SDK | API 35 compile, min 29; NDK for llama.cpp (M1 PR pins exact numbers) | `android/` |
+| Xcode | current stable | iOS framework builds (later) |
+| Python | 3.12 in CI; 3.13.1 verified locally. PyYAML 6.0.3, pytest 8.4.1 | `brain-lab/`, `scripts/` |
+| Node / Wrangler | 20+ (if Cloudflare Workers) | `relay/` |
+| gitleaks | current | Local secret scan |
+
+macOS without a system JDK: `export JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home`
+before `./gradlew`. Without an SSH key, clone over HTTPS and set
+`git config credential.helper '!gh auth git-credential'` in the repo.
 
 ## First run
 

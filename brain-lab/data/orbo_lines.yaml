@@ -1,5 +1,5 @@
 # Scripted Orbo lines for step-ins and nudges: instant, reviewed, never model-generated.
-# One is picked at random per event; {app} = the approved app Orbo returns to.
+# Picked by session event index, never at random (brain-algorithm.md §5.5); {app} = the approved app Orbo returns to.
 # Original character voice. No shaming, no lectures, no scary words.
 
 step_in:

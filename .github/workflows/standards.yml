@@ -3,6 +3,10 @@ on:
   push:
     branches: [dev, main]
   pull_request:
+# gitleaks-action lists the PR's commits through the API; without this it fails with 403 (seen on PR #1).
+permissions:
+  contents: read
+  pull-requests: read
 jobs:
   gate:
     runs-on: ubuntu-latest

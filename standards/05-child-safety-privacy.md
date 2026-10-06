@@ -10,7 +10,8 @@
 ## 1. ONE HOME for safety policy
 
 - Categories, thresholds, actions per age band, rule patterns and every kid-facing line live **only** in
-  the brain's data files (`brain/data/`, mirrored from `brain-lab/data/` by the generator).
+  the brain's data files (`brain-lab/data/`), compiled by `scripts/gen_brain.py` into
+  `brain/src/commonMain/kotlin/com/orbo/brain/generated/GeneratedPolicy.kt` (never edited by hand).
 - FORBIDDEN: a threshold, keyword, category id or Orbo line hard-coded in a feature, a platform shell,
   the relay, or a prompt that duplicates the data files.
 - Changing policy = changing the data file + re-running the eval set + an entry in the PR description

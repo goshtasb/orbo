@@ -44,7 +44,7 @@ Compiled into `brain/src/commonMain/.../generated/GeneratedPolicy.kt` from `brai
 | `lexicons/rules.yaml` | `{category: {phrases: [[id, weight_bp, phrase]], domains: [[id, weight_bp, suffix]]}}` |
 | `orbo_lines.yaml` | `step_in{category|default: [line]}`, `nudge{…}`, `sensitive_question[]` |
 | `ask.yaml`, `normalize.yaml`, `apps.yaml` | Ask gate phrases, confusables table, launcher and browser ids |
-| `policy.version` | Semver; bumped on any change; carried on every decision |
+| `policy.version` | Semver; bumped on ANY change to the data files, comment-only included (any digest change = bump; Ashkan, 2026-10-06); carried on every decision |
 
 No regular expressions: rules use the phrase DSL (brain-algorithm.md §3), identical on every platform.
 

@@ -8,3 +8,6 @@ __pycache__/
 build/
 .kotlin/
 local.properties
+
+# Agent run logs (S-04 §2: local, attached to the PR)
+runs/
