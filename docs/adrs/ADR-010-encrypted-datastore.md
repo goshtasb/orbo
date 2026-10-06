@@ -1,8 +1,11 @@
 # ADR-010: One encrypted DataStore per store; no Room/SQLCipher in v1
 
 ## Status
-Proposed (2026-10-06, Claude Code during M1 step 4; needs Ashkan's confirmation). Implemented behind
-`ProfileRepository` / `SessionRepository` interfaces so a Room backend can replace it without touching features.
+Accepted (Ashkan, 2026-10-06) with conditions, all met in PR #3: (1) a test proves the 30-day purge
+(`SessionStoreTest`); (2) Keystore key loss wipes the stores and returns the parent to setup, never crashes,
+never allows (`StoreKeyLossTest`: unreadable file → empty snapshot → hand-off refused `consent_missing`);
+(3) a migration mechanism with a test exists now (`EncryptedJsonSerializer` `migrations`, `SnapshotMigrationTest`).
+Implemented behind `ProfileRepository` / `SummaryApi` so a Room backend could replace it without touching features.
 
 ## Context
 data-model.md listed `summaries` as "Room (SQLCipher or Keystore-wrapped)". Room cannot encrypt on its own:

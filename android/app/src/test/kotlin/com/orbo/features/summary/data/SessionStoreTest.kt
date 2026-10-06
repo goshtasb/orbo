@@ -43,11 +43,17 @@ class SessionStoreTest {
     }
 
     @Test
-    fun sessionsOlderThanRetentionAreDroppedOnWrite() = runTest {
-        store.startSession("sam", "1.1.2")
-        now += 31L * 86_400_000L
-        store.startSession("sam", "1.1.2")
-        assertEquals(1, store.sessions().first().size)
+    fun sessionsOlderThanThirtyDaysAreDroppedOnWriteAndYoungerOnesKept() = runTest {
+        val day = 86_400_000L
+        val old = store.startSession("sam", "1.1.2") // t0
+        now += 29 * day
+        val recent = store.startSession("sam", "1.1.2") // t0 + 29 d: still inside the window
+        now += 2 * day // t0 + 31 d
+        store.startSession("maya", "1.1.2") // any write purges
+        val ids = store.sessions().first().map { it.id }
+        assertTrue(old !in ids, "31-day-old session must be purged (S-05 §3, ADR-010 condition 1)")
+        assertTrue(recent in ids, "2-day-old session must be kept")
+        assertEquals(2, ids.size)
     }
 
     @Test

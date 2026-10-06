@@ -17,6 +17,8 @@ jobs:
         with: { python-version: "3.12" }
       - name: Standards gate (scripts/check_standards.py)
         run: python3 scripts/check_standards.py
+      - name: Checker self-tests (ADR-011)
+        run: pip install pytest && python3 -m pytest -q scripts/test_check_standards.py
       - name: Secret scan (gitleaks)
         uses: gitleaks/gitleaks-action@v2
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }

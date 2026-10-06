@@ -1,8 +1,9 @@
 # ADR-011: The boundary check allows exactly the symbols a feature declares in its Api.kt
 
 ## Status
-Proposed (2026-10-06, Claude Code during M1 step 4; needs Ashkan's confirmation). CLAUDE.md requires an ADR
-for any change to `scripts/check_standards.py`.
+Accepted (Ashkan, 2026-10-06) on condition that the checker's self-tests run in CI: `scripts/test_check_standards.py`
+runs in `.github/workflows/standards.yml` on every push and PR. CLAUDE.md requires an ADR for any change to
+`scripts/check_standards.py`.
 
 ## Context
 S-01 §2.2 says cross-feature use goes through the other feature's `Api.kt` and shows

@@ -16,7 +16,8 @@ Approved by Ashkan 2026-10-06. Stored unchanged from the design team's export in
 ## Not approved yet (do not build)
 
 - Oops state (proposal).
-- Strings marked "PENDING COPY REVIEW" in `strings.xml` may ship in debug builds only until reviewed.
+- Strings marked "PENDING COPY REVIEW" in `strings.xml` were approved by Ashkan on 2026-10-06 (PR #3) and ship.
+  Future pending copy follows the same rule: debug builds only until reviewed (`src/debug/res/values/`).
 - Round 2 screens: P1–P7 setup, P10 settings, K5 time's up, K6 notice, F1 fail closed; app, notification and
   Quick Settings icons. UI for these waits for Round 2.
 - Final Lottie files (Round 3); build from the SVG poses and motion spec until they arrive.

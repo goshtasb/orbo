@@ -5,8 +5,10 @@ import com.orbo.features.overlay.OrboPrompt
 import com.orbo.features.summary.SummaryApi
 import com.orbo.shared.profile.AgeBand
 
-/** Rough spoken duration of a line, until the TTS voice is picked (SP1): ~60 ms per character + the design's extra second. */
-fun autoReturnMs(line: String, extraMs: Long = 1000L): Long = line.length * 60L + extraMs
+/** Spoken duration estimate until SP1 picks the voice (Ashkan, 2026-10-06): 75 ms per character + the design's extra second. */
+fun autoReturnMs(line: String, extraMs: Long = 1000L): Long = line.length * MS_PER_CHAR + extraMs
+
+const val MS_PER_CHAR = 75L
 
 /**
  * Turns a brain [Decision] into what the kid sees (K4) and what the parent will read (P9). The brain decided;
