@@ -4,7 +4,7 @@
 helps them, steps in on unsafe screens, and leaves the parent a short summary.
 
 Non-functional requirements: [nfr.md](./nfr.md). Terms: [glossary.md](./glossary.md).
-UI/UX is specified only in [docs/ux](../ux/README.md) (pending approval).
+UI/UX is specified only in [docs/ux](../ux/README.md) (approved 2026-10-06).
 
 ## Users
 
