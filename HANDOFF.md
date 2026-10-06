@@ -1,0 +1,76 @@
+# START HERE — Orbo Kids handoff to Claude Code
+
+This folder is the complete Orbo project: rules, product spec, architecture, security, ML design, approved
+visual design and the working brain engine. It is the `dev` branch of the private repo `goshtasb/orbo`.
+
+## 1. Read in this order (before writing any code)
+
+1. [CLAUDE.md](./CLAUDE.md): acceptance criteria, the six Orbo Invariants, environments, commands.
+2. [standards/00-manifest.md](./standards/00-manifest.md), then the standards it routes you to.
+3. [docs/README.md](./docs/README.md): index of every spec, with status.
+4. [docs/product/prd.md](./docs/product/prd.md) and [nfr.md](./docs/product/nfr.md): what to build, budgets.
+5. [docs/architecture/](./docs/architecture/system.md): system, network, security, flows, data model.
+6. [design/README.md](./design/README.md) and [design/v1/README.md](./design/v1/README.md): approved visuals.
+7. [docs/plan/milestones.md](./docs/plan/milestones.md) and [rulings-needed.md](./docs/plan/rulings-needed.md).
+
+## 2. What exists today
+
+| Area | State | Evidence |
+| --- | --- | --- |
+| Brain (deterministic guardrail engine) | Built in Python (reference) and Kotlin Multiplatform; golden parity | `brain-lab/tests` (22 pass), `brain/src/commonTest` (493 golden cases, run with a local kotlinc) |
+| Gradle build `./gradlew :brain:jvmTest` | **Never run** | Verify first |
+| CI (`.github/workflows/`) | **Never run green** | First push 2026-10-06; fix whatever fails |
+| Android app (`android/`) | Not started | — |
+| Relay (`relay/`) | Not started; contract written | `docs/contracts/relay-api.md` |
+| On-device models | Designed; none chosen, downloaded or benchmarked | `docs/ml/`, Spike SP1 |
+| UX spec | Approved 2026-10-06 | `docs/ux/README.md` |
+| Visual design Round 1 | Approved; Round 2 screens not designed | `design/v1/` |
+
+## 3. First work, in order
+
+1. **Prove the build.** Run `python3 scripts/check_standards.py`, the brain-lab tests, and
+   `./gradlew :brain:jvmTest`. Fix CI until green. Rule 7: red anywhere = no new work.
+2. **Android skeleton (M1).** `android/` module per standards/01 (vertical feature slices, Compose, Hilt),
+   depending on `:brain`. Copy and adapt `design/v1/android/*` (theme, dimens, strings) per
+   `design/README.md` → "What engineering must adapt".
+3. **Spike SP2 (lock):** launcher role + screen pinning + DND on the Pixel 11 Pro XL; lock-escape test script.
+4. **Round 1 screens:** P8, H1 (BiometricPrompt), K1, K2 overlay, K3, K4, X1, P9, in the build order in
+   `design/v1/README.md`. Events-only session store (`docs/architecture/data-model.md`).
+5. **Spike SP1 (models):** run `.github/workflows/model-bench.yml`, then llama.cpp on the Pixel
+   (`docs/ml/evaluation.md` §4). Write ADR-007 with the results.
+
+Each step ends with the CLAUDE.md acceptance criteria met and a report that names what was not checked.
+
+## 4. Do not build yet
+
+- Round 2 screens: P1–P7 setup, P10 settings, K5, K6, F1 and the app/notification/QS icons (not designed).
+- The Oops state (proposal), strings marked pending copy review (debug builds only).
+- Personalization (needs ADR-006 accepted), anything that trains a model, the relay in production.
+- Any Google Play upload (parked until the last step).
+
+## 5. Decisions still open (owner: Ashkan)
+
+| Item | Blocks |
+| --- | --- |
+| ADR-006 (guardrails + intelligence) | Vision model in v1, personalization |
+| R7 final app id (placeholder `com.orbo.app`; design files say `com.orbo.kids`) | Play upload only; use one constant |
+| R8–R12 ML defaults and data rules | Personalization, training data collection |
+| Anthropic API account (cost estimate in `docs/plan/anthropic-costs.md`) | Relay dev deploy, cloud help |
+| Apple Family Controls entitlement | iOS (later) |
+
+## 6. Non-negotiables (full text in CLAUDE.md; listed so nobody misses them)
+
+- Push to `dev` only (feature branches → PR into `dev`). Never `main` without Ashkan's written approval.
+- Kid data never leaves the phone and is never stored or logged (screen text, audio, questions, answers).
+- Claude outputs are never training data; no Gemini API. Real data only for model training and eval; no
+  children's data.
+- Safety policy lives only in `brain-lab/data/`; regenerate with `scripts/gen_brain.py`; keep parity green.
+- No UI that is not in the approved spec and design. `design/v1/` is read-only (ADR-008).
+- The standards gate runs after every edit (`.claude/settings.json`); never bypass or weaken it.
+
+## 7. Kickoff prompt for Claude Code
+
+> Read HANDOFF.md, CLAUDE.md and standards/00-manifest.md in full, then follow HANDOFF.md §3 starting at
+> step 1. Before writing code, state in writing which Orbo Invariants the change touches and how it stays
+> compliant. Work on a feature branch off `dev`. Stop and report after each step with evidence (test output,
+> file:line) and a list of what you did not verify.

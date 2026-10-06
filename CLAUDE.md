@@ -2,6 +2,7 @@
 
 Orbo Kids: a parent turns it on, hands over their phone, and Orbo keeps the child inside approved apps,
 helps them, steps in on unsafe screens, and leaves the parent a summary. Proprietary. Private repo.
+New to the repo: read HANDOFF.md first (reading order, current state, first tasks).
 
 ## ACCEPTANCE CRITERIA — all must hold before you report anything "done"
 1. The Orbo Invariants (standards/05) checked IN WRITING before the first line of code: name which ones the
