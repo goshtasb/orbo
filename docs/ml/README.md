@@ -33,7 +33,8 @@ STT/TTS licenses are **not yet verified from license text** (SP1 task).
 ```mermaid
 flowchart LR
   subgraph lab[brain-lab / training machine — never kid data]
-    syn[synthetic screens + questions] --> teach[open-model teacher drafts]
+    real[real-app captures by adults] --> human
+    syn[synthetic gap-fillers] --> teach[open-model teacher drafts]
     teach --> human[2 human labelers]
     human --> ds[(versioned datasets)]
     ds --> ft[LoRA fine-tune]

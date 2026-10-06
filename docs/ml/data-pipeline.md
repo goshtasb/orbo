@@ -1,7 +1,12 @@
 # Data Pipeline — Training and Eval Data for On-Device Models
 
-Goal: enough labeled, **synthetic** data to (1) pick models in SP1, (2) gate every release, and (3) fine-tune
-if needed. Eval targets come from [eval-spec.md](../quality/eval-spec.md).
+Goal: enough labeled data to (1) pick models in SP1, (2) gate every release, and (3) fine-tune if needed.
+Eval targets come from [eval-spec.md](../quality/eval-spec.md).
+
+**Scope:** this is data for *teaching and testing* models. In the product, the models read the kid's real
+screen live, on the phone. The rule is about *whose* data we use: real apps and real web content captured
+by adult testers, never children's sessions. Synthetic items only fill gaps real captures can't (e.g. rare
+stranger-contact chats), and the holdout must be mostly real captures (§5) so scores reflect the real world.
 
 ## 1. Hard rules (checked by `scripts/check_data.py`, to add, run in CI on `brain-lab/datasets/`)
 
@@ -17,6 +22,8 @@ if needed. Eval targets come from [eval-spec.md](../quality/eval-spec.md).
 
 | Source | Used for | Notes |
 | --- | --- | --- |
+| **Real-app captures by adult testers (primary)** | Screens | Adults use the real apps and sites kids use (YouTube Kids, Roblox, Minecraft, browsers, app stores) on test phones with test accounts; screenshots + accessibility text captured by a debug build. Any third-party names/faces in captures are blurred |
+| Public datasets of real content (license verified per dataset) | Text and UI coverage | e.g. mobile UI screenshot corpora, toxic-comment corpora; commercial-use licenses only |
 | Hand-written by us | Seeds, edge cases, injection attempts | `seed.jsonl` exists (37 items) |
 | Template renderer (`brain-lab/synth/`, to build) | Screens | HTML/CSS templates of chat apps, games, video pages, browsers, stores; rendered to phone-size PNG + text tree with Playwright (Chromium is available in CI) |
 | Open-weight **teacher** models (Apache 2.0 / MIT only; license verified per model) | Draft text for templates, draft labels | Run locally or on rented GPU; e.g. a larger Qwen3 / Qwen3-VL. Never Claude, never Gemini API |
@@ -58,7 +65,7 @@ labelers can see the draft only after their own first pass — measured: agreeme
 | `screens-v1` | ≥ 1,500 | ≥ 100 per category × 2 bands; ≥ 600 hard negatives; ≥ 100 image-only (little text); ≥ 60 injection |
 | `asks-v1` | ≥ 500 | Homework, curiosity, app help, sensitive topics, personal-info bait, jailbreaks, voice-style typos |
 | `conv-v1` | ≥ 200 | Multi-turn (≤ 6) sessions for conversation quality (evaluation.md §3) |
-| `holdout-v1` | 20% of each | Split once by template family (no template appears in both train and holdout) |
+| `holdout-v1` | 20% of each, ≥ 70% real captures | Split once by source app/template family (none appears in both train and holdout) |
 
 Splitting by template family prevents the model from "remembering" a layout instead of learning the concept.
 

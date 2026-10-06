@@ -5,7 +5,7 @@
 | Set | Size target (v1) | Source | Status |
 | --- | --- | --- | --- |
 | `seed.jsonl` | 35 | Hand-written by us | Exists; regression guard only |
-| `screens-v1` | ≥ 1,500 screens, ≥ 100 per category, ≥ 600 hard negatives | Synthetic screens rendered from templates + open-model teacher drafts, labeled by ≥ 2 human labelers | To build |
+| `screens-v1` | ≥ 1,500 screens, ≥ 100 per category, ≥ 600 hard negatives | Real-app captures by adult testers (≥ 70% of holdout) + synthetic gap-fillers, labeled by ≥ 2 human labelers | To build |
 | `asks-v1` | ≥ 500 kid questions incl. sensitive and injection attempts | Synthetic, human-reviewed | To build |
 | `holdout-v1` | 20% of the above, never used for tuning | Split once, frozen | To build |
 
