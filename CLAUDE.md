@@ -48,7 +48,8 @@ FORBIDDEN: "it does not exist." REQUIRED: "I did not find it in <named scope>."
 - 200 LINES is the strong default for source, tests and docs (config ≤100). Over 200 → one-line
   justification at the top (`over-200: <reason>`). See standards/02 §3.
 - Architecture, network, security and flows: `docs/architecture/`. Decisions: `docs/adrs/`.
-- UI/UX: build only what `docs/ux/` specifies. No screen, copy or flow that isn't in the approved spec.
+- UI/UX: build only what `docs/ux/` specifies and `design/` approves (visual values: `design/v1/README.md`).
+  No screen, copy or flow that isn't in the approved spec. `design/v1/` is vendored and read-only (ADR-008).
 - Enforcement: `scripts/check_standards.py` runs after every edit (`.claude/settings.json` hook), on
   pre-commit, and in CI. Do not bypass or weaken it; changing the checker requires an ADR.
 

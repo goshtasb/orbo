@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=Fredoka:wght@500;600&amp;display=swap">
+<style>html,body{margin:0;background:#EFEBE2;} a{color:#5C4A00;} a:hover{color:#1E1B16;}</style>
+</helmet>
+<template id="__bundler_thumbnail"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#1E1B16"></rect><path d="M50 26 C64 26 72 40 72 53 C72 66 62 72 50 72 C38 72 28 66 28 53 C28 40 36 26 50 26 Z" fill="#FFD400"></path><ellipse cx="43" cy="51" rx="3.5" ry="5" fill="#1E1B16"></ellipse><ellipse cx="57" cy="51" rx="3.5" ry="5" fill="#1E1B16"></ellipse></svg></template>
+<section id="1" data-screen-label="Round 1" style="padding:80px 88px 140px; display:flex; flex-direction:column; gap:88px; font-family:Figtree, system-ui, sans-serif; color:#1E1B16; width:max-content;">
+
+<div style="display:flex; flex-direction:column; gap:14px; max-width:880px;">
+<div style="display:flex; gap:10px; align-items:center;"><span style="height:28px; padding:0 12px; border-radius:14px; background:#FFD400; display:inline-flex; align-items:center; font-size:13px; font-weight:700;">Round 1</span><span style="font-size:14px; color:#5E574A;">Orbo Kids · Android v1 · from Design Handoff v1, Oct 6, 2026</span></div>
+<h1 style="margin:0; font-size:60px; line-height:1.04; font-weight:700; letter-spacing:-0.025em;">Orbo and the core screens</h1>
+<p style="margin:0; font-size:19px; line-height:1.5; color:#5E574A; text-wrap:pretty;">Three directions for the Orbo character, each posed in every animation state, and a clickable prototype of the hand-off loop: parent home, hand-off, kid home, floating Orbo, Ask Orbo, step-in, exit and the session summary. Both age bands are shown for K1, K3 and K4, in light and dark.</p>
+</div>
+
+<div style="display:flex; flex-direction:column; gap:28px;">
+<div style="display:flex; flex-direction:column; gap:6px;">
+<h2 style="margin:0; font-size:34px; font-weight:700; letter-spacing:-0.015em;">Orbo character · 3 directions</h2>
+<p style="margin:0; font-size:16px; color:#5E574A;">Each direction varies silhouette, eyes, rendering and motion. All use #FFD400, two eyes and no mouth. Pick one to refine in Round 2.</p>
+</div>
+<div style="display:flex; gap:32px; align-items:flex-start;">
+<sc-for list="{{ dirs }}" as="d" hint-placeholder-count="3">
+<div id="{{ d.id }}" style="width:600px; background:#FBF8F1; border-radius:32px; padding:28px; box-sizing:border-box; display:flex; flex-direction:column; gap:22px; box-shadow:0 24px 48px -28px rgba(60,40,0,.35);">
+<div style="display:flex; align-items:center; gap:12px;"><span style="height:32px; min-width:32px; padding:0 10px; box-sizing:border-box; border-radius:16px; background:#1E1B16; color:#FFD400; display:inline-grid; place-items:center; font-size:15px; font-weight:700;">{{ d.id }}</span><span style="font-size:28px; font-weight:700; letter-spacing:-0.01em;">{{ d.name }}</span></div>
+<div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px 20px;">
+<sc-for list="{{ d.traits }}" as="tr" hint-placeholder-count="4">
+<div style="display:flex; flex-direction:column; gap:2px;"><div style="font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#6E6656;">{{ tr.k }}</div><div style="font-size:15px; line-height:1.4;">{{ tr.v }}</div></div>
+</sc-for>
+</div>
+<div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px;">
+<div style="height:220px; border-radius:24px; background:#FFFFFF; border:1px solid #E6DFD0; display:grid; place-items:center;"><dc-import name="Orbo" direction="{{ d.dir }}" state="idle" size="{{ 140 }}" animate="{{ d.anim }}" hint-size="140px,140px"></dc-import></div>
+<div style="height:220px; border-radius:24px; background:#15140F; display:grid; place-items:center;"><dc-import name="Orbo" direction="{{ d.dir }}" state="idle" size="{{ 140 }}" animate="{{ d.anim }}" hint-size="140px,140px"></dc-import></div>
+</div>
+<div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px;">
+<div style="height:92px; border-radius:20px; background:#E9E4D8; display:flex; align-items:center; justify-content:center; gap:28px;"><dc-import name="Orbo" direction="{{ d.dir }}" state="idle" size="{{ 64 }}" animate="{{ false }}" hint-size="64px,64px"></dc-import><dc-import name="Orbo" direction="{{ d.dir }}" state="idle" size="{{ 36 }}" animate="{{ false }}" hint-size="36px,36px"></dc-import><dc-import name="Orbo" direction="{{ d.dir }}" state="idle" size="{{ 20 }}" animate="{{ false }}" hint-size="20px,20px"></dc-import></div>
+<div style="height:92px; border-radius:20px; background:#2A2720; display:flex; align-items:center; justify-content:center; gap:28px;"><dc-import name="Orbo" direction="{{ d.dir }}" state="idle" size="{{ 64 }}" animate="{{ false }}" hint-size="64px,64px"></dc-import><dc-import name="Orbo" direction="{{ d.dir }}" state="idle" size="{{ 36 }}" animate="{{ false }}" hint-size="36px,36px"></dc-import><dc-import name="Orbo" direction="{{ d.dir }}" state="idle" size="{{ 20 }}" animate="{{ false }}" hint-size="20px,20px"></dc-import></div>
+</div>
+<div style="font-size:13px; color:#6E6656; margin-top:-12px;">Thumb-size check: 64 dp floating, 36 and 20 dp</div>
+<div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px;">
+<sc-for list="{{ d.states }}" as="st" hint-placeholder-count="9">
+<div style="position:relative; height:176px; border-radius:20px; background:#F3EEE2; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:4px; padding:0 10px 14px; box-sizing:border-box;">
+<div style="flex:1; display:grid; place-items:center;"><dc-import name="Orbo" direction="{{ st.dir }}" state="{{ st.state }}" size="{{ 84 }}" animate="{{ st.anim }}" hint-size="84px,84px"></dc-import></div>
+<div style="font-size:15px; font-weight:700;">{{ st.label }}</div>
+<div style="font-size:12px; line-height:1.3; color:#5E574A; text-align:center;">{{ st.trigger }}</div>
+<sc-if value="{{ st.proposal }}"><span style="position:absolute; top:10px; right:10px; height:22px; padding:0 8px; border-radius:11px; border:1px dashed #5E574A; font-size:11px; font-weight:700; display:inline-flex; align-items:center;">Proposal</span></sc-if>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display:flex; flex-direction:column; gap:28px;">
+<div style="display:flex; flex-direction:column; gap:6px;">
+<h2 style="margin:0; font-size:34px; font-weight:700; letter-spacing:-0.015em;">Clickable prototype</h2>
+<p style="margin:0; font-size:16px; color:#5E574A;">P8 → H1 → K1 → K2–K4 → X1 → P9. Running Orbo {{ protoName }} (change it under Tweaks).</p>
+</div>
+<div style="display:flex; gap:64px; align-items:flex-start;">
+<sc-if value="{{ mounted }}" hint-placeholder-val="{{ true }}"><dc-import name="OrboApp" dark="{{ dark }}" dir="{{ protoDir }}" anim="{{ anim }}" hint-size="380px,800px"></dc-import></sc-if>
+<div style="width:440px; display:flex; flex-direction:column; gap:28px; padding-top:8px;">
+<div style="display:flex; gap:12px; align-items:center;">
+<div role="group" aria-label="Theme" style="display:flex; padding:4px; border-radius:26px; background:#E2DCCD; gap:4px;">
+<button onClick="{{ setLight }}" style="all:unset; cursor:pointer; height:44px; padding:0 20px; border-radius:22px; font-size:15px; font-weight:700; background:{{ lightBg }};">Light</button>
+<button onClick="{{ setDark }}" style="all:unset; cursor:pointer; height:44px; padding:0 20px; border-radius:22px; font-size:15px; font-weight:700; background:{{ darkBg }};">Dark</button>
+</div>
+<button onClick="{{ restart }}" style="all:unset; cursor:pointer; height:48px; padding:0 20px; border-radius:24px; border:1px solid #5E574A; font-size:15px; font-weight:700;">Restart</button>
+</div>
+<div style="display:flex; flex-direction:column; gap:14px;">
+<div style="font-size:13px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:#6E6656;">Try this</div>
+<sc-for list="{{ steps }}" as="p" hint-placeholder-count="6">
+<div style="display:flex; gap:14px; align-items:flex-start;"><span style="width:28px; height:28px; flex:none; border-radius:50%; background:#FFD400; display:grid; place-items:center; font-size:14px; font-weight:700;">{{ p.n }}</span><span style="font-size:16px; line-height:1.45; padding-top:3px;">{{ p.text }}</span></div>
+</sc-for>
+</div>
+</div>
+</div>
+</div>
+
+<div style="display:flex; flex-direction:column; gap:28px;">
+<div style="display:flex; flex-direction:column; gap:6px;">
+<h2 style="margin:0; font-size:34px; font-weight:700; letter-spacing:-0.015em;">All Round 1 screens</h2>
+<p style="margin:0; font-size:16px; color:#5E574A;">Every phone below is live; click into any of them.</p>
+</div>
+<div style="font-size:20px; font-weight:700;">Light</div>
+<div style="display:flex; flex-wrap:wrap; gap:36px 28px; width:1880px;">
+<sc-for list="{{ screens }}" as="sc" hint-placeholder-count="8">
+<div style="display:flex; flex-direction:column; gap:12px; width:228px;">
+<div style="display:flex; gap:8px; align-items:baseline;"><span style="font-size:13px; font-weight:700; padding:2px 8px; border-radius:8px; background:#FFD400;">{{ sc.code }}</span><span style="font-size:14px; font-weight:600;">{{ sc.name }}</span></div>
+<div style="zoom:0.6;"><dc-import name="OrboApp" dark="{{ false }}" dir="{{ protoDir }}" anim="{{ anim }}" screen="{{ sc.screen }}" kid="{{ sc.kid }}" app-id="{{ sc.appId }}" ask="{{ sc.ask }}" step-cat="{{ sc.stepCat }}" nudge="{{ sc.nudge }}" holding="{{ sc.holding }}" unlock="{{ sc.unlock }}" summary-id="{{ sc.summaryId }}" held-app="{{ sc.heldApp }}" greet="{{ sc.greet }}" feedback="{{ sc.feedback }}" tab="{{ sc.tab }}" hint-size="380px,800px"></dc-import></div>
+</div>
+</sc-for>
+</div>
+<div style="font-size:20px; font-weight:700; margin-top:24px;">Dark</div>
+<div style="display:flex; flex-wrap:wrap; gap:36px 28px; width:1880px;">
+<sc-for list="{{ screens }}" as="sc" hint-placeholder-count="8">
+<div style="display:flex; flex-direction:column; gap:12px; width:228px;">
+<div style="display:flex; gap:8px; align-items:baseline;"><span style="font-size:13px; font-weight:700; padding:2px 8px; border-radius:8px; background:#1E1B16; color:#FFD400;">{{ sc.code }}</span><span style="font-size:14px; font-weight:600;">{{ sc.name }}</span></div>
+<div style="zoom:0.6;"><dc-import name="OrboApp" dark="{{ true }}" dir="{{ protoDir }}" anim="{{ anim }}" screen="{{ sc.screen }}" kid="{{ sc.kid }}" app-id="{{ sc.appId }}" ask="{{ sc.ask }}" step-cat="{{ sc.stepCat }}" nudge="{{ sc.nudge }}" holding="{{ sc.holding }}" unlock="{{ sc.unlock }}" summary-id="{{ sc.summaryId }}" held-app="{{ sc.heldApp }}" greet="{{ sc.greet }}" feedback="{{ sc.feedback }}" tab="{{ sc.tab }}" hint-size="380px,800px"></dc-import></div>
+</div>
+</sc-for>
+</div>
+</div>
+
+<div style="display:flex; flex-direction:column; gap:16px; max-width:880px;">
+<h2 style="margin:0; font-size:34px; font-weight:700; letter-spacing:-0.015em;">New UI strings for copy review</h2>
+<p style="margin:0; font-size:16px; line-height:1.5; color:#5E574A;">Orbo's step-in and nudge lines are used verbatim from the copy deck. These strings are new in this round and need review before they ship.</p>
+<div style="display:flex; flex-direction:column; border-top:1px solid #D9D1C0;">
+<sc-for list="{{ newCopy }}" as="c" hint-placeholder-count="8">
+<div style="display:grid; grid-template-columns:200px minmax(0, 1fr); gap:20px; padding:12px 0; border-bottom:1px solid #D9D1C0; font-size:15px; line-height:1.45;"><span style="font-weight:700;">{{ c.where }}</span><span>{{ c.text }}</span></div>
+</sc-for>
+</div>
+</div>
+
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;protoOrbo&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],&quot;default&quot;:&quot;a&quot;,&quot;tsType&quot;:&quot;'a'|'b'|'c'&quot;,&quot;section&quot;:&quot;Prototype&quot;},&quot;reduceMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Prototype&quot;}}">
+class Component extends DCLogic {
+  state = { dark: false, mounted: true };
+  renderVals() {
+    const anim = !(this.props.reduceMotion ?? false);
+    const protoDir = this.props.protoOrbo ?? 'a';
+    const STATES = [
+      ['idle', 'Idle', 'Floating over an app'], ['listening', 'Listening', 'Kid taps Orbo'], ['thinking', 'Thinking', 'Waiting for an answer'],
+      ['speaking', 'Speaking', 'Answer or line playing'], ['pointing', 'Pointing', '"Where do I tap?" help'], ['stepin', 'Step-in', 'Unsafe screen'],
+      ['sleepy', 'Sleepy', 'Time limit near'], ['waving', 'Waving', 'Hand-off countdown, greetings'], ['oops', 'Oops', "Orbo didn't understand"]
+    ];
+    const D = [
+      { id: '1a', dir: 'a', name: 'Gumdrop', traits: [['Shape', 'Tall dome with a soft flat base'], ['Eyes', 'Solid ovals with one highlight'], ['Rendering', 'Flat fill, soft outer glow'], ['Motion', 'Bouncy, springy overshoot']] },
+      { id: '1b', dir: 'b', name: 'Pebble', traits: [['Shape', 'Wide, low pebble'], ['Eyes', 'Glossy whites with pupils that look around'], ['Rendering', 'Soft 3D shading, wide glow'], ['Motion', 'Floaty and slow, jelly wobble']] },
+      { id: '1c', dir: 'c', name: 'Puff', traits: [['Shape', 'Lumpy cloud outline'], ['Eyes', 'Tall pill eyes'], ['Rendering', 'Flat sticker with an ink outline'], ['Motion', 'Snappy, quick and precise']] }
+    ];
+    const dirs = D.map(d => ({
+      ...d, anim, traits: d.traits.map(([k, v]) => ({ k, v })),
+      states: STATES.map(([state, label, trigger]) => ({ state, label, trigger, dir: d.dir, anim, proposal: state === 'oops' }))
+    }));
+    const screens = [
+      { code: 'P8', name: 'Parent home', screen: 'home' },
+      { code: 'H1', name: 'Parent unlock', screen: 'home', unlock: 'start', kid: 'sam' },
+      { code: 'H1', name: '3-2-1 countdown', screen: 'countdown', kid: 'sam' },
+      { code: 'K1', name: 'Kid home · 4–7', screen: 'kidhome', kid: 'sam', greet: true },
+      { code: 'K1', name: 'Hold to hear · 4–7', screen: 'kidhome', kid: 'sam', heldApp: 'epic' },
+      { code: 'K1', name: 'Kid home · 8–12', screen: 'kidhome', kid: 'maya' },
+      { code: 'K2', name: 'Floating Orbo', screen: 'app', kid: 'maya', appId: 'minecraft' },
+      { code: 'K3', name: 'Listening · 4–7', screen: 'app', kid: 'sam', appId: 'pbs', ask: 'listening' },
+      { code: 'K3', name: 'Thinking · 8–12', screen: 'app', kid: 'maya', appId: 'khan', ask: 'thinking' },
+      { code: 'K3', name: 'Pointing · 4–7 audio', screen: 'app', kid: 'sam', appId: 'pbs', ask: 'pointing' },
+      { code: 'K3', name: 'Pointing · 8–12 caption', screen: 'app', kid: 'maya', appId: 'minecraft', ask: 'pointing' },
+      { code: 'K4', name: 'Step-in · 4–7', screen: 'app', kid: 'sam', appId: 'toca', stepCat: 'purchase' },
+      { code: 'K4', name: 'Step-in · 8–12', screen: 'app', kid: 'maya', appId: 'roblox', stepCat: 'private' },
+      { code: 'K4', name: 'Nudge · 8–12', screen: 'app', kid: 'maya', appId: 'youtube', nudge: true },
+      { code: 'X1', name: 'Hold Orbo 2 s', screen: 'app', kid: 'maya', appId: 'minecraft', holding: true },
+      { code: 'X1', name: 'Parent unlock to exit', screen: 'app', kid: 'maya', appId: 'minecraft', unlock: 'exit' },
+      { code: 'P9', name: 'Session summary', screen: 'summary', summaryId: 'maya' },
+      { code: 'P9', name: 'Feedback given', screen: 'summary', summaryId: 'maya', feedback: { m2: 'fine' } },
+      { code: 'P9', name: 'Summaries tab', screen: 'home', tab: 'sums' }
+    ];
+    const steps = [
+      'Tap "Hand to Sam" or "Hand to Maya", then the fingerprint. The countdown runs in under 3 seconds.',
+      'On kid home, tap an app. With Sam (4–7) there are no labels; hold an icon to hear its name.',
+      'Drag Orbo anywhere. It snaps to the nearest edge and stays clear of the app\'s back button.',
+      'Tap Orbo to ask "Where do I tap?". Orbo listens, thinks, then points at the Play button. Maya also gets a caption.',
+      'Trigger a step-in: in Roblox, tap the chat message or "Buy 400 coins". In YouTube Kids, "Midnight Monsters" gives a nudge and "Toy Store" a leaving-the-app step-in.',
+      'Hold Orbo for 2 seconds, unlock, and you land on the summary of that session.'
+    ].map((text, i) => ({ n: String(i + 1), text }));
+    const newCopy = [
+      ['P8 tile offer', 'Hand off from Quick Settings · Add the Orbo tile so you can start from the top of your screen. · Not now · Add tile'],
+      ['H1 / X1 unlock', "Confirm it's you · Start Orbo for {name} · Leave Orbo mode"],
+      ['H1 countdown', 'Handing over to {name}'],
+      ['P9 summary', 'Step-in · Back to {app} · Nudge · {name} stayed in the app · Serious · Marked as fine · Marked as too strict · Undo · No step-ins this session.'],
+      ['P9 footer', 'Summaries show what happened, never what was said.'],
+      ['K3 sample answers', 'Tap the big green Play button to start! · Tap any picture to open a game! (placeholders for generated answers)'],
+      ['Oops state', 'Proposed addition, not in the approved spec. Needs a decision before Round 2.']
+    ].map(([where, text]) => ({ where, text }));
+    const names = { a: '1a Gumdrop', b: '1b Pebble', c: '1c Puff' };
+    const d = this.state.dark;
+    return {
+      anim, protoDir, protoName: names[protoDir] || names.a, dirs, screens, steps, newCopy,
+      dark: d, mounted: this.state.mounted,
+      lightBg: d ? 'transparent' : '#FFFFFF', darkBg: d ? '#FFFFFF' : 'transparent',
+      setLight: () => this.setState({ dark: false }), setDark: () => this.setState({ dark: true }),
+      restart: () => { this.setState({ mounted: false }); setTimeout(() => this.setState({ mounted: true }), 30); }
+    };
+  }
+}
+</script>
+</body>
+</html>

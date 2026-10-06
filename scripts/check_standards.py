@@ -18,7 +18,7 @@ LIMITS = {"config": 100, "default": 200}
 CONFIG_EXT = {".yml", ".yaml", ".toml", ".json", ".properties", ".gradle", ".kts", ".xml"}
 CHECKED_EXT = {".kt", ".kts", ".swift", ".py", ".md", ".ts", ".js"} | CONFIG_EXT
 SKIP_DIRS = {".git", "build", ".gradle", "node_modules", "__pycache__", ".pytest_cache", "runs"}
-DATA_EXEMPT = ("brain-lab/data/eval/",)  # eval sets are data, not code or docs
+DATA_EXEMPT = ("brain-lab/data/eval/", "design/v1/")  # eval sets = data; design/v1 = vendored design handoff, read-only (ADR-008)
 JUSTIFY = re.compile(r"over-200:\s*\S")
 ALLOWED_HOSTS = {"relay.orbo.app", "relay-dev.orbo.app", "models.orbo.app"}
 

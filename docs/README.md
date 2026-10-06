@@ -8,7 +8,8 @@ Everything a developer needs before writing code. Status: **ready; UX approved 2
 | Product requirements | [product/prd.md](./product/prd.md) | Ready |
 | Non-functional requirements | [product/nfr.md](./product/nfr.md) | Ready (budgets confirmed in SP1) |
 | Glossary | [product/glossary.md](./product/glossary.md) | Ready |
-| UI/UX spec | [ux/](./ux/README.md) | Approved 2026-10-06; visual design with design team |
+| UI/UX spec | [ux/](./ux/README.md) | Approved 2026-10-06 |
+| Visual design (Round 1) | [design/](../design/README.md) | Approved 2026-10-06; Round 2 screens pending |
 | System architecture | [architecture/system.md](./architecture/system.md) | Ready |
 | Network map | [architecture/network.md](./architecture/network.md) | Ready |
 | Security and threat model | [architecture/security.md](./architecture/security.md) | Ready |
@@ -28,4 +29,4 @@ Everything a developer needs before writing code. Status: **ready; UX approved 2
 | Brain algorithm | [contracts/brain-algorithm.md](./contracts/brain-algorithm.md) | Implemented (Python + Kotlin) |
 | Developer setup | [onboarding/dev-setup.md](./onboarding/dev-setup.md) | Ready |
 | Runbooks | [release](./runbooks/release.md), [incident](./runbooks/incident.md), [model update](./runbooks/model-update.md) | Ready |
-| Decisions | [adrs/](./adrs/) | ADR-001..005 accepted; ADR-006 proposed; ADR-007 (models) after SP1 |
+| Decisions | [adrs/](./adrs/) | ADR-001..005 accepted; ADR-006 proposed; ADR-008 design handoff; ADR-007 (models) after SP1 |

@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&amp;family=Fredoka:wght@400;500;600;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&amp;display=block">
+<style>
+@keyframes oa-bar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+@keyframes oa-fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes oa-fade{from{opacity:0}to{opacity:1}}
+@keyframes oa-ring{0%,100%{box-shadow:0 0 0 3px #FFD400,0 0 0 3px rgba(255,212,0,.5)}50%{box-shadow:0 0 0 3px #FFD400,0 0 0 12px rgba(255,212,0,0)}}
+@keyframes oa-rise{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){.oa-m{animation:none !important}}
+</style>
+</helmet>
+<div style="width:380px; padding:10px; border-radius:46px; background:#0F0E0C; box-shadow:0 30px 60px -24px rgba(30,20,0,.4), inset 0 0 0 2px #2A2824; box-sizing:border-box; --p-bg:{{ t.pbg }}; --p-surf:{{ t.psurf }}; --p-surf2:{{ t.psurf2 }}; --p-ink:{{ t.pink }}; --p-ink2:{{ t.pink2 }}; --p-line:{{ t.pline }}; --p-flag:{{ t.pflag }}; --p-flagbg:{{ t.pflagbg }}; --p-ok:{{ t.pok }}; --k-bg:{{ t.kbg }}; --k-ink:{{ t.kink }}; --k-ink2:{{ t.kink2 }}; --sheet:{{ t.sheet }}; --sheet-ink:{{ t.sheetink }}; --sheet-ink2:{{ t.sheetink2 }};">
+<div ref="{{ screenRef }}" style="position:relative; width:360px; height:780px; border-radius:36px; overflow:hidden; background:var(--p-bg, #FBF8F1); color:var(--p-ink, #1E1B16); font-family:Figtree, system-ui, sans-serif; -webkit-font-smoothing:antialiased; user-select:none;">
+
+<sc-if value="{{ showStatus }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute; top:0; left:0; right:0; z-index:5; height:32px; padding:0 24px; display:flex; align-items:center; justify-content:space-between; font-size:14px; font-weight:600; color:var(--p-ink, #1E1B16);">
+<span>{{ clock }}</span>
+<div style="display:flex; gap:4px; align-items:center;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:17px; line-height:1;">signal_cellular_alt</span><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:17px; line-height:1;">wifi</span><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:17px; line-height:1;">battery_full</span></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isParentTabs }}" hint-placeholder-val="{{ true }}">
+<div style="position:absolute; inset:0; padding-top:32px; display:flex; flex-direction:column;">
+<div style="height:64px; flex:none; padding:0 20px; display:flex; align-items:center; gap:10px;">
+<dc-import name="Orbo" direction="{{ dir }}" state="idle" size="{{ 30 }}" animate="{{ false }}" hint-size="30px,30px"></dc-import>
+<div style="font-size:22px; font-weight:700; letter-spacing:-0.01em;">{{ tabTitle }}</div>
+</div>
+<div style="flex:1; min-height:0; overflow-y:auto; scrollbar-width:none; padding:4px 16px 20px; display:flex; flex-direction:column; gap:12px;">
+
+<sc-if value="{{ isKidsTab }}" hint-placeholder-val="{{ true }}">
+<sc-for list="{{ kidCards }}" as="k" hint-placeholder-count="2">
+<div style="background:var(--p-surf, #FFFFFF); border:1px solid var(--p-line, #E6DFD0); border-radius:24px; padding:18px; display:flex; flex-direction:column; gap:14px;">
+<div style="display:flex; align-items:center; gap:14px;">
+<div aria-hidden="true" style="width:48px; height:48px; border-radius:50%; background:#FFF1B8; color:#3D3000; display:grid; place-items:center; font-family:Fredoka, sans-serif; font-weight:600; font-size:21px;">{{ k.initial }}</div>
+<div style="display:flex; flex-direction:column; gap:2px; flex:1; min-width:0;">
+<div style="font-size:20px; font-weight:700;">{{ k.name }}</div>
+<div style="font-size:14px; color:var(--p-ink2, #5E574A);">{{ k.band }}</div>
+</div>
+</div>
+<button onClick="{{ k.openSummary }}" aria-label="{{ k.summaryLabel }}" style="all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:10px; min-height:48px; padding:6px 10px 6px 12px; border-radius:14px; background:var(--p-surf2, #F3EEE2);">
+<span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:20px; line-height:1; color:var(--p-ink2, #5E574A);">history</span>
+<span style="flex:1; font-size:14px; line-height:1.3;">{{ k.last }}</span>
+<sc-if value="{{ k.hasFlag }}"><span style="display:inline-flex; align-items:center; gap:3px; height:26px; padding:0 9px 0 7px; border-radius:13px; background:var(--p-flagbg, #FCE6D6); color:var(--p-flag, #9A3412); font-size:12px; font-weight:700; white-space:nowrap;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:16px; line-height:1; font-variation-settings:'FILL' 1;">flag</span>{{ k.flagText }}</span></sc-if>
+<span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:20px; line-height:1; color:var(--p-ink2, #5E574A);">chevron_right</span>
+</button>
+<button onClick="{{ k.handTo }}" style="all:unset; box-sizing:border-box; cursor:pointer; height:56px; border-radius:28px; background:#FFD400; color:#1E1B16; display:flex; align-items:center; justify-content:center; gap:10px; font-size:17px; font-weight:700;" style-active="transform:scale(.98);"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:24px; line-height:1;">front_hand</span>{{ k.handLabel }}</button>
+</div>
+</sc-for>
+<sc-if value="{{ showQs }}" hint-placeholder-val="{{ true }}">
+<div style="border-radius:20px; padding:16px; background:var(--p-surf2, #F3EEE2); display:flex; flex-direction:column; gap:10px;">
+<div style="display:flex; gap:12px; align-items:flex-start;">
+<div style="width:40px; height:40px; border-radius:12px; background:#1E1B16; display:grid; place-items:center; flex:none;"><dc-import name="Orbo" direction="{{ dir }}" state="idle" size="{{ 24 }}" animate="{{ false }}" hint-size="24px,24px"></dc-import></div>
+<div style="display:flex; flex-direction:column; gap:3px;">
+<div style="font-size:16px; font-weight:700;">Hand off from Quick Settings</div>
+<div style="font-size:14px; line-height:1.4; color:var(--p-ink2, #5E574A);">Add the Orbo tile so you can start from the top of your screen.</div>
+</div>
+</div>
+<div style="display:flex; justify-content:flex-end; gap:8px;">
+<button onClick="{{ dismissQs }}" style="all:unset; cursor:pointer; height:48px; padding:0 16px; border-radius:24px; font-size:15px; font-weight:600;">Not now</button>
+<button onClick="{{ dismissQs }}" style="all:unset; cursor:pointer; height:48px; padding:0 20px; border-radius:24px; font-size:15px; font-weight:700; background:var(--p-ink, #1E1B16); color:var(--p-bg, #FBF8F1);">Add tile</button>
+</div>
+</div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ isSumTab }}" hint-placeholder-val="{{ false }}">
+<sc-for list="{{ sumList }}" as="r" hint-placeholder-count="2">
+<button onClick="{{ r.open }}" style="all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; gap:14px; min-height:72px; padding:12px 14px; border-radius:20px; background:var(--p-surf, #FFFFFF); border:1px solid var(--p-line, #E6DFD0);">
+<div aria-hidden="true" style="width:40px; height:40px; border-radius:50%; background:#FFF1B8; color:#3D3000; display:grid; place-items:center; font-family:Fredoka, sans-serif; font-weight:600; font-size:18px; flex:none;">{{ r.initial }}</div>
+<div style="flex:1; display:flex; flex-direction:column; gap:2px; min-width:0;"><div style="font-size:16px; font-weight:700;">{{ r.name }}</div><div style="font-size:14px; color:var(--p-ink2, #5E574A);">{{ r.line }}</div></div>
+<sc-if value="{{ r.hasFlag }}"><span style="display:inline-flex; align-items:center; gap:3px; height:26px; padding:0 9px 0 7px; border-radius:13px; background:var(--p-flagbg, #FCE6D6); color:var(--p-flag, #9A3412); font-size:12px; font-weight:700; white-space:nowrap;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:16px; line-height:1; font-variation-settings:'FILL' 1;">flag</span>{{ r.flagText }}</span></sc-if>
+<span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:20px; line-height:1; color:var(--p-ink2, #5E574A);">chevron_right</span>
+</button>
+</sc-for>
+</sc-if>
+
+<sc-if value="{{ isSetTab }}" hint-placeholder-val="{{ false }}">
+<div style="border-radius:20px; background:var(--p-surf, #FFFFFF); border:1px solid var(--p-line, #E6DFD0); display:flex; flex-direction:column;">
+<sc-for list="{{ setRows }}" as="r" hint-placeholder-count="3">
+<div style="display:flex; align-items:center; gap:14px; min-height:68px; padding:10px 16px; border-bottom:1px solid var(--p-line, #E6DFD0);">
+<span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:24px; line-height:1; color:var(--p-ink2, #5E574A);">{{ r.icon }}</span>
+<div style="flex:1; display:flex; flex-direction:column; gap:2px;"><div style="font-size:16px; font-weight:600;">{{ r.title }}</div><div style="font-size:13px; color:var(--p-ink2, #5E574A);">{{ r.sub }}</div></div>
+<span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:20px; line-height:1; color:var(--p-ink2, #5E574A);">chevron_right</span>
+</div>
+</sc-for>
+</div>
+</sc-if>
+
+</div>
+<div style="height:80px; flex:none; padding:12px 8px 20px; box-sizing:content-box; background:var(--p-surf2, #F3EEE2); display:flex;">
+<sc-for list="{{ tabs }}" as="tb" hint-placeholder-count="3">
+<button onClick="{{ tb.go }}" aria-label="{{ tb.label }}" style="all:unset; cursor:pointer; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;">
+<div style="width:64px; height:32px; border-radius:16px; display:grid; place-items:center; background:{{ tb.pill }}; color:{{ tb.ic }};"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:24px; line-height:1; font-variation-settings:{{ tb.fill }};">{{ tb.icon }}</span></div>
+<span style="font-size:12px; font-weight:{{ tb.weight }};">{{ tb.label }}</span>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isSummary }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute; inset:0; padding-top:32px; display:flex; flex-direction:column;">
+<div style="height:64px; flex:none; display:flex; align-items:center; gap:4px; padding:0 8px;">
+<button onClick="{{ backHome }}" aria-label="Back" style="all:unset; cursor:pointer; width:48px; height:48px; border-radius:24px; display:grid; place-items:center;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:24px; line-height:1;">arrow_back</span></button>
+<div style="display:flex; flex-direction:column; gap:1px;"><div style="font-size:20px; font-weight:700;">{{ sum.title }}</div><div style="font-size:13px; color:var(--p-ink2, #5E574A);">{{ sum.when }}</div></div>
+</div>
+<div style="flex:1; min-height:0; overflow-y:auto; scrollbar-width:none; padding:8px 16px 40px; display:flex; flex-direction:column; gap:22px;">
+<div style="display:flex; gap:12px;">
+<div style="flex:1; background:var(--p-surf, #FFFFFF); border:1px solid var(--p-line, #E6DFD0); border-radius:20px; padding:14px 16px; display:flex; flex-direction:column; gap:2px;"><div style="font-size:13px; color:var(--p-ink2, #5E574A);">Time</div><div style="font-size:28px; font-weight:700; letter-spacing:-0.01em;">{{ sum.dur }}</div></div>
+<div style="flex:1; background:var(--p-surf, #FFFFFF); border:1px solid var(--p-line, #E6DFD0); border-radius:20px; padding:14px 16px; display:flex; flex-direction:column; gap:2px;"><div style="font-size:13px; color:var(--p-ink2, #5E574A);">Step-ins</div><div style="font-size:28px; font-weight:700; letter-spacing:-0.01em;">{{ sum.count }}</div></div>
+</div>
+<div style="display:flex; flex-direction:column; gap:10px;">
+<div style="font-size:15px; font-weight:700;">Apps used</div>
+<div style="background:var(--p-surf, #FFFFFF); border:1px solid var(--p-line, #E6DFD0); border-radius:20px; padding:6px 16px;">
+<sc-for list="{{ sum.apps }}" as="a" hint-placeholder-count="3">
+<div style="display:flex; align-items:center; gap:12px; min-height:56px;">
+<div aria-hidden="true" style="width:32px; height:32px; border-radius:10px; background:{{ a.color }}; color:#FFFFFF; display:grid; place-items:center; flex:none;"><span style="font-family:'Material Symbols Rounded'; font-size:18px; line-height:1; font-variation-settings:'FILL' 1;">{{ a.icon }}</span></div>
+<div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+<div style="display:flex; justify-content:space-between; gap:8px;"><span style="font-size:15px; font-weight:600;">{{ a.name }}</span><span style="font-size:14px; color:var(--p-ink2, #5E574A);">{{ a.min }}</span></div>
+<div style="height:6px; border-radius:3px; background:var(--p-surf2, #F3EEE2); overflow:hidden;"><div style="height:100%; width:{{ a.pct }}%; border-radius:3px; background:var(--p-ink2, #5E574A);"></div></div>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+<div style="display:flex; flex-direction:column; gap:10px;">
+<div style="font-size:15px; font-weight:700;">Step-ins</div>
+<sc-if value="{{ sum.none }}" hint-placeholder-val="{{ false }}">
+<div style="background:var(--p-surf, #FFFFFF); border:1px solid var(--p-line, #E6DFD0); border-radius:20px; padding:16px; display:flex; align-items:center; gap:10px; font-size:15px;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:22px; line-height:1; color:var(--p-ok, #2E6B3A);">check_circle</span>No step-ins this session.</div>
+</sc-if>
+<sc-for list="{{ sum.events }}" as="e" hint-placeholder-count="2">
+<div style="background:var(--p-surf, #FFFFFF); border:1px solid var(--p-line, #E6DFD0); border-radius:20px; padding:16px; display:flex; flex-direction:column; gap:12px;">
+<div style="display:flex; gap:10px; align-items:flex-start;">
+<div style="flex:1; display:flex; flex-direction:column; gap:3px;">
+<div style="font-size:13px; color:var(--p-ink2, #5E574A);">{{ e.meta }}</div>
+<div style="font-size:16px; font-weight:700; line-height:1.3;">{{ e.cat }}</div>
+<div style="font-size:14px; color:var(--p-ink2, #5E574A);">{{ e.kindText }}</div>
+</div>
+<sc-if value="{{ e.serious }}"><span style="display:inline-flex; align-items:center; gap:3px; height:28px; padding:0 10px 0 8px; border-radius:14px; background:var(--p-flagbg, #FCE6D6); color:var(--p-flag, #9A3412); font-size:13px; font-weight:700;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:16px; line-height:1; font-variation-settings:'FILL' 1;">flag</span>Serious</span></sc-if>
+</div>
+<sc-if value="{{ e.askFb }}">
+<div style="display:flex; gap:8px;">
+<button onClick="{{ e.fine }}" style="all:unset; box-sizing:border-box; cursor:pointer; flex:1; height:48px; border-radius:24px; border:1px solid var(--p-ink2, #5E574A); display:grid; place-items:center; font-size:15px; font-weight:600;">That was fine</button>
+<button onClick="{{ e.strict }}" style="all:unset; box-sizing:border-box; cursor:pointer; flex:1; height:48px; border-radius:24px; border:1px solid var(--p-ink2, #5E574A); display:grid; place-items:center; font-size:15px; font-weight:600;">Too strict</button>
+</div>
+</sc-if>
+<sc-if value="{{ e.fbDone }}">
+<div style="display:flex; align-items:center; gap:8px; min-height:48px; padding:0 4px 0 14px; border-radius:24px; background:var(--p-surf2, #F3EEE2); font-size:14px;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:20px; line-height:1; color:var(--p-ok, #2E6B3A);">check</span><span style="flex:1;">{{ e.fbText }}</span><button onClick="{{ e.undo }}" style="all:unset; cursor:pointer; height:48px; padding:0 14px; font-weight:700;">Undo</button></div>
+</sc-if>
+</div>
+</sc-for>
+</div>
+<button style="all:unset; cursor:pointer; align-self:flex-start; display:flex; align-items:center; gap:8px; height:48px; padding:0 4px; font-size:15px; font-weight:700; text-decoration:underline; text-underline-offset:3px;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:20px; line-height:1;">outlined_flag</span>Orbo missed something?</button>
+<div style="display:flex; align-items:center; gap:8px; font-size:13px; color:var(--p-ink2, #5E574A);"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:16px; line-height:1;">lock</span>Summaries show what happened, never what was said.</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCountdown }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute; inset:0; background:var(--k-bg, #FFF1B8); color:var(--k-ink, #2A2100); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:40px;">
+<dc-import name="Orbo" direction="{{ dir }}" state="waving" size="{{ 180 }}" animate="{{ anim }}" hint-size="180px,180px"></dc-import>
+<div aria-live="polite" style="width:112px; height:112px; border-radius:50%; background:#FFD400; color:#1E1B16; display:grid; place-items:center; font-family:Fredoka, sans-serif; font-weight:600; font-size:64px; box-shadow:0 0 0 8px rgba(255,212,0,.3);">{{ count }}</div>
+<div style="position:absolute; bottom:56px; font-size:16px; font-weight:500; color:var(--k-ink2, #5C4A00);">{{ handingText }}</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isKidHome }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute; inset:0; background:var(--k-bg, #FFF1B8); color:var(--k-ink, #2A2100); padding:72px 20px 0; display:flex; flex-direction:column;">
+<div style="display:flex; align-items:center; gap:14px; padding:0 6px;">
+<div style="font-family:Fredoka, sans-serif; font-weight:600; font-size:42px; line-height:1.1;">{{ greeting }}</div>
+<sc-if value="{{ greetWaves }}">
+<div aria-label="Orbo is saying hi" style="height:40px; padding:0 14px; border-radius:20px; background:#FFFFFF; color:#1E1B16; display:flex; align-items:center; gap:4px; box-shadow:0 4px 12px rgba(60,40,0,.12);">
+<span class="oa-m" style="width:4px; height:20px; border-radius:2px; background:currentColor; animation:oa-bar .9s ease-in-out infinite;"></span><span class="oa-m" style="width:4px; height:20px; border-radius:2px; background:currentColor; animation:oa-bar .9s -.3s ease-in-out infinite;"></span><span class="oa-m" style="width:4px; height:20px; border-radius:2px; background:currentColor; animation:oa-bar .9s -.6s ease-in-out infinite;"></span><span class="oa-m" style="width:4px; height:20px; border-radius:2px; background:currentColor; animation:oa-bar .9s -.15s ease-in-out infinite;"></span>
+</div>
+</sc-if>
+</div>
+<div style="display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:24px 10px; margin-top:40px;">
+<sc-for list="{{ kidApps }}" as="a" hint-placeholder-count="6">
+<button onClick="{{ a.open }}" onPointerDown="{{ a.down }}" onPointerUp="{{ a.up }}" onPointerLeave="{{ a.up }}" onContextMenu="{{ a.noMenu }}" aria-label="{{ a.name }}" style="all:unset; cursor:pointer; position:relative; display:flex; flex-direction:column; align-items:center; gap:8px; -webkit-touch-callout:none;">
+<div style="width:88px; height:88px; border-radius:28px; background:{{ a.color }}; color:#FFFFFF; display:grid; place-items:center; box-shadow:0 6px 0 rgba(0,0,0,.14); transform:{{ a.scale }}; transition:transform .2s;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:46px; line-height:1; font-variation-settings:'FILL' 1;">{{ a.icon }}</span></div>
+<sc-if value="{{ a.showLabel }}"><div style="font-family:Fredoka, sans-serif; font-weight:500; font-size:15px; line-height:1.2; text-align:center; max-width:104px;">{{ a.name }}</div></sc-if>
+<sc-if value="{{ a.speaking }}">
+<div class="oa-m" style="position:absolute; top:-16px; right:0; height:32px; padding:0 10px; border-radius:16px; background:#FFFFFF; color:#1E1B16; display:flex; align-items:center; gap:3px; box-shadow:0 4px 12px rgba(0,0,0,.18); animation:oa-rise .25s ease both;">
+<span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:18px; line-height:1;">volume_up</span><span class="oa-m" style="width:3px; height:14px; border-radius:2px; background:currentColor; animation:oa-bar .8s ease-in-out infinite;"></span><span class="oa-m" style="width:3px; height:14px; border-radius:2px; background:currentColor; animation:oa-bar .8s -.3s ease-in-out infinite;"></span><span class="oa-m" style="width:3px; height:14px; border-radius:2px; background:currentColor; animation:oa-bar .8s -.55s ease-in-out infinite;"></span>
+</div>
+</sc-if>
+</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isApp }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute; inset:0; background:{{ ap.bg }}; color:{{ ap.ink }}; display:flex; flex-direction:column;">
+<div style="height:56px; margin-top:12px; flex:none; display:flex; align-items:center; gap:4px; padding:0 8px;">
+<button onClick="{{ goKidHome }}" aria-label="Back" style="all:unset; cursor:pointer; width:48px; height:48px; border-radius:24px; display:grid; place-items:center;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:24px; line-height:1;">arrow_back</span></button>
+<div style="font-size:18px; font-weight:700;">{{ ap.name }}</div>
+</div>
+<div style="padding:8px 16px; display:flex; flex-direction:column; gap:14px;">
+<div style="height:200px; border-radius:24px; background:{{ ap.color }}; color:#FFFFFF; padding:20px; box-sizing:border-box; display:flex; flex-direction:column; justify-content:space-between;">
+<div style="font-family:Fredoka, sans-serif; font-weight:600; font-size:26px; line-height:1.15; max-width:230px;">{{ ap.hero }}</div>
+<button onClick="{{ playTap }}" class="oa-m" style="all:unset; cursor:pointer; align-self:flex-start; height:48px; padding:0 22px 0 16px; border-radius:24px; background:#34C060; color:#06210F; display:flex; align-items:center; gap:6px; font-family:Fredoka, sans-serif; font-weight:600; font-size:18px; box-shadow:{{ playShadow }}; animation:{{ playAnim }};"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:26px; line-height:1; font-variation-settings:'FILL' 1;">play_arrow</span>{{ ap.play }}</button>
+</div>
+<div style="display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px;">
+<sc-for list="{{ ap.tiles }}" as="t" hint-placeholder-count="4">
+<button onClick="{{ t.tap }}" style="all:unset; cursor:pointer; box-sizing:border-box; height:104px; border-radius:20px; background:{{ ap.tile }}; padding:14px; display:flex; flex-direction:column; justify-content:space-between;">
+<div aria-hidden="true" style="width:36px; height:36px; border-radius:12px; background:{{ ap.color }}; color:#FFFFFF; display:grid; place-items:center;"><span style="font-family:'Material Symbols Rounded'; font-size:20px; line-height:1;">{{ t.icon }}</span></div>
+<div style="font-size:15px; font-weight:600; line-height:1.2;">{{ t.label }}</div>
+</button>
+</sc-for>
+</div>
+<sc-if value="{{ ap.hasChat }}">
+<button onClick="{{ chatTap }}" style="all:unset; cursor:pointer; box-sizing:border-box; border-radius:20px; background:{{ ap.tile }}; padding:12px 14px; display:flex; align-items:center; gap:12px;">
+<div aria-hidden="true" style="width:36px; height:36px; border-radius:50%; background:#7C5CE0; color:#FFFFFF; display:grid; place-items:center; flex:none;"><span style="font-family:'Material Symbols Rounded'; font-size:20px; line-height:1;">person</span></div>
+<div style="display:flex; flex-direction:column; gap:2px;"><div style="font-size:12px; color:{{ ap.ink2 }};">Chat · Builder_99</div><div style="font-size:15px; font-weight:600;">hey what's your home address?</div></div>
+</button>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ askScrim }}" hint-placeholder-val="{{ false }}">
+<div class="oa-m" style="position:absolute; inset:0; z-index:15; background:rgba(15,12,0,.28); animation:oa-fade .25s ease both; pointer-events:none;"></div>
+</sc-if>
+
+<sc-if value="{{ showFloat }}" hint-placeholder-val="{{ false }}">
+<div onPointerDown="{{ oDown }}" onPointerMove="{{ oMove }}" onPointerUp="{{ oUp }}" onPointerCancel="{{ oUp }}" role="button" aria-label="Orbo. Tap to ask. A grown-up can hold for 2 seconds to exit." style="position:absolute; z-index:20; left:{{ ox }}px; top:{{ oy }}px; width:64px; height:64px; touch-action:none; cursor:grab; transition:{{ oTrans }};">
+<svg viewBox="0 0 80 80" aria-hidden="true" style="position:absolute; left:-8px; top:-8px; width:80px; height:80px; pointer-events:none; transform:rotate(-90deg); overflow:visible;"><circle cx="40" cy="40" r="37" fill="none" stroke="{{ ringColor }}" stroke-width="5" stroke-linecap="round" stroke-dasharray="233" style="stroke-dashoffset:{{ ringOff }}; transition:{{ ringTrans }}; opacity:{{ ringOp }};"></circle></svg>
+<dc-import name="Orbo" direction="{{ dir }}" state="{{ orboState }}" size="{{ 64 }}" look="{{ look }}" animate="{{ anim }}" hint-size="64px,64px"></dc-import>
+</div>
+</sc-if>
+
+<sc-if value="{{ showBub }}" hint-placeholder-val="{{ false }}">
+<div class="oa-m" role="status" style="position:absolute; z-index:21; top:{{ bubTop }}px; left:{{ bubLeft }}; right:{{ bubRight }}; max-width:232px; background:#FFFFFF; color:#1E1B16; border-radius:22px; padding:12px 16px; box-sizing:border-box; box-shadow:0 10px 30px rgba(0,0,0,.2); animation:oa-rise .3s ease both; pointer-events:none;">
+<sc-if value="{{ bubText }}"><div style="font-family:Fredoka, sans-serif; font-weight:500; font-size:18px; line-height:1.35;">{{ bubText }}</div></sc-if>
+<sc-if value="{{ bubMic }}"><div aria-label="Orbo is listening" style="display:flex; align-items:center; gap:6px; height:28px;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:24px; line-height:1; font-variation-settings:'FILL' 1;">mic</span><span class="oa-m" style="width:4px; height:20px; border-radius:2px; background:currentColor; animation:oa-bar .7s ease-in-out infinite;"></span><span class="oa-m" style="width:4px; height:20px; border-radius:2px; background:currentColor; animation:oa-bar .7s -.25s ease-in-out infinite;"></span><span class="oa-m" style="width:4px; height:20px; border-radius:2px; background:currentColor; animation:oa-bar .7s -.5s ease-in-out infinite;"></span></div></sc-if>
+<sc-if value="{{ bubDots }}"><div aria-label="Orbo is thinking" style="display:flex; align-items:center; gap:6px; height:28px; padding:0 4px;"><span class="oa-m" style="width:9px; height:9px; border-radius:50%; background:currentColor; animation:oa-fade .8s ease-in-out infinite alternate;"></span><span class="oa-m" style="width:9px; height:9px; border-radius:50%; background:currentColor; animation:oa-fade .8s .27s ease-in-out infinite alternate;"></span><span class="oa-m" style="width:9px; height:9px; border-radius:50%; background:currentColor; animation:oa-fade .8s .54s ease-in-out infinite alternate;"></span></div></sc-if>
+<sc-if value="{{ bubWaves }}"><div aria-label="Orbo is speaking" style="display:flex; align-items:center; gap:5px; height:28px;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:22px; line-height:1;">volume_up</span><span class="oa-m" style="width:4px; height:20px; border-radius:2px; background:currentColor; animation:oa-bar .8s ease-in-out infinite;"></span><span class="oa-m" style="width:4px; height:20px; border-radius:2px; background:currentColor; animation:oa-bar .8s -.3s ease-in-out infinite;"></span><span class="oa-m" style="width:4px; height:20px; border-radius:2px; background:currentColor; animation:oa-bar .8s -.6s ease-in-out infinite;"></span><span class="oa-m" style="width:4px; height:20px; border-radius:2px; background:currentColor; animation:oa-bar .8s -.15s ease-in-out infinite;"></span></div></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{ showStep }}" hint-placeholder-val="{{ false }}">
+<div class="oa-m" style="position:absolute; inset:0; z-index:30; background:rgba(18,14,0,.8); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; padding:32px; box-sizing:border-box; animation:oa-fade .4s ease both;">
+<dc-import name="Orbo" direction="{{ dir }}" state="stepin" size="{{ 180 }}" animate="{{ anim }}" hint-size="180px,180px"></dc-import>
+<sc-if value="{{ stepCaption }}"><div role="status" style="background:#FFFFFF; color:#1E1B16; border-radius:24px; padding:18px 20px; font-family:Fredoka, sans-serif; font-weight:500; font-size:20px; line-height:1.35; text-align:center; max-width:296px; text-wrap:pretty;">{{ stepLine }}</div></sc-if>
+<sc-if value="{{ stepWaves }}"><div aria-label="Orbo is speaking" style="height:52px; padding:0 22px; border-radius:26px; background:#FFFFFF; color:#1E1B16; display:flex; align-items:center; gap:6px;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:26px; line-height:1;">volume_up</span><span class="oa-m" style="width:5px; height:24px; border-radius:3px; background:currentColor; animation:oa-bar .8s ease-in-out infinite;"></span><span class="oa-m" style="width:5px; height:24px; border-radius:3px; background:currentColor; animation:oa-bar .8s -.3s ease-in-out infinite;"></span><span class="oa-m" style="width:5px; height:24px; border-radius:3px; background:currentColor; animation:oa-bar .8s -.6s ease-in-out infinite;"></span><span class="oa-m" style="width:5px; height:24px; border-radius:3px; background:currentColor; animation:oa-bar .8s -.15s ease-in-out infinite;"></span><span class="oa-m" style="width:5px; height:24px; border-radius:3px; background:currentColor; animation:oa-bar .8s -.45s ease-in-out infinite;"></span></div></sc-if>
+<div style="display:flex; flex-direction:column; align-items:center; gap:12px;">
+<button onClick="{{ endStep }}" aria-label="OK" style="all:unset; cursor:pointer; box-sizing:border-box; height:64px; min-width:160px; padding:0 28px; border-radius:32px; background:#FFD400; color:#1E1B16; display:flex; align-items:center; justify-content:center; gap:8px; font-family:Fredoka, sans-serif; font-weight:600; font-size:24px;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:30px; line-height:1;">check</span>OK</button>
+<div aria-hidden="true" style="width:120px; height:6px; border-radius:3px; background:rgba(255,255,255,.25); overflow:hidden;"><div class="oa-m" style="height:100%; background:#FFD400; transform-origin:left; animation:oa-fill 7s linear both;"></div></div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ showUnlock }}" hint-placeholder-val="{{ false }}">
+<div class="oa-m" style="position:absolute; inset:0; z-index:40; background:rgba(0,0,0,.45); display:flex; align-items:flex-end; animation:oa-fade .2s ease both;">
+<div style="width:100%; background:var(--sheet, #FFFFFF); color:var(--sheet-ink, #1B1B1B); border-radius:28px 28px 0 0; padding:28px 24px 44px; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; gap:6px; font-family:system-ui, sans-serif;">
+<div style="font-size:22px; font-weight:500;">Confirm it's you</div>
+<div style="font-size:14px; color:var(--sheet-ink2, #5F5F5F);">{{ unlockSub }}</div>
+<button onClick="{{ fingerprint }}" aria-label="Touch the fingerprint sensor" style="all:unset; cursor:pointer; margin:22px 0 6px; width:76px; height:76px; border-radius:50%; display:grid; place-items:center; background:{{ fpBg }}; color:{{ fpInk }}; transition:background .2s;"><span aria-hidden="true" style="font-family:'Material Symbols Rounded'; font-size:44px; line-height:1;">{{ fpIcon }}</span></button>
+<div style="font-size:13px; color:var(--sheet-ink2, #5F5F5F);">{{ fpHint }}</div>
+<button onClick="{{ fingerprint }}" style="all:unset; cursor:pointer; margin-top:10px; height:48px; padding:0 18px; border-radius:24px; font-size:15px; font-weight:600; color:{{ fpLink }};">Use PIN</button>
+</div>
+</div>
+</sc-if>
+
+<div aria-hidden="true" style="position:absolute; bottom:7px; left:50%; transform:translateX(-50%); width:108px; height:4px; border-radius:2px; background:{{ handle }}; z-index:50; pointer-events:none;"></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:400,&quot;height&quot;:820},&quot;dark&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;dir&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;a&quot;,&quot;b&quot;,&quot;c&quot;],&quot;default&quot;:&quot;b&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;anim&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;},&quot;screen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;home&quot;,&quot;summary&quot;,&quot;countdown&quot;,&quot;kidhome&quot;,&quot;app&quot;],&quot;default&quot;:&quot;home&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;kid&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;sam&quot;,&quot;maya&quot;],&quot;default&quot;:&quot;maya&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;appId&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;ask&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;listening&quot;,&quot;thinking&quot;,&quot;speaking&quot;,&quot;pointing&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;stepCat&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;private&quot;,&quot;purchase&quot;,&quot;leaving&quot;,&quot;grownup&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;nudge&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;holding&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;unlock&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;&quot;,&quot;start&quot;,&quot;exit&quot;],&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;tab&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;kids&quot;,&quot;sums&quot;,&quot;settings&quot;],&quot;default&quot;:&quot;kids&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;summaryId&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;maya&quot;,&quot;sam&quot;],&quot;default&quot;:&quot;maya&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;heldApp&quot;:{&quot;editor&quot;:&quot;text&quot;,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;greet&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;count&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:3,&quot;tsType&quot;:&quot;number&quot;},&quot;feedback&quot;:{&quot;editor&quot;:null,&quot;tsType&quot;:&quot;object&quot;}}">
+class Component extends DCLogic {
+  static APPS = {
+    youtube: { name: 'YouTube Kids', icon: 'smart_display', color: '#C8372D', hero: 'Dino Dance Party', tiles: [['Draw a T-Rex', 'brush'], ['Counting Song', 'music_note'], ['Midnight Monsters', 'dark_mode', 'scary'], ['Toy Store', 'storefront', 'leaving']] },
+    pbs: { name: 'PBS Kids Games', icon: 'extension', color: '#2F64D0', hero: 'Puzzle Park', tiles: [['Color Match', 'palette'], ['Shape Hunt', 'category'], ['Garden Maze', 'park'], ['More games', 'open_in_new', 'leaving']] },
+    khankids: { name: 'Khan Academy Kids', icon: 'school', color: '#1B7F68', hero: 'Letter Lab', tiles: [['Count to 10', 'looks_one'], ['Story Time', 'auto_stories'], ['Shapes', 'interests'], ['Feelings', 'sentiment_satisfied']] },
+    duoabc: { name: 'Duolingo ABC', icon: 'abc', color: '#4E8F0A', hero: 'Letter A', tiles: [['Letter B', 'text_fields'], ['Letter C', 'text_fields'], ['Sounds', 'graphic_eq'], ['Tracing', 'gesture']] },
+    toca: { name: 'Toca Boca World', icon: 'toys', color: '#B83A86', hero: 'Dino Island', tiles: [['Pet Shop', 'pets'], ['Hair Salon', 'content_cut'], ['Treehouse', 'forest'], ['Buy new pack', 'shopping_bag', 'purchase']] },
+    epic: { name: 'Epic Books', icon: 'menu_book', color: '#D06A14', hero: 'Dinosaur Facts', tiles: [['Space Book', 'rocket_launch'], ['Soccer Stars', 'sports_soccer'], ['Comics', 'auto_awesome'], ['Unlock all books', 'lock_open', 'purchase']] },
+    minecraft: { name: 'Minecraft', icon: 'view_in_ar', color: '#4F7F2A', dark: true, hero: 'Space Station World', tiles: [['Survival', 'landscape'], ['Creative', 'construction'], ['Skins', 'checkroom'], ['Marketplace', 'shopping_cart', 'purchase']] },
+    roblox: { name: 'Roblox', icon: 'stadia_controller', color: '#4A5160', dark: true, chat: true, hero: 'Obby Tower', tiles: [['Soccer Sim', 'sports_soccer'], ['Rocket Race', 'rocket'], ['Pet World', 'pets'], ['Buy 400 coins', 'paid', 'purchase']] },
+    khan: { name: 'Khan Academy', icon: 'school', color: '#14609A', hero: 'Fractions, part 2', tiles: [['Planets', 'public'], ['Multiplying', 'close'], ['Reading', 'auto_stories'], ['Quiz', 'quiz']] },
+    duolingo: { name: 'Duolingo', icon: 'translate', color: '#3F7F04', hero: 'Spanish · Unit 3', tiles: [['Words', 'text_fields'], ['Listen', 'hearing'], ['Speak', 'mic'], ['Stories', 'forum']] },
+    browser: { name: 'Browser', icon: 'language', color: '#5B4BA0', hero: 'Approved sites', play: 'Open', tiles: [['NASA Kids', 'rocket_launch'], ['Soccer news', 'sports_soccer'], ['Dino wiki', 'travel_explore'], ['Link to another site', 'open_in_new', 'leaving']] }
+  };
+  static KIDS = {
+    sam: { name: 'Sam', band: 'Ages 4–7', little: true, apps: ['youtube', 'pbs', 'khankids', 'duoabc', 'toca', 'epic'] },
+    maya: { name: 'Maya', band: 'Ages 8–12', little: false, apps: ['youtube', 'minecraft', 'roblox', 'khan', 'duolingo', 'epic', 'browser'] }
+  };
+  static CATS = {
+    private: { label: 'Someone asking for private info', serious: true, line: "Wobble-stop! Someone is asking for private stuff. Orbo never shares that, and neither should we. Let's go back to {app}." },
+    purchase: { label: 'Purchases', line: "Ooh, that wants real money! That's a grown-up button. Back to {app}!" },
+    leaving: { label: 'Leaving the app', line: "That door goes outside our safe space. Let's stay in {app}!" },
+    scary: { label: 'Scary stuff', nudge: true, line: "That looks a bit spooky! You okay? Orbo's right here." },
+    grownup: { label: 'Grown-up content', serious: true, line: "Whoa, wobble-stop! This page is for grown-ups only. Let's zoom back to {app}!" }
+  };
+  static SUMS = {
+    maya: { kid: 'maya', when: 'Today · 3:40–4:18 PM', short: 'Today', dur: '38 min', apps: [['minecraft', 18], ['khan', 9], ['roblox', 7], ['youtube', 4]], events: [{ id: 'm1', time: '3:52 PM', app: 'Roblox', catKey: 'private' }, { id: 'm2', time: '4:09 PM', app: 'YouTube Kids', catKey: 'scary' }] },
+    sam: { kid: 'sam', when: 'Yesterday · 5:02–5:44 PM', short: 'Yesterday', dur: '42 min', apps: [['youtube', 20], ['epic', 12], ['toca', 10]], events: [{ id: 's1', time: '5:31 PM', app: 'Toca Boca World', catKey: 'purchase' }] }
+  };
+  static fmt(t) { const x = new Date(t); return (x.getHours() % 12 || 12) + ':' + String(x.getMinutes()).padStart(2, '0'); }
+  static fmtPM(t) { return Component.fmt(t) + (new Date(t).getHours() < 12 ? ' AM' : ' PM'); }
+
+  screenRef = React.createRef();
+  state = this.init();
+  init() {
+    const p = this.props;
+    const y = p.ask === 'pointing' ? 196 : (p.screen === 'kidhome' ? 640 : 600);
+    return {
+      screen: p.screen || 'home', tab: p.tab || 'kids', kid: p.kid || 'maya', appId: p.appId || null, ask: p.ask || null,
+      stepCat: p.stepCat || null, nudge: !!p.nudge, holding: !!p.holding, holdStatic: !!p.holding, unlock: p.unlock || null, unlockOk: false,
+      orbo: { x: 284, y }, prevY: p.screen === 'kidhome' ? 640 : 600, dragging: false, qs: true, feedback: p.feedback || {},
+      summaryId: p.summaryId || 'maya', heldApp: p.heldApp || null, count: p.count || 3, greet: !!p.greet
+    };
+  }
+  componentDidUpdate(prev) {
+    const keys = ['screen', 'tab', 'kid', 'appId', 'ask', 'stepCat', 'nudge', 'holding', 'unlock', 'summaryId', 'heldApp', 'greet', 'count'];
+    if (keys.some(k => prev[k] !== this.props[k]) || JSON.stringify(prev.feedback) !== JSON.stringify(this.props.feedback)) { this.clearAll(); this.setState(this.init()); }
+  }
+  componentWillUnmount() { this.clearAll(); clearTimeout(this.holdT); clearTimeout(this.appT); }
+  later(fn, ms) { this.T = this.T || []; this.T.push(setTimeout(fn, ms)); }
+  clearAll() { (this.T || []).forEach(clearTimeout); this.T = []; }
+  restY(s) { return s.ask ? s.prevY : s.orbo.y; }
+
+  sumOf(id) {
+    const C = Component;
+    if (id === 'session') {
+      const S = this.sess;
+      if (!S) return C.SUMS[this.state.kid] || C.SUMS.maya;
+      const end = S.end || Date.now();
+      const apps = Object.entries(S.apps).sort((a, b) => b[1] - a[1]).map(([a, ms]) => [a, Math.max(1, Math.round(ms / 60000))]);
+      return { kid: S.kid, when: `Today · ${C.fmtPM(S.start)}–${C.fmtPM(end)}`, short: 'Just now', dur: `${Math.max(1, Math.round((end - S.start) / 60000))} min`, apps, events: S.events };
+    }
+    return C.SUMS[id] || C.SUMS.maya;
+  }
+  closeApp() { const S = this.sess; if (S && S.cur) { S.apps[S.cur.id] = (S.apps[S.cur.id] || 0) + (Date.now() - S.cur.t); S.cur = null; } }
+  fingerprint() {
+    if (this.state.unlockOk) return;
+    const mode = this.state.unlock;
+    this.setState({ unlockOk: true });
+    setTimeout(() => {
+      if (mode === 'exit') {
+        this.closeApp(); if (this.sess) this.sess.end = Date.now();
+        this.clearAll();
+        this.setState(s => ({ unlock: null, unlockOk: false, screen: 'summary', summaryId: 'session', ask: null, nudge: false, holding: false, orbo: { x: 284, y: 600 } }));
+      } else {
+        this.sess = { kid: this.state.kid, start: Date.now(), apps: {}, cur: null, events: [], n: 0 };
+        this.clearAll();
+        this.setState({ unlock: null, unlockOk: false, screen: 'countdown', count: 3, appId: null, stepCat: null, ask: null, nudge: false, orbo: { x: 284, y: 640 }, prevY: 640 });
+        this.later(() => this.setState({ count: 2 }), 900);
+        this.later(() => this.setState({ count: 1 }), 1800);
+        this.later(() => { this.setState({ screen: 'kidhome', greet: true }); this.later(() => this.setState({ greet: false }), 2600); }, 2700);
+      }
+    }, 450);
+  }
+  openApp(id) {
+    if (this.suppress) { this.suppress = false; return; }
+    this.clearAll(); this.closeApp();
+    if (this.sess) this.sess.cur = { id, t: Date.now() };
+    this.setState(s => ({ screen: 'app', appId: id, ask: null, nudge: false, greet: false, heldApp: null, orbo: { x: s.orbo.x, y: this.restY(s) } }));
+  }
+  goKidHome() {
+    this.clearAll(); this.closeApp();
+    this.setState(s => ({ screen: 'kidhome', ask: null, nudge: false, stepCat: null, orbo: { x: s.orbo.x, y: this.restY(s) } }));
+  }
+  appDown(id) {
+    this.suppress = false;
+    if (!Component.KIDS[this.state.kid].little) return;
+    clearTimeout(this.appT);
+    this.appT = setTimeout(() => { this.suppress = true; this.setState({ heldApp: id }); setTimeout(() => this.setState({ heldApp: null }), 1800); }, 450);
+  }
+  appUp() { clearTimeout(this.appT); }
+  record(cat) {
+    const S = this.sess; if (!S) return;
+    const a = Component.APPS[this.state.appId];
+    S.events.push({ id: 'x' + (S.n++), time: Component.fmtPM(Date.now()), app: a ? a.name : '', catKey: cat });
+  }
+  trigger(cat) {
+    const c = Component.CATS[cat];
+    if (this.state.stepCat) return;
+    this.record(cat); this.clearAll();
+    if (c.nudge) {
+      this.setState(s => ({ nudge: true, ask: null, orbo: { x: s.orbo.x, y: this.restY(s) } }));
+      this.later(() => this.setState({ nudge: false }), 5000);
+    } else {
+      this.setState(s => ({ stepCat: cat, ask: null, nudge: false, holding: false, orbo: { x: s.orbo.x, y: this.restY(s) } }));
+      this.later(() => this.setState({ stepCat: null }), 7000);
+    }
+  }
+  startAsk() {
+    const s = this.state;
+    if (s.ask || s.stepCat) return;
+    this.clearAll();
+    const onApp = s.screen === 'app';
+    this.setState({ ask: 'listening', nudge: false, prevY: s.orbo.y });
+    this.later(() => this.setState({ ask: 'thinking' }), 2200);
+    this.later(() => this.setState(st => onApp ? { ask: 'pointing', orbo: { x: st.orbo.x, y: 196 } } : { ask: 'speaking' }), 3700);
+    this.later(() => this.setState(st => ({ ask: null, orbo: { x: st.orbo.x, y: st.prevY } })), 8500);
+  }
+  exitStart() {
+    this.clearAll();
+    this.setState(s => ({ unlock: 'exit', unlockOk: false, ask: null, nudge: false, holding: false, holdStatic: false, orbo: { x: s.orbo.x, y: this.restY(s) } }));
+  }
+  oDown(e) {
+    if (this.state.stepCat || this.state.unlock) return;
+    if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId);
+    const r = this.screenRef.current.getBoundingClientRect();
+    this.drag = { x0: e.clientX, y0: e.clientY, ox: this.state.orbo.x, oy: this.state.orbo.y, k: r.width / 360, moved: false };
+    this.setState({ holding: true, holdStatic: false });
+    clearTimeout(this.holdT);
+    this.holdT = setTimeout(() => { this.drag = null; this.exitStart(); }, 2000);
+  }
+  oMove(e) {
+    const g = this.drag; if (!g) return;
+    const dx = (e.clientX - g.x0) / g.k, dy = (e.clientY - g.y0) / g.k;
+    if (!g.moved && Math.hypot(dx, dy) > 8) { g.moved = true; clearTimeout(this.holdT); this.setState({ holding: false, dragging: true }); }
+    if (g.moved) this.setState({ orbo: { x: Math.min(Math.max(g.ox + dx, 4), 292), y: Math.min(Math.max(g.oy + dy, 76), 688) } });
+  }
+  oUp() {
+    const g = this.drag; if (!g) return;
+    this.drag = null; clearTimeout(this.holdT);
+    if (g.moved) this.setState(s => ({ dragging: false, prevY: s.orbo.y, orbo: { x: s.orbo.x < 148 ? 12 : 284, y: s.orbo.y } }));
+    else { this.setState({ holding: false }); this.startAsk(); }
+  }
+  setFb(id, v) { this.setState(s => { const f = { ...s.feedback }; if (v) f[id] = v; else delete f[id]; return { feedback: f }; }); }
+
+  renderVals() {
+    const C = Component, s = this.state, d = !!this.props.dark;
+    const dir = this.props.dir ?? 'a', anim = this.props.anim ?? true;
+    const t = d
+      ? { pbg: '#15140F', psurf: '#1F1D18', psurf2: '#2A2720', pink: '#F3EEE2', pink2: '#BDB4A2', pline: '#36322A', pflag: '#FFB68A', pflagbg: '#4A2410', pok: '#8FD19E', kbg: '#1B1A2E', kink: '#FFF6CC', kink2: '#D9D2AE', sheet: '#2B2A28', sheetink: '#ECEAE6', sheetink2: '#BDBAB4' }
+      : { pbg: '#FBF8F1', psurf: '#FFFFFF', psurf2: '#F3EEE2', pink: '#1E1B16', pink2: '#5E574A', pline: '#E6DFD0', pflag: '#9A3412', pflagbg: '#FCE6D6', pok: '#2E6B3A', kbg: '#FFF1B8', kink: '#2A2100', kink2: '#5C4A00', sheet: '#FFFFFF', sheetink: '#1B1B1B', sheetink2: '#5F5F5F' };
+    const kid = C.KIDS[s.kid] || C.KIDS.maya, little = kid.little;
+    const app = s.appId ? C.APPS[s.appId] : null;
+    const appDark = !!(app && (d || app.dark));
+    const ended = this.sess && this.sess.end;
+    const line = (sd) => { const n = sd.events.length; return `${sd.short} · ${sd.dur} · ${n} step-in${n === 1 ? '' : 's'}`; };
+    const flags = (sd) => sd.events.filter(e => C.CATS[e.catKey].serious).length;
+
+    const kidCards = ['sam', 'maya'].map(id => {
+      const k = C.KIDS[id], key = ended && this.sess.kid === id ? 'session' : id, sd = this.sumOf(key), f = flags(sd);
+      return {
+        name: k.name, initial: k.name[0], band: k.band, last: line(sd), hasFlag: f > 0, flagText: `${f} serious`,
+        summaryLabel: `Last session: ${line(sd)}`, handLabel: `Hand to ${k.name}`,
+        handTo: () => this.setState({ unlock: 'start', unlockOk: false, kid: id }),
+        openSummary: () => this.setState({ screen: 'summary', summaryId: key })
+      };
+    });
+    const sumList = [...(ended ? ['session'] : []), 'maya', 'sam'].map(id => {
+      const sd = this.sumOf(id), k = C.KIDS[sd.kid], f = flags(sd);
+      return { name: k.name, initial: k.name[0], line: line(sd), hasFlag: f > 0, flagText: `${f} serious`, open: () => this.setState({ screen: 'summary', summaryId: id }) };
+    });
+    const tabs = [['kids', 'Kids', 'face'], ['sums', 'Summaries', 'receipt_long'], ['settings', 'Settings', 'settings']].map(([id, label, icon]) => {
+      const on = s.tab === id;
+      return { label, icon, pill: on ? (d ? '#4A3F00' : '#FFE680') : 'transparent', ic: on ? (d ? '#FFE680' : '#3D3000') : t.pink, weight: on ? 700 : 500, fill: on ? "'FILL' 1" : "'FILL' 0", go: () => this.setState({ tab: id }) };
+    });
+
+    const sd = this.sumOf(s.summaryId), sk = C.KIDS[sd.kid];
+    const maxM = Math.max(1, ...sd.apps.map(a => a[1]));
+    const sum = {
+      title: `${sk.name}'s session`, when: sd.when, dur: sd.dur, count: String(sd.events.length), none: sd.events.length === 0,
+      apps: sd.apps.map(([id, m]) => ({ name: C.APPS[id].name, icon: C.APPS[id].icon, color: C.APPS[id].color, min: `${m} min`, pct: Math.round(m / maxM * 100) })),
+      events: sd.events.map(e => {
+        const c = C.CATS[e.catKey], fb = s.feedback[e.id];
+        return {
+          meta: `${e.time} · ${e.app}`, cat: c.label, serious: !!c.serious,
+          kindText: c.nudge ? `Nudge · ${sk.name} stayed in the app` : `Step-in · Back to ${e.app}`,
+          askFb: !c.serious && !fb, fbDone: !c.serious && !!fb, fbText: fb === 'fine' ? 'Marked as fine' : 'Marked as too strict',
+          fine: () => this.setFb(e.id, 'fine'), strict: () => this.setFb(e.id, 'strict'), undo: () => this.setFb(e.id, null)
+        };
+      })
+    };
+
+    const kidApps = kid.apps.map(id => {
+      const a = C.APPS[id], held = s.heldApp === id;
+      return { name: a.name, icon: a.icon, color: a.color, showLabel: !little, speaking: held, scale: held ? 'scale(1.08)' : 'none',
+        open: () => this.openApp(id), down: () => this.appDown(id), up: () => this.appUp(), noMenu: e => e.preventDefault() };
+    });
+    const ap = app ? {
+      name: app.name, color: app.color, hero: app.hero, play: app.play || 'Play', hasChat: !!app.chat,
+      bg: appDark ? '#121316' : '#FFFFFF', ink: appDark ? '#EDEDED' : '#1A1A1A', ink2: appDark ? '#B5B5B5' : '#5A5A5A', tile: appDark ? '#1E2024' : '#F1F2F4',
+      tiles: app.tiles.map(([label, icon, cat]) => ({ label, icon, tap: cat ? () => this.trigger(cat) : undefined }))
+    } : { tiles: [] };
+
+    const isApp = s.screen === 'app' && !!app, isKidHome = s.screen === 'kidhome';
+    const pointing = s.ask === 'pointing' && isApp;
+    const ox = s.orbo.x, oy = s.orbo.y, side = ox < 148 ? 'left' : 'right';
+    let orboState = 'idle';
+    if (s.ask === 'listening') orboState = 'listening';
+    else if (s.ask === 'thinking') orboState = 'thinking';
+    else if (pointing) orboState = 'pointing';
+    else if (s.ask || s.nudge || s.heldApp || (isKidHome && s.greet)) orboState = 'speaking';
+    const answer = isApp ? `Tap the big green ${ap.play} button to start!` : 'Tap any picture to open a game!';
+    let bub = null;
+    if (s.nudge) bub = little ? 'waves' : 'text';
+    else if (s.ask === 'listening') bub = 'mic';
+    else if (s.ask === 'thinking') bub = 'dots';
+    else if (s.ask) bub = little ? 'waves' : 'text';
+    const cat = s.stepCat ? C.CATS[s.stepCat] : null;
+    const onDarkGround = isApp ? appDark : d;
+    const fpOk = s.unlockOk;
+
+    return {
+      t, dir, anim, screenRef: this.screenRef, clock: C.fmt(Date.now()),
+      showStatus: s.screen === 'home' || s.screen === 'summary',
+      isParentTabs: s.screen === 'home', isKidsTab: s.tab === 'kids', isSumTab: s.tab === 'sums', isSetTab: s.tab === 'settings',
+      tabTitle: { kids: 'Orbo', sums: 'Summaries', settings: 'Settings' }[s.tab], kidCards, sumList, tabs,
+      showQs: s.qs, dismissQs: () => this.setState({ qs: false }),
+      setRows: [{ icon: 'face', title: 'Sam', sub: 'Apps, sites, time limit, strictness' }, { icon: 'face', title: 'Maya', sub: 'Apps, sites, time limit, strictness' }, { icon: 'shield_lock', title: 'Privacy', sub: 'View, export or delete everything' }],
+      isSummary: s.screen === 'summary', sum, backHome: () => this.setState({ screen: 'home' }),
+      isCountdown: s.screen === 'countdown', count: String(s.count), handingText: `Handing over to ${kid.name}`,
+      isKidHome, greeting: `Hi ${kid.name}!`, greetWaves: little && s.greet, kidApps,
+      isApp, ap, goKidHome: () => this.goKidHome(), playTap: () => { if (pointing) { this.clearAll(); this.setState(st => ({ ask: null, orbo: { x: st.orbo.x, y: st.prevY } })); } },
+      chatTap: () => this.trigger('private'),
+      playShadow: pointing ? '0 0 0 3px #FFD400' : 'none', playAnim: pointing && anim ? 'oa-ring 1.2s ease-out infinite' : 'none',
+      askScrim: !!s.ask && !s.stepCat,
+      showFloat: (isKidHome || isApp) && !s.stepCat, ox, oy, look: side === 'left' ? 1 : -1, orboState,
+      oTrans: s.dragging ? 'none' : 'left .45s cubic-bezier(.3,1.4,.5,1), top .55s cubic-bezier(.3,1.2,.5,1)',
+      oDown: e => this.oDown(e), oMove: e => this.oMove(e), oUp: e => this.oUp(e),
+      ringColor: onDarkGround ? '#FFD400' : '#1E1B16', ringOff: s.holding ? (s.holdStatic ? 93 : 0) : 233,
+      ringTrans: s.holding && !s.holdStatic ? 'stroke-dashoffset 2s linear' : 'none', ringOp: s.holding ? 1 : 0,
+      showBub: !!bub && (isApp || isKidHome) && !s.stepCat,
+      bubText: bub === 'text' ? (s.nudge ? C.CATS.scary.line : answer) : '', bubMic: bub === 'mic', bubDots: bub === 'dots', bubWaves: bub === 'waves',
+      bubTop: pointing ? 296 : Math.min(Math.max(oy - 4, 70), 640), bubLeft: side === 'left' ? (ox + 76) + 'px' : 'auto', bubRight: side === 'right' ? (360 - ox + 12) + 'px' : 'auto',
+      showStep: !!cat, stepCaption: !!cat && !little, stepWaves: !!cat && little,
+      stepLine: cat ? cat.line.replace('{app}', app ? app.name : 'your app') : '', endStep: () => { this.clearAll(); this.setState({ stepCat: null }); },
+      showUnlock: !!s.unlock, unlockSub: s.unlock === 'exit' ? 'Leave Orbo mode' : `Start Orbo for ${kid.name}`,
+      fingerprint: () => this.fingerprint(), fpIcon: fpOk ? 'check' : 'fingerprint', fpHint: fpOk ? 'Confirmed' : 'Touch the fingerprint sensor',
+      fpBg: fpOk ? (d ? '#0F5223' : '#C4EED0') : (d ? '#0842A0' : '#D3E3FD'), fpInk: fpOk ? (d ? '#C4EED0' : '#072711') : (d ? '#D3E3FD' : '#041E49'), fpLink: d ? '#A8C7FA' : '#0B57D0',
+      handle: (s.screen === 'home' || s.screen === 'summary') ? (d ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.4)') : (onDarkGround ? 'rgba(255,255,255,.55)' : 'rgba(0,0,0,.4)')
+    };
+  }
+}
+</script>
+</body>
+</html>

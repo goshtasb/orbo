@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Orbo Kids v1 copy deck. Leave ~30% room for translation. -->
+<resources>
+
+    <!-- Orbo spoken lines — APPROVED, verbatim from copy deck. %1$s = approved app name -->
+    <string name="orbo_stepin_general">Whoa, wobble-stop! This part isn\'t for kids. Let\'s bounce back to %1$s!</string>
+    <string name="orbo_stepin_general_alt">Oopsie-orb! Wrong turn. Back to %1$s we go!</string>
+    <string name="orbo_stepin_grownup">Whoa, wobble-stop! This page is for grown-ups only. Let\'s zoom back to %1$s!</string>
+    <string name="orbo_stepin_violence">Yikes, that\'s too much for Orbo\'s eyes. Let\'s go back to %1$s.</string>
+    <string name="orbo_stepin_selfharm">Hmm, this page talks about some really heavy stuff. Let\'s go back to %1$s, and your grown-up is always there to talk.</string>
+    <string name="orbo_stepin_private_info">Wobble-stop! Someone is asking for private stuff. Orbo never shares that, and neither should we. Let\'s go back to %1$s.</string>
+    <string name="orbo_stepin_purchase">Ooh, that wants real money! That\'s a grown-up button. Back to %1$s!</string>
+    <string name="orbo_stepin_leaving">That door goes outside our safe space. Let\'s stay in %1$s!</string>
+    <string name="orbo_stepin_scary">Brrr, too spooky! Let\'s find something fun in %1$s.</string>
+    <string name="orbo_nudge" formatted="false">Hmm, that one\'s a little intense. Want to try something else?</string>
+    <string name="orbo_nudge_scary" formatted="false">That looks a bit spooky! You okay? Orbo\'s right here.</string>
+    <string name="orbo_sensitive_question" formatted="false">That\'s a really good question. It\'s a great one to ask your grown-up, too!</string>
+    <string name="orbo_cant_answer" formatted="false">Hmm, Orbo\'s brain is a bit fuzzy on that one. That\'s a great question for your grown-up!</string>
+    <string name="orbo_time_warning" formatted="false">Orbo\'s getting sleepy — 2 more minutes!</string>
+    <string name="orbo_time_up" formatted="false">Time to give the phone back to your grown-up!</string>
+    <string name="orbo_fail_closed" formatted="false">Orbo needs a grown-up!</string>
+
+    <!-- UI copy from spec -->
+    <string name="p1_welcome" formatted="false">Orbo keeps your kid safe in the apps you pick.</string>
+    <string name="p8_hand_to">Hand to %1$s</string>
+    <string name="k1_greeting">Hi %1$s!</string>
+    <string name="k6_notice">Orbo is on for %1$s</string>
+    <string name="p9_fine" formatted="false">That was fine</string>
+    <string name="p9_too_strict" formatted="false">Too strict</string>
+    <string name="p9_missed" formatted="false">Orbo missed something?</string>
+    <string name="p4_locked" formatted="false">Not available in Orbo mode</string>
+    <string name="tab_kids" formatted="false">Kids</string>
+    <string name="tab_summaries" formatted="false">Summaries</string>
+    <string name="tab_settings" formatted="false">Settings</string>
+
+    <!-- NEW in Round 1 — PENDING COPY REVIEW -->
+    <string name="p8_qs_title" formatted="false">Hand off from Quick Settings</string>
+    <string name="p8_qs_body" formatted="false">Add the Orbo tile so you can start from the top of your screen.</string>
+    <string name="p8_qs_not_now" formatted="false">Not now</string>
+    <string name="p8_qs_add" formatted="false">Add tile</string>
+    <string name="p8_last_session">%1$s · %2$s · %3$s</string>
+    <string name="p8_serious_count">%1$d serious</string>
+    <string name="age_little" formatted="false">Ages 4–7</string>
+    <string name="age_big" formatted="false">Ages 8–12</string>
+    <string name="unlock_title" formatted="false">Confirm it\'s you</string>
+    <string name="unlock_start">Start Orbo for %1$s</string>
+    <string name="unlock_exit" formatted="false">Leave Orbo mode</string>
+    <string name="h1_handing">Handing over to %1$s</string>
+    <string name="p9_title">%1$s\'s session</string>
+    <string name="p9_time" formatted="false">Time</string>
+    <string name="p9_stepins" formatted="false">Step-ins</string>
+    <string name="p9_apps_used" formatted="false">Apps used</string>
+    <string name="p9_kind_stepin">Step-in · Back to %1$s</string>
+    <string name="p9_kind_nudge">Nudge · %1$s stayed in the app</string>
+    <string name="p9_serious" formatted="false">Serious</string>
+    <string name="p9_marked_fine" formatted="false">Marked as fine</string>
+    <string name="p9_marked_strict" formatted="false">Marked as too strict</string>
+    <string name="p9_undo" formatted="false">Undo</string>
+    <string name="p9_none" formatted="false">No step-ins this session.</string>
+    <string name="p9_privacy" formatted="false">Summaries show what happened, never what was said.</string>
+    <string name="k_ok" formatted="false">OK</string>
+
+    <!-- Category names (parent-facing, spec) -->
+    <string name="cat_grownup" formatted="false">Grown-up content</string>
+    <string name="cat_violence" formatted="false">Violence</string>
+    <string name="cat_selfharm" formatted="false">Self-harm</string>
+    <string name="cat_bullying" formatted="false">Bullying and hate</string>
+    <string name="cat_private" formatted="false">Someone asking for private info</string>
+    <string name="cat_purchases" formatted="false">Purchases</string>
+    <string name="cat_drugs" formatted="false">Drugs and weapons</string>
+    <string name="cat_gambling" formatted="false">Gambling</string>
+    <string name="cat_scary" formatted="false">Scary stuff</string>
+    <string name="cat_leaving" formatted="false">Leaving the app</string>
+
+    <!-- TalkBack labels (new, pending review) -->
+    <string name="a11y_orbo_floating" formatted="false">Orbo. Tap to ask. A grown-up can hold for 2 seconds to exit.</string>
+    <string name="a11y_orbo_listening" formatted="false">Orbo is listening</string>
+    <string name="a11y_orbo_thinking" formatted="false">Orbo is thinking</string>
+    <string name="a11y_orbo_speaking" formatted="false">Orbo is speaking</string>
+    <string name="a11y_fingerprint" formatted="false">Touch the fingerprint sensor</string>
+    <string name="a11y_back" formatted="false">Back</string>
+
+    <plurals name="p8_stepin_count">
+        <item quantity="one">%d step-in</item>
+        <item quantity="other">%d step-ins</item>
+    </plurals>
+</resources>

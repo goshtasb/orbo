@@ -1,0 +1,369 @@
+{
+  "character": "Orbo – 1a Gumdrop",
+  "canvas": "100x100 units; origin for squash/stretch = (50,90)",
+  "defaultEase": "cubic-bezier(.34,1.56,.64,1)",
+  "notes": [
+    "Export one Lottie per state; loops must be seamless.",
+    "Speaking: drive bounce amplitude loosely from TTS RMS; fallback to loop.",
+    "Reduce motion: use static pose from assets/orbo-gumdrop/svg; no blink, no glow pulse.",
+    "Layers: glow, arm (behind body), body, shine, eyes. Keep layer names for runtime color/visibility overrides."
+  ],
+  "states": {
+    "idle": {
+      "loop": true,
+      "durationMs": 2800,
+      "body": [
+        {
+          "t": 0,
+          "translateY": 0,
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "t": 0.5,
+          "translateY": "-6%",
+          "scale": [
+            0.97,
+            1.04
+          ]
+        },
+        {
+          "t": 1,
+          "translateY": 0,
+          "scale": [
+            1,
+            1
+          ]
+        }
+      ],
+      "eyes": {
+        "blink": {
+          "cycleMs": 4200,
+          "ease": "linear",
+          "keys": [
+            {
+              "t": 0,
+              "scaleY": 1
+            },
+            {
+              "t": 0.92,
+              "scaleY": 1
+            },
+            {
+              "t": 0.95,
+              "scaleY": 0.1
+            },
+            {
+              "t": 1,
+              "scaleY": 1
+            }
+          ]
+        }
+      }
+    },
+    "listening": {
+      "loop": true,
+      "durationMs": 1400,
+      "eyesScale": 1.2,
+      "body": [
+        {
+          "t": 0,
+          "scale": [
+            1.08,
+            1.08
+          ]
+        },
+        {
+          "t": 0.5,
+          "scale": [
+            1.13,
+            1.09
+          ]
+        },
+        {
+          "t": 1,
+          "scale": [
+            1.08,
+            1.08
+          ]
+        }
+      ],
+      "glow": {
+        "ease": "ease-in-out",
+        "keys": [
+          {
+            "t": 0,
+            "opacity": 0.55,
+            "scale": 1
+          },
+          {
+            "t": 0.5,
+            "opacity": 1,
+            "scale": 1.15
+          },
+          {
+            "t": 1,
+            "opacity": 0.55,
+            "scale": 1
+          }
+        ]
+      }
+    },
+    "thinking": {
+      "loop": true,
+      "durationMs": 1300,
+      "eyesOffset": [
+        3,
+        -4
+      ],
+      "body": [
+        {
+          "t": 0,
+          "rotate": -7
+        },
+        {
+          "t": 0.5,
+          "rotate": 7
+        },
+        {
+          "t": 1,
+          "rotate": -7
+        }
+      ]
+    },
+    "speaking": {
+      "loop": true,
+      "durationMs": 520,
+      "eyes": {
+        "blink": true
+      },
+      "body": [
+        {
+          "t": 0,
+          "scale": [
+            1,
+            1
+          ]
+        },
+        {
+          "t": 0.35,
+          "scale": [
+            1.07,
+            0.9
+          ]
+        },
+        {
+          "t": 0.7,
+          "translateY": "-5%",
+          "scale": [
+            0.95,
+            1.07
+          ]
+        },
+        {
+          "t": 1,
+          "scale": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    "pointing": {
+      "loop": true,
+      "durationMs": 1400,
+      "eyesOffset": [
+        4,
+        1
+      ],
+      "mirrorWhenTargetLeft": true,
+      "body": [
+        {
+          "t": 0,
+          "scale": [
+            1.04,
+            0.97
+          ],
+          "translateX": 0
+        },
+        {
+          "t": 0.5,
+          "scale": [
+            1.1,
+            0.93
+          ],
+          "translateX": "5%"
+        },
+        {
+          "t": 1,
+          "scale": [
+            1.04,
+            0.97
+          ],
+          "translateX": 0
+        }
+      ],
+      "arm": {
+        "anchor": [
+          82,
+          62
+        ],
+        "origin": "left center",
+        "keys": [
+          {
+            "t": 0,
+            "scaleX": 0.8
+          },
+          {
+            "t": 0.5,
+            "scaleX": 1.25
+          },
+          {
+            "t": 1,
+            "scaleX": 0.8
+          }
+        ]
+      }
+    },
+    "stepin": {
+      "loop": false,
+      "durationMs": 700,
+      "eyesScale": 1.12,
+      "body": [
+        {
+          "t": 0,
+          "scale": 0.35,
+          "opacity": 0
+        },
+        {
+          "t": 0.6,
+          "scale": [
+            1.08,
+            0.94
+          ],
+          "opacity": 1
+        },
+        {
+          "t": 1,
+          "scale": 1
+        }
+      ],
+      "then": "hold final frame; screen-level zoom from corner to center is done in code (see README K4)"
+    },
+    "sleepy": {
+      "loop": true,
+      "durationMs": 3600,
+      "eyes": "half lids",
+      "body": [
+        {
+          "t": 0,
+          "translateY": "2%",
+          "scale": [
+            1.02,
+            0.97
+          ]
+        },
+        {
+          "t": 0.5,
+          "translateY": "6%",
+          "scale": [
+            1.06,
+            0.92
+          ]
+        },
+        {
+          "t": 1,
+          "translateY": "2%",
+          "scale": [
+            1.02,
+            0.97
+          ]
+        }
+      ]
+    },
+    "waving": {
+      "loop": true,
+      "durationMs": 2000,
+      "eyes": "happy arcs",
+      "body": "same as idle bob at 2000ms",
+      "arm": {
+        "anchor": [
+          80,
+          50
+        ],
+        "baseRotate": -50,
+        "origin": "left center",
+        "durationMs": 700,
+        "keys": [
+          {
+            "t": 0,
+            "rotate": -20
+          },
+          {
+            "t": 0.5,
+            "rotate": 25
+          },
+          {
+            "t": 1,
+            "rotate": -20
+          }
+        ]
+      }
+    },
+    "oops": {
+      "loop": true,
+      "durationMs": 1500,
+      "status": "PROPOSAL – not approved",
+      "eyes": "squeezed > <",
+      "body": [
+        {
+          "t": 0,
+          "translateX": 0
+        },
+        {
+          "t": 0.08,
+          "translateX": "-6%",
+          "scale": [
+            0.96,
+            1.03
+          ]
+        },
+        {
+          "t": 0.16,
+          "translateX": "6%"
+        },
+        {
+          "t": 0.24,
+          "translateX": "-4%"
+        },
+        {
+          "t": 0.32,
+          "translateX": "3%"
+        },
+        {
+          "t": 0.4,
+          "translateX": 0
+        },
+        {
+          "t": 1,
+          "translateX": 0
+        }
+      ]
+    }
+  },
+  "screenLevel": {
+    "floatingSnap": {
+      "x": "450ms cubic-bezier(.3,1.4,.5,1)",
+      "y": "550ms cubic-bezier(.3,1.2,.5,1)"
+    },
+    "stepInScrim": "fade 0 → 80% over 400ms ease; never flash",
+    "stepInZoom": "Orbo travels from its edge position to screen center while scaling 64dp → 180dp (spring, ~500ms), then plays stepin pop",
+    "bubble": "opacity 0 → 1, translateY 8 → 0, scale .96 → 1, 300ms ease",
+    "holdRing": "stroke sweep 0 → 360° over 2000ms linear; cancels on release",
+    "pointTargetRing": "box-shadow 3dp #FFD400 + halo 3 → 12dp, alpha .5 → 0, 1200ms ease-out loop",
+    "countdown": "3 → 2 → 1 every 900ms with Orbo waving",
+    "soundBars": "4–5 bars, scaleY .35 ↔ 1, 800–900ms ease-in-out, staggered phase"
+  }
+}

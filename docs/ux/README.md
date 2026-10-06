@@ -1,6 +1,6 @@
 # UI/UX Spec v1.0 — APPROVED (Ashkan, 2026-10-06)
 
-Approved flows and decisions U1–U6. Engineering builds UI only from the design team's approved Round 3 files
+Approved flows and decisions U1–U6. Approved Round 1 visual design: [design/](../../design/README.md). Engineering builds UI only from the design team's approved Round 3 files
 (design handoff doc: https://claude.ai/code/artifact/b719dbf3-62eb-4e7f-97d6-8f69da0f8f08). Based on
 [prd.md](../product/prd.md) epics E1–E8. Scripted Orbo lines live in `brain-lab/data/orbo_lines.yaml`.
 
