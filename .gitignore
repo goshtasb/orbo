@@ -2,3 +2,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 *.gguf
+
+# Gradle
+.gradle/
+build/
+.kotlin/
+local.properties

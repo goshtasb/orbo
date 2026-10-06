@@ -1,0 +1,36 @@
+name: brain
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      ios:
+        description: "Also build and test the iOS targets (macOS runner, costs more minutes)"
+        type: boolean
+        default: false
+jobs:
+  jvm:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "17" }
+      - run: pip install pyyaml pytest
+      - name: Reference brain tests
+        working-directory: brain-lab
+        run: python -m pytest -q && python -m orbo_brain.evaluate
+      - name: Generated policy and golden fixtures are current
+        run: python3 scripts/gen_brain.py --check
+      - name: Kotlin brain tests (unit + golden parity)
+        run: chmod +x gradlew && ./gradlew --no-daemon :brain:jvmTest
+  ios:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.ios }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: "17" }
+      - run: chmod +x gradlew && ./gradlew --no-daemon :brain:iosSimulatorArm64Test

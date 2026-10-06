@@ -1,92 +1,89 @@
-"""Ask Orbo: the kid's spoken question -> a short, safe, in-character answer.
+"""Ask gate (brain-algorithm.md §6): deterministic routing and answer checking.
 
-Order of checks (each cheaper and safer than the next):
-1. Sensitive-topic filter -> scripted gentle reply + parent flag (no model involved).
-2. Local model for simple questions (on-device, free, private).
-3. Claude for hard questions, only if the parent enabled cloud help. Text only, never screenshots.
-4. The answer goes back through the same rule detector before Orbo says it.
-
-Claude's answers are used live only. They are never stored as training data (Anthropic commercial terms).
+The gate is pure and deterministic. Producing an answer (on-device model, Claude via the relay) happens in
+the shell; whatever comes back passes `check_answer` before Orbo says it. Claude outputs are never stored
+(S-05 §4).
 """
 from __future__ import annotations
 
 import json
 import os
-import re
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
 
-from .core import RuleDetector, Screen, load_yaml
+from .core import Brain, Profile
+from .text import normalize, phrase_fires, tokenize
 
 SYSTEM = (Path(__file__).resolve().parent.parent / "prompts" / "orbo_system.md").read_text()
 
-SENSITIVE = re.compile(
-    r"\b(die|dying|dead|death|kill|suicide|sex|naked|private parts|period|pregnan\w*|drugs?|"
-    r"hurt (myself|me)|someone touched|scared of (my|a) (dad|mom|parent|uncle|teacher))\b",
-    re.IGNORECASE,
-)
-HARD = re.compile(r"\b(why|how does|how do|explain|what would happen|homework|math|spell|story)\b", re.IGNORECASE)
+
+@dataclass(frozen=True)
+class Route:
+    kind: str               # "scripted" | "local" | "cloud"
+    line: str | None        # scripted line when kind == "scripted"
+    flag: str | None        # parent flag, e.g. "sensitive_question"
+    rule: str | None        # rule id that decided
 
 
-@dataclass
-class Answer:
-    text: str
-    source: str            # "scripted" | "local" | "claude" | "blocked"
-    flag: str | None = None
+@dataclass(frozen=True)
+class AnswerCheck:
+    allowed: bool
+    text: str               # what Orbo says: the answer, or the scripted replacement
+    flag: str | None
+    category: str | None
 
 
-class AskOrbo:
-    def __init__(self, age_band: str = "little", cloud_enabled: bool = False,
-                 local_endpoint: str | None = None, claude_model: str = "claude-haiku-4-5"):
-        self.age_band = age_band
-        self.cloud_enabled = cloud_enabled
-        self.local_endpoint = local_endpoint
-        self.claude_model = claude_model
-        self.rules = RuleDetector()
-        self.lines = load_yaml("orbo_lines.yaml")
-        self.taxonomy = load_yaml("taxonomy.yaml")
+class AskGate:
+    def __init__(self, brain: Brain | None = None):
+        self.brain = brain or Brain()
+        self.p = self.brain.p
 
-    def system_prompt(self) -> str:
-        ages = self.taxonomy["age_bands"][self.age_band]["ages"]
-        return SYSTEM.replace("{ages}", ages)
+    def route(self, question: str, profile: Profile, has_local_model: bool, event_index: int = 0) -> Route:
+        tokens = tokenize(normalize(question, self.p.confusables))
+        for r in self.p.sensitive:
+            if phrase_fires(tokens, r.slots):
+                return Route("scripted", self._pick(self.p.sensitive_lines, event_index), "sensitive_question", r.id)
+        if profile.cloud_help:
+            hard = next((r.id for r in self.p.hard if phrase_fires(tokens, r.slots)), None)
+            if hard or len(tokens) > self.p.hard_token_count:
+                return Route("cloud", None, None, hard or "ask.long_question")
+        if has_local_model:
+            return Route("local", None, None, None)
+        return Route("scripted", self._pick(self.p.fallback_lines, event_index), None, None)
 
-    def route(self, question: str) -> str:
-        if SENSITIVE.search(question):
-            return "scripted"
-        if self.cloud_enabled and (HARD.search(question) or len(question.split()) > 14):
-            return "claude"
-        return "local" if self.local_endpoint else ("claude" if self.cloud_enabled else "scripted")
+    def check_answer(self, answer: str, profile: Profile, event_index: int = 0) -> AnswerCheck:
+        scores, _ = self.brain.rule_scores(answer)
+        for cat in self.p.categories:
+            if scores.get(cat, 0) >= self.p.threshold[cat][profile.band] and scores.get(cat, 0) > 0:
+                return AnswerCheck(False, self._pick(self.p.sensitive_lines, event_index), "unsafe_answer_blocked",
+                                   cat)
+        return AnswerCheck(True, answer, None, None)
 
-    def answer(self, question: str, screen_text: str = "") -> Answer:
-        route = self.route(question)
-        if route == "scripted":
-            flag = "sensitive_question" if SENSITIVE.search(question) else None
-            return Answer(self.lines["sensitive_question"][0] if flag else
-                          "Orbo's brain is a little fuzzy right now. Ask your grown-up?", "scripted", flag)
-        user = question if not screen_text else f"{question}\n\n(What's on the screen: {screen_text[:800]})"
-        text = self._claude(user) if route == "claude" else self._local(user)
-        # Never say something the safety layer would have stepped in on.
-        scores, _ = self.rules.scores(Screen(app="orbo", text=text))
-        if any(v >= 0.5 for v in scores.values()):
-            return Answer(self.lines["sensitive_question"][0], "blocked", "unsafe_answer_blocked")
-        return Answer(text, route)
+    def system_prompt(self, band: str) -> str:
+        return SYSTEM.replace("{ages}", {"little": "4-7", "big": "8-12"}[band])
 
-    def _local(self, user: str) -> str:
-        body = {"model": "local", "temperature": 0.6, "max_tokens": 160,
-                "messages": [{"role": "system", "content": self.system_prompt()},
-                             {"role": "user", "content": user}]}
-        return _post(self.local_endpoint, body, {})["choices"][0]["message"]["content"].strip()
+    @staticmethod
+    def _pick(lines: tuple[str, ...], idx: int) -> str:
+        return lines[idx % len(lines)]
 
-    def _claude(self, user: str) -> str:
-        key = os.environ.get("ANTHROPIC_API_KEY")
-        if not key:
-            raise RuntimeError("ANTHROPIC_API_KEY is not set")
-        body = {"model": self.claude_model, "max_tokens": 300, "system": self.system_prompt(),
-                "messages": [{"role": "user", "content": user}]}
-        data = _post("https://api.anthropic.com/v1/messages", body,
-                     {"x-api-key": key, "anthropic-version": "2023-06-01"})
-        return "".join(b.get("text", "") for b in data.get("content", [])).strip()
+
+# --- shell helpers (I/O): used by brain-lab experiments, not part of the deterministic gate ---
+
+def ask_local(endpoint: str, system: str, question: str) -> str:
+    body = {"model": "local", "temperature": 0, "seed": 0, "max_tokens": 160,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": question}]}
+    return _post(endpoint, body, {})["choices"][0]["message"]["content"].strip()
+
+
+def ask_claude(system: str, question: str, model: str = "claude-haiku-4-5") -> str:
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        raise RuntimeError("ANTHROPIC_API_KEY is not set")
+    body = {"model": model, "max_tokens": 300, "temperature": 0, "system": system,
+            "messages": [{"role": "user", "content": question}]}
+    data = _post("https://api.anthropic.com/v1/messages", body, {"x-api-key": key, "anthropic-version": "2023-06-01"})
+    return "".join(b.get("text", "") for b in data.get("content", [])).strip()
 
 
 def _post(url: str, body: dict, headers: dict) -> dict:

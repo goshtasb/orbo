@@ -9,8 +9,9 @@ helps them, steps in on unsafe screens, and leaves the parent a summary. Proprie
 2. Every claim cites file:line / test / eval report / sha, AND names what was not checked.
 3. Every bug fix has a passing repro test with the defect's verbatim input.
 4. `python3 scripts/check_standards.py` passes with zero violations. CI must be green.
-5. Brain changes: unit + parity tests pass and the eval report shows no drop in caught % and no rise in
-   false-alarm % for either age band.
+5. Brain changes: follow docs/contracts/brain-algorithm.md exactly (ADR-005: deterministic, integer-only,
+   fail-closed). Edit policy only in brain-lab/data, regenerate, and keep reference + Kotlin parity green. The
+   eval report must show no drop in caught % and no rise in false-alarm % for either age band.
 6. Nothing pushed past `dev`. No store release, no `main` push without explicit written approval.
 7. FIXED MEANS TESTED: a red test anywhere = no new work until it is green.
 ANY FAIL → the task is NOT done. Report it as not done.
@@ -52,6 +53,8 @@ FORBIDDEN: "it does not exist." REQUIRED: "I did not find it in <named scope>."
 
 ## COMMANDS
 python3 scripts/check_standards.py            # standards gate (whole repo)
-cd brain-lab && python -m pytest -q          # brain reference tests
+python3 scripts/gen_brain.py                  # regenerate Kotlin policy + golden fixtures after ANY data change
+cd brain-lab && python -m pytest -q          # reference brain tests
 cd brain-lab && python -m orbo_brain.evaluate   # eval report
-# android/, brain/ (KMP) and relay/ commands are added with those modules.
+./gradlew :brain:jvmTest                      # Kotlin brain: unit + golden parity
+# android/ and relay/ commands are added with those modules.

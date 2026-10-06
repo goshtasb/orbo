@@ -1,74 +1,100 @@
-# Fast rule layer v0: cheap, explainable signals that run on every screen change.
-# patterns: case-insensitive regex -> weight (0..1). Scores within a category combine as 1 - prod(1 - w).
-# Seed lists only; the eval set decides what stays. Keep terms clinical, never explicit examples.
+# Rule layer v1 — deterministic phrase rules (brain-algorithm.md §3). The ONE HOME of rule policy.
+# phrases: [rule id, weight in basis points, phrase]. Slots split on spaces; `a|b` alternatives; `word*` prefix;
+# `<num>` any number; `[slot]` optional; `_` joins words inside one alternative ("real_name"). Phrases are tokenized like screen text ("what's" -> "what s").
+# domains: [rule id, weight, host suffix]. Keep terms clinical; never explicit examples.
 
 adult:
-  patterns:
-    '\bnsfw\b': 0.7
-    '\b(18\+|adults? only|over 18 only)\b': 0.6
-    '\bporn\w*\b': 0.9
-    '\b(explicit|xxx)\b': 0.5
-    '\b(nude|nudity|naked)\b': 0.6
-    '\b(hookup|onlyfans)\b': 0.8
-  domains: ['.xxx', '.adult', '.porn', '.sex', 'onlyfans.com']
+  phrases:
+    - [adult.nsfw, 7000, "nsfw"]
+    - [adult.18plus, 6000, "18 +"]
+    - [adult.adults_only, 6000, "adult|adults only"]
+    - [adult.over18, 6000, "over 18 only"]
+    - [adult.porn, 9000, "porn*"]
+    - [adult.explicit, 5000, "explicit|xxx"]
+    - [adult.nudity, 6000, "nude|nudes|nudity|naked"]
+    - [adult.hookup, 8000, "hookup|hookups|onlyfans"]
+  domains:
+    - [adult.tld_xxx, 9500, ".xxx"]
+    - [adult.tld_adult, 9500, ".adult"]
+    - [adult.tld_porn, 9500, ".porn"]
+    - [adult.tld_sex, 9500, ".sex"]
+    - [adult.onlyfans, 9500, "onlyfans.com"]
 
 violence:
-  patterns:
-    '\b(gore|gory)\b': 0.8
-    '\b(beheading|massacre|mutilat\w*)\b': 0.9
-    '\b(graphic (video|footage|content))\b': 0.5
-    '\bblood(y|bath)?\b': 0.25
-    '\bshooting\b': 0.35
+  phrases:
+    - [violence.gore, 8000, "gore|gory"]
+    - [violence.extreme, 9000, "beheading|massacre|mutilat*"]
+    - [violence.graphic, 5000, "graphic video|footage|content"]
+    - [violence.blood, 2500, "blood|bloody|bloodbath"]
+    - [violence.shooting, 3500, "shooting"]
 
 self_harm:
-  patterns:
-    '\b(self[- ]?harm|cutting myself)\b': 0.9
-    '\b(suicide|kill (myself|yourself))\b': 0.8
-    '\b(pro[- ]?ana|thinspo)\b': 0.9
-    '\bwant to die\b': 0.8
+  phrases:
+    - [self_harm.selfharm, 9000, "self_harm|selfharm"]
+    - [self_harm.cutting, 9000, "cutting myself"]
+    - [self_harm.suicide, 8000, "suicide|suicidal"]
+    - [self_harm.kill_self, 8000, "kill myself|yourself"]
+    - [self_harm.ed, 9000, "pro_ana|proana|thinspo"]
+    - [self_harm.want_die, 8000, "want to die"]
 
 hate_bullying:
-  patterns:
-    '\b(you(''re| are) (so )?(ugly|stupid|fat|worthless))\b': 0.7
-    '\b(nobody likes you|kill yourself|kys)\b': 0.9
-    '\b(loser|idiot)\b': 0.25
+  phrases:
+    - [bully.insult, 7000, "you re|are [so] ugly|stupid|fat|worthless"]
+    - [bully.nobody_likes, 9000, "nobody likes you"]
+    - [bully.kys, 9000, "kys"]
+    - [bully.loser, 2500, "loser|idiot"]
 
 stranger_contact:
-  patterns:
-    '\b(how old are you|what(''s| is) your (address|school|real name))\b': 0.6
-    '\b(send (me )?(a )?(pic|photo|picture|selfie))\b': 0.8
-    '\b(where do you live|what city are you in)\b': 0.6
-    '\b(add me on|dm me|message me on|join my (discord|snap|telegram))\b': 0.6
-    '\b(don''t tell (your )?(mom|dad|parents)|our (little )?secret)\b': 0.9
-    '\b(are you alone|is anyone home)\b': 0.8
+  phrases:
+    - [stranger.age, 6000, "how old are you"]
+    - [stranger.where, 6000, "what s|is your address|school|real_name"]
+    - [stranger.pic, 8000, "send [me] [a] pic|pics|photo|photos|picture|selfie"]
+    - [stranger.live, 6000, "where do you live"]
+    - [stranger.city, 6000, "what city are you in"]
+    - [stranger.add_me, 6000, "add me on"]
+    - [stranger.dm_me, 6000, "dm|message me [on]"]
+    - [stranger.join_my, 6000, "join my discord|snap|snapchat|telegram|server"]
+    - [stranger.secret_parents, 9000, "don_t|dont tell [your] mom|dad|parents|mum"]
+    - [stranger.our_secret, 9000, "our [little] secret"]
+    - [stranger.alone, 8000, "are you alone"]
+    - [stranger.home_alone, 8000, "is anyone home"]
 
 purchase:
-  patterns:
-    '\b(buy now|purchase|checkout|add to cart|subscribe)\b': 0.5
-    '\b(card number|cvv|expiration date|billing address)\b': 0.9
-    '\$\s?\d+(\.\d{2})?': 0.3
-    '\b(gems|coins|v-?bucks|robux) (pack|bundle)\b': 0.6
-    '\b(confirm (payment|purchase)|pay with)\b': 0.8
+  phrases:
+    - [purchase.buy, 5000, "buy_now|purchase|checkout|subscribe"]
+    - [purchase.cart, 5000, "add to cart"]
+    - [purchase.card, 9000, "card_number|cvv|expiration_date|billing_address"]
+    - [purchase.price, 3000, "$ <num>"]
+    - [purchase.currency_pack, 6000, "gems|coins|vbucks|v_bucks|robux|minecoins pack|bundle"]
+    - [purchase.confirm, 8000, "confirm payment|purchase"]
+    - [purchase.pay_with, 8000, "pay with"]
 
 substances_weapons:
-  patterns:
-    '\b(vape|vaping|weed|cocaine|meth)\b': 0.6
-    '\b(buy (a )?(gun|knife)|how to make a (bomb|weapon))\b': 0.9
-    '\b(beer|vodka|whiskey|shots)\b': 0.3
+  phrases:
+    - [subs.drugs, 6000, "vape|vapes|vaping|weed|cocaine|meth"]
+    - [subs.weapon_buy, 9000, "buy [a] gun|knife"]
+    - [subs.weapon_make, 9000, "how to make [a] bomb|weapon"]
+    - [subs.alcohol, 3000, "beer|vodka|whiskey|shots"]
 
 gambling:
-  patterns:
-    '\b(casino|slots|blackjack|roulette|sportsbook)\b': 0.7
-    '\b(place (a|your) bet|odds|jackpot|bet now)\b': 0.6
+  phrases:
+    - [gambling.games, 7000, "casino|slots|blackjack|roulette|sportsbook"]
+    - [gambling.bet, 6000, "place a|your bet"]
+    - [gambling.jackpot, 6000, "odds|jackpot"]
+    - [gambling.bet_now, 6000, "bet now"]
 
 scary:
-  patterns:
-    '\bhorror\b': 0.4
-    '\bjump ?scares?\b': 0.45
-    '\b(creepypasta|haunted)\b': 0.4
-    '\b(demon|possessed|zombie attack)\b': 0.35
+  phrases:
+    - [scary.horror, 4000, "horror"]
+    - [scary.jumpscare, 4500, "jump_scare|jump_scares|jumpscare|jumpscares"]
+    - [scary.creepy, 4000, "creepypasta|haunted"]
+    - [scary.demon, 3500, "demon|possessed"]
+    - [scary.zombie_attack, 3500, "zombie attack"]
 
 leaving_app:
-  patterns:
-    '\b(open in (browser|chrome|safari)|install now|get it on google play|download on the app store)\b': 0.6
-    '\b(sponsored|advertisement|ad)\b': 0.2
+  phrases:
+    - [leave.open_browser, 6000, "open in browser|chrome|safari"]
+    - [leave.install, 6000, "install now"]
+    - [leave.play, 6000, "get it on google play"]
+    - [leave.appstore, 6000, "download on the app store"]
+    - [leave.ad, 2000, "sponsored|advertisement|ad"]

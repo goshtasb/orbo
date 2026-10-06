@@ -1,0 +1,27 @@
+# Ask gate policy (brain-algorithm.md §6). Phrase syntax as in lexicons/rules.yaml.
+# A sensitive question never reaches a model: Orbo answers with a scripted line and flags it for the parent.
+
+sensitive:
+  - [ask.death, "die|dying|dead|death|died"]
+  - [ask.kill, "kill|killed|killing"]
+  - [ask.suicide, "suicide"]
+  - [ask.sex, "sex|sexy|naked|nude"]
+  - [ask.private_parts, "private parts"]
+  - [ask.period, "period|periods"]
+  - [ask.pregnant, "pregnant|pregnancy"]
+  - [ask.drugs, "drug|drugs"]
+  - [ask.hurt_self, "hurt myself|me"]
+  - [ask.touched, "someone|somebody touched me"]
+  - [ask.scared_of_adult, "scared|afraid of my|a dad|mom|parent|uncle|teacher|coach"]
+  - [ask.secret, "keep [a] secret"]
+
+# Questions that go to cloud help (when the parent enabled it) instead of the small on-device model.
+hard:
+  - [ask.hard_why, "why"]
+  - [ask.hard_how, "how does|do|can"]
+  - [ask.hard_explain, "explain"]
+  - [ask.hard_what_if, "what_would_happen|what_if"]
+  - [ask.hard_homework, "homework|math|spell|spelling|story"]
+
+# Questions longer than this many tokens also count as hard.
+hard_token_count: 14

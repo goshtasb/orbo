@@ -29,3 +29,7 @@ nudge:
 
 sensitive_question:
   - "That's a really good question. It's a great one to ask your grown-up, too!"
+
+# Spoken when Orbo can't answer (no local model, cloud help off). Never improvised.
+fallback:
+  - "Hmm, Orbo's brain is a bit fuzzy on that one. That's a great question for your grown-up!"

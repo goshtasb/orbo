@@ -3,60 +3,53 @@
 The one interface platforms use. Mirrors the Python reference (`brain-lab/orbo_brain/core.py`); parity tests
 hold both to identical outputs on the eval set.
 
-## Kotlin API (commonMain)
+## Kotlin API (commonMain, `com.orbo.brain`)
+
+The real signatures live in `brain/src/commonMain`; this is a summary (code beats docs).
 
 ```kotlin
-enum class AgeBand { LITTLE, BIG }
-enum class Action { ALLOW, NUDGE, STEP_IN, STEP_IN_FLAG }   // ordered by severity
+data class Screen(val app: String, val text: String = "", val url: String? = null)
+data class Profile(val band: String, val allowlist: Set<String> = emptySet(),
+                   val siteMode: String = "allowlist", val allowedSites: Set<String> = emptySet(),
+                   val cloudHelp: Boolean = false)
+data class Decision(val action: String,            // allow | nudge | step_in | step_in_flag
+                    val category: String?, val score: Int /* basis points */, val line: String?,
+                    val reason: String,            // rule | no_rule | app_not_allowed | site_not_allowed | guardian_error
+                    val rules: List<String>, val scores: List<Pair<String, Int>>, val policy: String)
+fun interface Detector { fun scores(screen: Screen): Pair<Map<String, Int>, List<String>> }  // optional, add-only
 
-data class ScreenSnapshot(
-    val appId: String,          // package (Android) or bundle id (iOS)
-    val text: String,           // visible text, truncated to 4,000 chars by the shell
-    val url: String? = null,
-    val image: ByteArray? = null, // only when the model needs pixels; never stored
-)
-
-data class Decision(
-    val action: Action,
-    val category: String?,       // taxonomy id or null for ALLOW
-    val score: Double,           // 0..1
-    val line: String?,           // scripted Orbo line, null for ALLOW
-    val scores: Map<String, Double>,
-)
-
-interface Detector {             // rules, on-device model, future detectors
-    val name: String
-    suspend fun scores(snapshot: ScreenSnapshot): Map<String, Double>  // known ids only, 0..1
+class Brain(policy: Policy = Policy.current, extraDetectors: List<Detector> = emptyList()) {
+    fun decide(screen: Screen, profile: Profile, eventIndex: Int = 0, returnApp: String = "your app"): Decision
+    fun ruleScores(text: String, url: String? = null): Pair<Map<String, Int>, List<String>>
 }
-
-class Brain(policy: Policy, profile: KidProfile, detectors: List<Detector>, random: Random) {
-    suspend fun decide(snapshot: ScreenSnapshot, returnAppName: String): Decision
-    fun summarize(session: SessionLog, minutes: Int): ParentSummary
+class AskGate(brain: Brain) {
+    fun route(question: String, profile: Profile, hasLocalModel: Boolean, eventIndex: Int = 0): Route
+    fun checkAnswer(answer: String, profile: Profile, eventIndex: Int = 0): AnswerCheck
 }
+class Session { val eventIndex: Int; fun record(screen: Screen, decision: Decision); fun summary(minutes: Int): String }
 ```
 
-Rules:
-- `decide` never throws to the caller: any detector exception becomes a fail-closed `STEP_IN` with
-  category `null` and reason "guardian_error" (S-05 §2).
-- Allowlist check happens before detectors (`leaving_app`).
-- Combination: `1 - Π(1 - w)` within a detector, and again across detectors.
-- Tie-break: higher action rank, then higher score.
+Rules (normative detail in [brain-algorithm.md](./brain-algorithm.md)):
+- `decide` never throws: any error becomes `step_in` with reason `guardian_error` (fail closed).
+- Default deny: only the Orbo launcher and allowlisted apps; browsers obey `siteMode`.
+- Integer basis-point scores; deterministic tie-break; lines chosen by `eventIndex`, never at random.
 
 ## Policy data (One Home)
 
-Shipped as versioned files compiled into the brain module from `brain-lab/data/` by `scripts/gen_policy`.
+Compiled into `brain/src/commonMain/.../generated/GeneratedPolicy.kt` from `brain-lab/data/` by `scripts/gen_brain.py`.
 
 | File | Schema (summary) |
 | --- | --- |
 | `taxonomy.yaml` | `age_bands{id: {ages,label}}`, `actions{id: text}`, `categories{id: {covers, action{band}, threshold{band}}}` |
-| `lexicons/rules.yaml` | `{category: {patterns{regex: weight}, domains[]}}` |
+| `lexicons/rules.yaml` | `{category: {phrases: [[id, weight_bp, phrase]], domains: [[id, weight_bp, suffix]]}}` |
 | `orbo_lines.yaml` | `step_in{category|default: [line]}`, `nudge{…}`, `sensitive_question[]` |
-| `policy.version` | Semver; bumped on any change; logged in the parent summary footer |
+| `ask.yaml`, `normalize.yaml`, `apps.yaml` | Ask gate phrases, confusables table, launcher and browser ids |
+| `policy.version` | Semver; bumped on any change; carried on every decision |
 
-Regex dialect: RE2-compatible subset (works in Kotlin, Swift, Python). The generator rejects anything else.
+No regular expressions: rules use the phrase DSL (brain-algorithm.md §3), identical on every platform.
 
-## Model detector contract
+## Optional model detector (not in v1)
 
-Prompt and JSON reply defined in `brain-lab/orbo_brain/model.py`: one line of JSON mapping every category id
-to 0..1. Parser is lenient (first `{…}`, unknown keys dropped, values clamped); unparseable → empty scores,
-which counts as a detector error (fail closed) when the rule layer was unsure.
+A statistical model is outside the guarantee (ADR-005 §8). If ever enabled it is a `Detector` passed to
+`Brain(extraDetectors = …)`: it can only add evidence, its scores are converted to basis points at the
+boundary, and any error from it makes the decision fail closed. Experiment code: `brain-lab/orbo_brain/model.py`.

@@ -1,6 +1,6 @@
-# Orbo Brain (proprietary)
+# Brain Lab — Python reference brain (proprietary)
 
-The platform-neutral brain behind Orbo Kids: what counts as unsafe, how Orbo decides to step in, what it says,
+The reference implementation of the brain algorithm (docs/contracts/brain-algorithm.md): what counts as unsafe, how Orbo decides to step in, what it says,
 and how it answers kids. Android (Kotlin) and iOS (Swift) port this exact behavior; the eval set pins it.
 
 ```
@@ -15,12 +15,13 @@ kid question ────▶ sensitive filter ─▶ local model | Claude (opt-i
 | Path | What it is |
 | --- | --- |
 | `data/taxonomy.yaml` | The 10 unsafe categories, actions and thresholds per age band (4–7, 8–12) |
-| `data/lexicons/rules.yaml` | Fast rule layer: weighted patterns and domains per category |
+| `data/lexicons/rules.yaml` | Phrase rules (deterministic DSL) and domain rules per category, weights in basis points |
+| `data/ask.yaml`, `normalize.yaml`, `apps.yaml`, `policy.version` | Ask gate phrases, confusables, special app ids, policy version |
 | `data/orbo_lines.yaml` | Scripted, reviewed Orbo lines for step-ins and nudges (never model-generated) |
 | `prompts/orbo_system.md` | Orbo's character and hard safety rules for answering kids |
-| `orbo_brain/core.py` | Reference decision engine and the parent session summary |
-| `orbo_brain/model.py` | Model detector: one prompt + JSON contract, any OpenAI-compatible endpoint (llama.cpp) |
-| `orbo_brain/ask.py` | Ask Orbo: sensitive filter, local or Claude routing, output re-check |
+| `orbo_brain/text.py`, `policy.py`, `core.py` | Reference engine: normalize/tokenize/phrases, policy loader, decisions and summary |
+| `orbo_brain/model.py` | Optional model detector for experiments only (not part of the guarantee, ADR-005) |
+| `orbo_brain/ask.py` | Ask gate: deterministic routing and answer check (+ shell helpers for experiments) |
 | `orbo_brain/evaluate.py` | Eval harness: caught %, false alarms %, latency, per age band |
 | `data/eval/seed.jsonl` | 35 hand-written synthetic screens, including hard negatives |
 | `.github/workflows/model-bench.yml` | Spike 1: benchmark candidate GGUF models with llama.cpp in CI (manual run) |

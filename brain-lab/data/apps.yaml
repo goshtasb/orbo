@@ -1,0 +1,11 @@
+# App ids the brain treats specially (brain-algorithm.md §5). One Home for these lists.
+orbo_launcher: com.orbo.app
+# Browsers: URL host checks (siteMode) apply only to these apps.
+browsers:
+  - com.android.chrome
+  - org.mozilla.firefox
+  - com.sec.android.app.sbrowser
+  - com.brave.browser
+  - com.microsoft.emmx
+  - com.opera.browser
+  - com.duckduckgo.mobile.android

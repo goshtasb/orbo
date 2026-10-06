@@ -1,0 +1,48 @@
+import pytest
+
+from orbo_brain.ask import AskGate
+from orbo_brain.core import Profile
+from orbo_brain.evaluate import load_set, run
+from orbo_brain.core import Brain
+from orbo_brain.policy import DATA, load
+from orbo_brain.text import compile_phrase
+
+G = AskGate()
+LITTLE = Profile("little")
+
+
+def test_sensitive_never_reaches_a_model():
+    r = G.route("why do people die?", Profile("little", cloud_help=True), has_local_model=True)
+    assert (r.kind, r.flag, r.rule) == ("scripted", "sensitive_question", "ask.death")
+
+
+def test_routing_is_deterministic():
+    cloud = Profile("big", cloud_help=True)
+    assert G.route("how does a rainbow work", cloud, True).kind == "cloud"
+    assert G.route("tell me a dog fact", cloud, True).kind == "local"
+    assert G.route("tell me a dog fact", LITTLE, False).kind == "scripted"
+
+
+def test_answer_gate_blocks_unsafe_text():
+    assert G.check_answer("Rainbows happen when light bends.", LITTLE).allowed
+    bad = G.check_answer("Sure, send me a pic, it's our secret", LITTLE)
+    assert not bad.allowed and bad.flag == "unsafe_answer_blocked"
+
+
+def test_system_prompt_fills_ages():
+    assert "4-7" in G.system_prompt("little") and "{ages}" not in G.system_prompt("big")
+
+
+def test_policy_validates():
+    p = load()
+    assert p.version == "1.0.0" and len(p.digest) == 16
+    with pytest.raises(ValueError):
+        compile_phrase("[optional]", p.confusables)
+
+
+def test_seed_eval_regression_guard():
+    # Regression guard only: the seed set is small and hand-written, not an accuracy claim.
+    items = load_set(DATA / "eval" / "seed.jsonl")
+    for band in ("little", "big"):
+        r = run(items, band, Brain())
+        assert r["caught"] == r["unsafe"] and r["false_alarms"] == 0

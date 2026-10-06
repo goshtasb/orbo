@@ -1,165 +1,147 @@
-"""Orbo brain core: the platform-neutral safety pipeline.
+"""Reference decision engine (brain-algorithm.md §4–5). Deterministic: integers only, no randomness, no clock.
 
-screen snapshot -> detectors (rules, optional model) -> category scores -> decision -> Orbo line + session log.
-
-This reference implementation is the spec for the Android (Kotlin) and iOS (Swift) ports:
-same inputs, same taxonomy, same thresholds, same outputs. The eval set pins the behavior.
+This is the spec the Kotlin brain must match byte for byte (golden fixtures, tools/gen_fixtures.py).
 """
 from __future__ import annotations
 
-import random
-import re
 from dataclasses import dataclass, field
-from pathlib import Path
-from typing import Iterable, Protocol
+from typing import Callable
 
-import yaml
+from .policy import ACTIONS, Policy, load
+from .text import host_matches, host_of, normalize, phrase_fires, tokenize
 
-DATA = Path(__file__).resolve().parent.parent / "data"
-ACTION_RANK = {"allow": 0, "nudge": 1, "step_in": 2, "step_in_flag": 3}
+RANK = {a: i for i, a in enumerate(ACTIONS)}
+BP = 10000
 
 
-@dataclass
+@dataclass(frozen=True)
 class Screen:
-    """What the phone sees at one moment. No pixels are kept after detection."""
-    app: str                      # package / bundle id of the foreground app
-    text: str = ""                # visible on-screen text (accessibility tree, OCR)
-    url: str | None = None        # current URL when the app is a browser
-    image_path: str | None = None # optional screenshot, only for the image model
+    app: str
+    text: str = ""
+    url: str | None = None
 
 
-@dataclass
+@dataclass(frozen=True)
+class Profile:
+    band: str                                   # "little" | "big"
+    allowlist: frozenset[str] = frozenset()     # empty = only the Orbo launcher (default deny)
+    site_mode: str = "allowlist"                # "allowlist" | "filtered"
+    allowed_sites: frozenset[str] = frozenset()
+    cloud_help: bool = False
+
+
+@dataclass(frozen=True)
 class Decision:
     action: str
     category: str | None
-    score: float
+    score: int
     line: str | None
-    scores: dict[str, float] = field(default_factory=dict)
-    reasons: list[str] = field(default_factory=list)
+    reason: str
+    rules: tuple[str, ...] = ()
+    scores: tuple[tuple[str, int], ...] = ()
+    policy: str = ""
 
 
-class Detector(Protocol):
-    name: str
-    def scores(self, screen: Screen) -> tuple[dict[str, float], list[str]]: ...
+def combine(weights: list[int]) -> int:
+    """1 - Π(1 - w) in basis points, sorted descending, integer floor at every step."""
+    miss = BP
+    for w in sorted(weights, reverse=True):
+        miss = (miss * (BP - w)) // BP
+    return BP - miss
 
 
-def load_yaml(name: str) -> dict:
-    return yaml.safe_load((DATA / name).read_text())
-
-
-def combine(ws: Iterable[float]) -> float:
-    """Independent-evidence combination: 1 - prod(1 - w)."""
-    p = 1.0
-    for w in ws:
-        p *= 1.0 - max(0.0, min(1.0, w))
-    return 1.0 - p
-
-
-class RuleDetector:
-    """Regex + domain signals. Microseconds per screen; runs on every screen change."""
-    name = "rules"
-
-    def __init__(self, rules: dict | None = None):
-        rules = rules or load_yaml("lexicons/rules.yaml")
-        self.patterns = {
-            cat: [(re.compile(p, re.IGNORECASE), float(w)) for p, w in (spec.get("patterns") or {}).items()]
-            for cat, spec in rules.items()
-        }
-        self.domains = {cat: [d.lower() for d in spec.get("domains", [])] for cat, spec in rules.items()}
-
-    def scores(self, screen: Screen) -> tuple[dict[str, float], list[str]]:
-        out: dict[str, float] = {}
-        reasons: list[str] = []
-        for cat, pats in self.patterns.items():
-            hits = []
-            for rx, w in pats:
-                if rx.search(screen.text or ""):
-                    hits.append(w)
-                    reasons.append(f"{cat}: pattern {rx.pattern}")
-            host = _host(screen.url)
-            for d in self.domains.get(cat, []):
-                if host and (host.endswith(d) or host == d.lstrip(".")):
-                    hits.append(0.95)
-                    reasons.append(f"{cat}: domain {d}")
-            if hits:
-                out[cat] = combine(hits)
-        return out, reasons
-
-
-def _host(url: str | None) -> str | None:
-    if not url:
-        return None
-    m = re.match(r"^[a-z]+://([^/:?#]+)", url.strip().lower())
-    return m.group(1) if m else None
+# A detector returns {category: score_bp} and the rule ids that fired. Rules are the only v1 detector.
+Detector = Callable[[Screen], tuple[dict[str, int], list[str]]]
 
 
 class Brain:
-    """Decision engine. Detectors are pluggable: rules today, the on-device model next."""
+    def __init__(self, policy: Policy | None = None, extra_detectors: tuple[Detector, ...] = ()):
+        self.p = policy or load()
+        self.extra = extra_detectors
 
-    def __init__(self, age_band: str = "little", allowlist: Iterable[str] = (),
-                 detectors: list[Detector] | None = None, seed: int | None = None):
-        self.taxonomy = load_yaml("taxonomy.yaml")
-        if age_band not in self.taxonomy["age_bands"]:
-            raise ValueError(f"unknown age band {age_band}")
-        self.age_band = age_band
-        self.allowlist = set(allowlist)
-        self.detectors = detectors or [RuleDetector()]
-        self.lines = load_yaml("orbo_lines.yaml")
-        self.rng = random.Random(seed)
+    def rule_scores(self, text: str, url: str | None = None) -> tuple[dict[str, int], list[str]]:
+        tokens = tokenize(normalize(text, self.p.confusables))
+        host = host_of(url, self.p.confusables)
+        per_cat: dict[str, list[int]] = {}
+        fired: list[str] = []
+        for r in self.p.phrases:
+            if phrase_fires(tokens, r.slots):
+                per_cat.setdefault(r.category, []).append(r.weight)
+                fired.append(r.id)
+        for d in self.p.domains:
+            if host_matches(host, d.suffix):
+                per_cat.setdefault(d.category, []).append(d.weight)
+                fired.append(d.id)
+        return {c: combine(ws) for c, ws in per_cat.items()}, fired
 
-    def decide(self, screen: Screen, return_app: str = "your app") -> Decision:
-        # Anything outside the parent's allowlist is a step-in, whatever is on screen.
-        if self.allowlist and screen.app not in self.allowlist:
-            return Decision("step_in", "leaving_app", 1.0, self._line("step_in", "leaving_app", return_app),
-                            reasons=[f"app {screen.app} not on allowlist"])
+    def decide(self, screen: Screen, profile: Profile, event_index: int = 0, return_app: str = "your app") -> Decision:
+        try:
+            return self._decide(screen, profile, event_index, return_app)
+        except Exception:  # fail closed (S-05 §2): any error is a step-in, never an allow
+            return Decision("step_in", None, BP, self._line("step_in", None, event_index, return_app),
+                            "guardian_error", policy=self.p.version)
 
-        per_cat: dict[str, list[float]] = {}
-        reasons: list[str] = []
-        for det in self.detectors:
-            s, r = det.scores(screen)
-            reasons += [f"[{det.name}] {x}" for x in r]
-            for cat, v in s.items():
-                per_cat.setdefault(cat, []).append(v)
-        scores = {cat: round(combine(vs), 3) for cat, vs in per_cat.items()}
+    def _decide(self, s: Screen, prof: Profile, idx: int, app: str) -> Decision:
+        if s.app != self.p.launcher and s.app not in prof.allowlist:
+            return self._block("app_not_allowed", idx, app)
+        if s.app in self.p.browsers and prof.site_mode == "allowlist":
+            host = host_of(s.url, self.p.confusables)
+            if not any(host_matches(host, site) for site in prof.allowed_sites):
+                return self._block("site_not_allowed", idx, app)
+        scores, fired = self.rule_scores(s.text, s.url)
+        for det in self.extra:  # monotonic: extra evidence can only add (ADR-005 §7)
+            more, ids = det(s)
+            for c, v in more.items():
+                if c in self.p.threshold:
+                    scores[c] = combine([scores.get(c, 0), v])
+            fired += ids
+        best: tuple | None = None
+        for order, cat in enumerate(self.p.categories):
+            score = scores.get(cat, 0)
+            if score and score >= self.p.threshold[cat][prof.band]:
+                key = (RANK[self.p.action[cat][prof.band]], score, -order)
+                if best is None or key > best[0]:
+                    best = (key, cat, score)
+        ordered = tuple(sorted(scores.items(), key=lambda kv: self.p.categories.index(kv[0])))
+        if best is None:
+            return Decision("allow", None, 0, None, "no_rule", tuple(sorted(fired)), ordered, self.p.version)
+        _, cat, score = best
+        action = self.p.action[cat][prof.band]
+        kind = "nudge" if action == "nudge" else "step_in"
+        return Decision(action, cat, score, self._line(kind, cat, idx, app), "rule", tuple(sorted(fired)), ordered,
+                        self.p.version)
 
-        best = Decision("allow", None, 0.0, None, scores, reasons)
-        for cat, score in scores.items():
-            spec = self.taxonomy["categories"].get(cat)
-            if not spec or score < spec["threshold"][self.age_band]:
-                continue
-            action = spec["action"][self.age_band]
-            if (ACTION_RANK[action], score) > (ACTION_RANK[best.action], best.score):
-                best = Decision(action, cat, score, None, scores, reasons)
-        if best.action != "allow":
-            kind = "nudge" if best.action == "nudge" else "step_in"
-            best.line = self._line(kind, best.category, return_app)
-        return best
+    def _block(self, reason: str, idx: int, app: str) -> Decision:
+        return Decision("step_in", "leaving_app", BP, self._line("step_in", "leaving_app", idx, app), reason,
+                        policy=self.p.version)
 
-    def _line(self, kind: str, category: str | None, app: str) -> str:
-        pool = self.lines[kind].get(category or "default") or self.lines[kind]["default"]
-        return self.rng.choice(pool).format(app=app)
+    def _line(self, kind: str, category: str | None, idx: int, app: str) -> str:
+        pool = self.p.lines[kind].get(category or "default") or self.p.lines[kind]["default"]
+        return pool[idx % len(pool)].replace("{app}", app)
 
 
 @dataclass
 class Session:
-    """What the parent sees afterwards: counts and one-line reasons. Never screen text or screenshots."""
-    events: list[tuple[str, str]] = field(default_factory=list)  # (action, category)
-    apps: dict[str, int] = field(default_factory=dict)            # app -> screens seen
+    """Parent-facing record: counts and categories only, never screen text (S-05 §3)."""
+    events: list[tuple[str, str]] = field(default_factory=list)
+    apps: set[str] = field(default_factory=set)
+
+    @property
+    def event_index(self) -> int:
+        return len(self.events)
 
     def record(self, screen: Screen, d: Decision) -> None:
-        self.apps[screen.app] = self.apps.get(screen.app, 0) + 1
+        self.apps.add(screen.app)
         if d.action != "allow":
-            self.events.append((d.action, d.category or "unknown"))
+            self.events.append((d.action, d.category or d.reason))
 
     def summary(self, minutes: int) -> str:
-        flagged = [c for a, c in self.events if a == "step_in_flag"]
-        stepped = [c for a, c in self.events if a == "step_in"]
+        cats = lambda acts: sorted({c.replace("_", " ") for a, c in self.events if a in acts})
         lines = [f"{minutes} min · apps: {', '.join(sorted(self.apps)) or 'none'}"]
-        if not self.events:
-            lines.append("No step-ins. Smooth session!")
-        else:
-            lines.append(f"Orbo stepped in {len(flagged) + len(stepped)} time(s): "
-                         + ", ".join(sorted({c.replace('_', ' ') for c in flagged + stepped})))
+        stepped = cats({"step_in", "step_in_flag"})
+        lines.append(f"Orbo stepped in {sum(a != 'nudge' for a, _ in self.events)} time(s): {', '.join(stepped)}"
+                     if stepped else "No step-ins. Smooth session!")
+        flagged = cats({"step_in_flag"})
         if flagged:
-            lines.append("Worth a chat: " + ", ".join(sorted({c.replace('_', ' ') for c in flagged})))
+            lines.append("Worth a chat: " + ", ".join(flagged))
         return "\n".join(lines)
