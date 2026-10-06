@@ -1,0 +1,44 @@
+# Compliance Package — Data Inventory and COPPA Plan
+
+Engineering's input to counsel. **Not legal advice; counsel must review before any beta with real families.**
+
+## Data inventory
+
+| Data | Whose | Collected? | Where | Purpose | Shared with | Retention |
+| --- | --- | --- | --- | --- | --- | --- |
+| Screen text/images | Child | Processed in memory only | Phone RAM | Safety decision | No one | Dropped immediately |
+| Voice audio | Child | Processed in memory only | Phone RAM (on-device STT) | Answer questions | No one | Dropped immediately |
+| Question text | Child | Only if cloud help on | Phone RAM → relay → Anthropic | Answer hard questions | Anthropic (processor) | Not stored by Orbo; Anthropic per its terms / ZDR |
+| Nickname, age band | Child | Yes | Phone, encrypted | Personalize behavior | No one | Until parent deletes |
+| Session summaries | Child | Yes | Phone, encrypted | Parent oversight | No one | 30 days default |
+| Consent record | Parent | Yes | Phone, encrypted | Prove consent | No one | Until withdrawn |
+| Crash/metric counts | Device | Opt-in | Self-hosted service | Reliability | No one | 90 days |
+
+## COPPA checklist (from the FTC rule as amended, compliance date June 23, 2026)
+
+- [ ] Privacy policy describing all of the above, operators, and parental rights.
+- [ ] Direct notice to the parent before collection (setup consent screen).
+- [ ] Verifiable parental consent method chosen with counsel (the parent is the device owner and
+      authenticates with device credential; counsel to confirm sufficiency).
+- [ ] Separate consent for disclosure to third parties (Anthropic, only with cloud help) and for any
+      AI training (v1: none).
+- [ ] Parent review, deletion and consent-withdrawal flows (data-model.md).
+- [ ] Written information-security program and written retention/deletion policy.
+- [ ] Designated compliance owner: Ashkan (until delegated).
+- [ ] Processor agreement / terms review with Anthropic; zero-data-retention request.
+- [ ] Staff and contractor training on these rules (onboarding/dev-setup.md links them).
+
+## Platform policies
+
+- Anthropic guidelines for organizations serving minors: age gate, filtering, monitoring, published COPPA
+  statement, AI disclosure.
+- Google Play: `isMonitoringTool=child_monitoring`; accessibility disclosure and consent; Families policy
+  data limits (no advertising ID, no persistent identifiers, no precise location) applied even if the app is
+  listed for parents.
+
+## Open legal questions for counsel
+
+1. Is on-device-only processing of screen text "collection" under COPPA?
+2. Is device-credential authentication by the phone owner sufficient verifiable consent?
+3. State laws (e.g. California companion-chatbot and age-appropriate design rules): what applies?
+4. Store listing category: parental control (adult audience) vs. Families program.
