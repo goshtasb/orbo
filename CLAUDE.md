@@ -60,4 +60,5 @@ python3 scripts/gen_brain.py                  # regenerate Kotlin policy + golde
 cd brain-lab && python3 -m pytest -q         # reference brain tests
 cd brain-lab && python3 -m orbo_brain.evaluate  # eval report
 ./gradlew :brain:jvmTest                      # Kotlin brain: unit + golden parity (JDK 17: docs/onboarding/dev-setup.md)
-# android/ and relay/ commands are added with those modules.
+./gradlew :android:app:assembleDebug :android:app:testDebugUnitTest   # Android app (JAVA_HOME + ANDROID_HOME set)
+# relay/ commands are added with that module.

@@ -15,6 +15,7 @@ Ruled by Ashkan 2026-10-06: R1, R2, R4, R5, R6 accepted as recommended; R3 reope
 | R10 | Training budget | Rent GPUs only if SP1 misses a gate | Cap at $150 for v1; ask before opening any GPU account | Fine-tuning |
 | R11 | Real kids' data for training | (a) Never; (b) opt-in with separate parental AI-training consent (COPPA allows; breaks Invariant 3) | (a) for v1 | Data pipeline (docs/ml/data-pipeline.md §6) |
 | R12 | Staged chats on real apps | Adult testers conversing in real game chats to capture stranger-contact screens: counts as real data? | Yes (real app, real UI, adults only) | `stranger_contact` coverage |
+| R13 ✅ (policy 1.1.2) | Home of kid-facing app lines that are not guardian lines (time warning, time's up, fail closed for K5/F1) | (a) `app` section in `brain-lab/data/orbo_lines.yaml`, generated like step-in lines (Invariant 1); (b) `strings.xml` | (a), ruled by Ashkan 2026-10-06 | K5, F1 (Round 2) read `Policy.appLines` |
 | R7 | App id / package name | `com.orbo.app` placeholder (used by the brain as the launcher id) | Pick the final id before first Play upload (needs a domain you own) | Play internal testing |
 
 ## Open

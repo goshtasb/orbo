@@ -20,7 +20,7 @@ visual design and the working brain engine. It is the `dev` branch of the privat
 | Brain (deterministic guardrail engine) | Built in Python (reference) and Kotlin Multiplatform; golden parity | `brain-lab/tests` (22 pass), `brain/src/commonTest` (493 golden cases, run with a local kotlinc) |
 | Gradle build `./gradlew :brain:jvmTest` | Passes locally (2026-10-06, JDK 17, Gradle 8.10.2): 7 tests, 493 golden cases | `brain/build/test-results/jvmTest/` |
 | CI (`.github/workflows/`) | **Never run green** | First PR 2026-10-06 (`feature/m1-prove-build`); fix whatever fails |
-| Android app (`android/`) | Not started | — |
+| Android app (`android/`) | Skeleton: module, theme, Hilt brain binding, 7 feature slices, CI; no screens | `android/README.md`, `.github/workflows/android.yml` |
 | Relay (`relay/`) | Not started; contract written | `docs/contracts/relay-api.md` |
 | On-device models | Designed; none chosen, downloaded or benchmarked | `docs/ml/`, Spike SP1 |
 | UX spec | Approved 2026-10-06 | `docs/ux/README.md` |
@@ -30,9 +30,9 @@ visual design and the working brain engine. It is the `dev` branch of the privat
 
 1. **Prove the build.** Run `python3 scripts/check_standards.py`, the brain-lab tests, and
    `./gradlew :brain:jvmTest`. Fix CI until green. Rule 7: red anywhere = no new work.
-2. **Android skeleton (M1).** `android/` module per standards/01 (vertical feature slices, Compose, Hilt),
-   depending on `:brain`. Copy and adapt `design/v1/android/*` (theme, dimens, strings) per
-   `design/README.md` → "What engineering must adapt".
+2. **Android skeleton (M1).** Done 2026-10-06 (`feature/m1-android-skeleton`): `android/` module per standards/01
+   (vertical feature slices, Compose, Hilt), depending on `:brain`; `design/v1/android/*` adapted into
+   `shared/theme` and `res/values` per `design/README.md` → "What engineering must adapt".
 3. **Spike SP2 (lock):** launcher role + screen pinning + DND on the Pixel 11 Pro XL; lock-escape test script.
 4. **Round 1 screens:** P8, H1 (BiometricPrompt), K1, K2 overlay, K3, K4, X1, P9, in the build order in
    `design/v1/README.md`. Events-only session store (`docs/architecture/data-model.md`).

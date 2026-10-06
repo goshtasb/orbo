@@ -17,6 +17,7 @@ public class PolicySource(
     public val lines: Map<String, Map<String, List<String>>>,
     public val sensitiveLines: List<String>,
     public val fallbackLines: List<String>,
+    public val appLines: Map<String, List<String>>, // time_warning | time_up | fail_closed (R13)
     public val sensitive: List<RawRule>,
     public val hard: List<RawRule>,
     public val hardTokenCount: Int,
@@ -40,6 +41,7 @@ public class Policy internal constructor(internal val src: PolicySource) {
             require(src.action.getValue(c).getValue(band) in ACTIONS) { "$c: unknown action" }
             require(src.threshold.getValue(c).getValue(band) in 1..BP) { "$c: threshold out of range" }
         }
+        for ((key, lines) in src.appLines) require(lines.isNotEmpty() && lines.all { it.isNotBlank() }) { "app.$key: empty line" }
         val ids = (src.phrases + src.domains).map { it.id }
         require(ids.size == ids.toSet().size) { "duplicate rule id" }
         for (r in src.phrases + src.domains) {
@@ -50,6 +52,9 @@ public class Policy internal constructor(internal val src: PolicySource) {
 
     public val version: String get() = src.version
     public val digest: String get() = src.digest
+
+    /** Kid-facing app lines for K5 / F1, by key; the shell speaks `appLines.getValue(key).first()`. */
+    public val appLines: Map<String, List<String>> get() = src.appLines
 
     private fun compile(r: RawRule) = CompiledRule(r.id, r.category, r.weight, compilePhrase(r.pattern, src.confusables))
 

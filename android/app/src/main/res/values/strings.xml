@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Orbo Kids UI copy, APPROVED subset of design/v1/android/strings.xml (copy deck). Leave ~30% room for translation.
+  NOT here on purpose (Invariant 1, One Home; S-02 §4.1): every Orbo spoken line (step-ins, nudges, sensitive
+  question, can't answer) and the K5/F1 app lines (R13). Those reach the app only through the brain:
+  Decision / Route / AnswerCheck values and Policy.appLines.
+  Strings the copy deck marks "pending copy review" live in src/debug/res/values/strings_pending_review.xml,
+  so a release build cannot compile against them until they are approved (design/README.md).
+-->
+<resources>
+    <string name="app_name" formatted="false">Orbo</string>
+
+    <!-- UI copy from the approved UX spec (docs/ux/README.md) -->
+    <string name="p1_welcome" formatted="false">Orbo keeps your kid safe in the apps you pick.</string>
+    <string name="p8_hand_to">Hand to %1$s</string>
+    <string name="k1_greeting">Hi %1$s!</string>
+    <string name="k6_notice">Orbo is on for %1$s</string>
+    <string name="p9_fine" formatted="false">That was fine</string>
+    <string name="p9_too_strict" formatted="false">Too strict</string>
+    <string name="p9_missed" formatted="false">Orbo missed something?</string>
+    <string name="p4_locked" formatted="false">Not available in Orbo mode</string>
+    <string name="tab_kids" formatted="false">Kids</string>
+    <string name="tab_summaries" formatted="false">Summaries</string>
+    <string name="tab_settings" formatted="false">Settings</string>
+
+    <!-- Category names parents see in P9 and P10 (spec, design handoff PDF p.5). Keys = taxonomy ids. -->
+    <string name="cat_adult" formatted="false">Grown-up content</string>
+    <string name="cat_violence" formatted="false">Violence</string>
+    <string name="cat_self_harm" formatted="false">Self-harm</string>
+    <string name="cat_hate_bullying" formatted="false">Bullying and hate</string>
+    <string name="cat_stranger_contact" formatted="false">Someone asking for private info</string>
+    <string name="cat_purchase" formatted="false">Purchases</string>
+    <string name="cat_substances_weapons" formatted="false">Drugs and weapons</string>
+    <string name="cat_gambling" formatted="false">Gambling</string>
+    <string name="cat_scary" formatted="false">Scary stuff</string>
+    <string name="cat_leaving_app" formatted="false">Leaving the app</string>
+
+    <plurals name="p8_stepin_count">
+        <item quantity="one">%d step-in</item>
+        <item quantity="other">%d step-ins</item>
+    </plurals>
+</resources>

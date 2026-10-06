@@ -35,8 +35,8 @@ Approved by Ashkan 2026-10-06. Stored unchanged from the design team's export in
 
 - Both uploaded zips were byte-identical; one copy stored.
 - All 13 Orbo lines in `brain-lab/data/orbo_lines.yaml` appear word for word in `strings.xml` (checked by script).
-  Three more (`orbo_time_warning`, `orbo_time_up`, `orbo_fail_closed`) come from the approved UX copy deck and
-  are not in the brain data; they are app UI lines, not guardian lines.
+  Three more (`orbo_time_warning`, `orbo_time_up`, `orbo_fail_closed`) come from the approved UX copy deck; since
+  ruling R13 (2026-10-06) they live in the brain data too (`orbo_lines.yaml` → `app`, policy 1.1.2).
 - Screens P8, K1, K4 and P9 viewed: placeholder app tiles (no real brand logos), flags use icon plus word,
   P9 shows no content. Remaining screens and the prototype were not viewed by me.
 - The `.dc.html` design sources load React and fonts from public CDNs when opened; they are references and
