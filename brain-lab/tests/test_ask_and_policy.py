@@ -36,6 +36,7 @@ def test_system_prompt_fills_ages():
 def test_policy_validates():
     p = load()
     assert p.version == (DATA / "policy.version").read_text().strip() and len(p.digest) == 16
+    assert set(p.app_lines) == {"time_warning", "time_up", "fail_closed"} and all(p.app_lines.values())  # R13
     with pytest.raises(ValueError):
         compile_phrase("[optional]", p.confusables)
 

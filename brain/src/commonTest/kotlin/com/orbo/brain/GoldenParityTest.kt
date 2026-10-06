@@ -44,6 +44,7 @@ class GoldenParityTest {
                 assertEquals(c.line, a.text, "text")
                 assertEquals(c.reason, a.flag, "flag")
             }
+            "app_line" -> assertEquals(c.line, brain.policy.appLines.getValue(c.text).first(), "app line ${c.text}")
             else -> error("unknown kind ${c.kind}")
         }
     }

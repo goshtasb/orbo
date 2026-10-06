@@ -2,7 +2,8 @@
 <!--
   Orbo Kids UI copy, APPROVED subset of design/v1/android/strings.xml (copy deck). Leave ~30% room for translation.
   NOT here on purpose (Invariant 1, One Home; S-02 §4.1): every Orbo spoken line (step-ins, nudges, sensitive
-  question, can't answer). Those reach the app only inside brain Decision / Route / AnswerCheck values.
+  question, can't answer) and the K5/F1 app lines (R13). Those reach the app only through the brain:
+  Decision / Route / AnswerCheck values and Policy.appLines.
   Strings the copy deck marks "pending copy review" live in src/debug/res/values/strings_pending_review.xml,
   so a release build cannot compile against them until they are approved (design/README.md).
 -->

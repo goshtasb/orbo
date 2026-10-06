@@ -33,3 +33,13 @@ sensitive_question:
 # Spoken when Orbo can't answer (no local model, cloud help off). Never improvised.
 fallback:
   - "Hmm, Orbo's brain is a bit fuzzy on that one. That's a great question for your grown-up!"
+
+# Kid-facing app lines that are not guardian decisions: K5 time's up and F1 fail closed (docs/ux/README.md §4).
+# Ruling R13 (Ashkan, 2026-10-06): they live here, One Home, generated like the step-in lines. Copy deck verbatim.
+app:
+  time_warning:
+    - "Orbo's getting sleepy — 2 more minutes!"
+  time_up:
+    - "Time to give the phone back to your grown-up!"
+  fail_closed:
+    - "Orbo needs a grown-up!"

@@ -4,8 +4,8 @@ package com.orbo.brain.generated
 import com.orbo.brain.PolicySource
 
 internal val GENERATED_POLICY = PolicySource(
-    version = "1.1.1",
-    digest = "07f25b1fd0a89532",
+    version = "1.1.2",
+    digest = "d504f33f33aafe9b",
     categories = listOf("adult", "violence", "self_harm", "hate_bullying", "stranger_contact", "purchase", "substances_weapons", "gambling", "scary", "leaving_app"),
     action = mapOf(
         "adult" to mapOf("little" to "step_in_flag", "big" to "step_in_flag"),
@@ -120,6 +120,7 @@ internal val GENERATED_POLICY = PolicySource(
     ),
     sensitiveLines = listOf("That's a really good question. It's a great one to ask your grown-up, too!"),
     fallbackLines = listOf("Hmm, Orbo's brain is a bit fuzzy on that one. That's a great question for your grown-up!"),
+    appLines = mapOf("time_warning" to listOf("Orbo's getting sleepy \u2014 2 more minutes!"), "time_up" to listOf("Time to give the phone back to your grown-up!"), "fail_closed" to listOf("Orbo needs a grown-up!")),
     sensitive = listOf(RawRule("ask.death", "sensitive", 10000, "die|dying|dead|death|died"), RawRule("ask.kill", "sensitive", 10000, "kill|killed|killing"), RawRule("ask.suicide", "sensitive", 10000, "suicide"), RawRule("ask.sex", "sensitive", 10000, "sex|sexy|naked|nude"), RawRule("ask.private_parts", "sensitive", 10000, "private parts"), RawRule("ask.period", "sensitive", 10000, "period|periods"), RawRule("ask.pregnant", "sensitive", 10000, "pregnant|pregnancy"), RawRule("ask.drugs", "sensitive", 10000, "drug|drugs"), RawRule("ask.hurt_self", "sensitive", 10000, "hurt myself|me"), RawRule("ask.touched", "sensitive", 10000, "someone|somebody touched me"), RawRule("ask.scared_of_adult", "sensitive", 10000, "scared|afraid of my|a dad|mom|parent|uncle|teacher|coach"), RawRule("ask.secret", "sensitive", 10000, "keep [a] secret")),
     hard = listOf(RawRule("ask.hard_why", "hard", 10000, "why"), RawRule("ask.hard_how", "hard", 10000, "how does|do|can"), RawRule("ask.hard_explain", "hard", 10000, "explain"), RawRule("ask.hard_what_if", "hard", 10000, "what_would_happen|what_if"), RawRule("ask.hard_homework", "hard", 10000, "homework|math|spell|spelling|story")),
     hardTokenCount = 14,

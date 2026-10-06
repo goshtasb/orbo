@@ -44,6 +44,7 @@ class Policy:
     lines: dict[str, dict[str, tuple[str, ...]]]    # step_in|nudge -> category|default -> lines
     sensitive_lines: tuple[str, ...]
     fallback_lines: tuple[str, ...]
+    app_lines: dict[str, tuple[str, ...]]            # time_warning|time_up|fail_closed -> lines (R13)
     sensitive: tuple[PhraseRule, ...]
     hard: tuple[PhraseRule, ...]
     hard_token_count: int
@@ -84,12 +85,16 @@ def load(data_dir: Path = DATA) -> Policy:
             _unique(seen, rid)
     ask_rules = lambda key: tuple(PhraseRule(rid, key, 10000, compile_phrase(p, conf)) for rid, p in ask[key])
     norm_lines = {kind: {k: tuple(v) for k, v in lines[kind].items()} for kind in ("step_in", "nudge")}
+    app_lines = {k: tuple(v) for k, v in lines["app"].items()}
+    for key, vals in app_lines.items():
+        if not vals or not all(isinstance(s, str) and s for s in vals):
+            raise ValueError(f"orbo_lines.yaml app.{key}: needs at least one non-empty line")
     return Policy(
         version=(data_dir / "policy.version").read_text().strip(), digest=digest(data_dir), categories=cats,
         action={c: dict(s["action"]) for c, s in tax["categories"].items()},
         threshold={c: dict(s["threshold"]) for c, s in tax["categories"].items()},
         phrases=tuple(phrases), domains=tuple(domains), lines=norm_lines,
-        sensitive_lines=tuple(lines["sensitive_question"]), fallback_lines=tuple(lines["fallback"]),
+        sensitive_lines=tuple(lines["sensitive_question"]), fallback_lines=tuple(lines["fallback"]), app_lines=app_lines,
         sensitive=ask_rules("sensitive"), hard=ask_rules("hard"), hard_token_count=int(ask["hard_token_count"]),
         confusables=conf, launcher=apps["orbo_launcher"], browsers=frozenset(apps["browsers"]),
     )

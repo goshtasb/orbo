@@ -60,6 +60,7 @@ def policy_kt() -> str:
             w(f"            {k(key)} to {klist(vals)},")
         w("        ),")
     w(f"    ),\n    sensitiveLines = {klist(p.sensitive_lines)},\n    fallbackLines = {klist(p.fallback_lines)},")
+    w("    appLines = mapOf(" + ", ".join(f"{k(key)} to {klist(vals)}" for key, vals in p.app_lines.items()) + "),")
     for key in ("sensitive", "hard"):
         w(f"    {key} = listOf(" + ", ".join(f"RawRule({k(rid)}, {k(key)}, 10000, {k(ph)})" for rid, ph in ask[key]) + "),")
     w(f"    hardTokenCount = {p.hard_token_count},")

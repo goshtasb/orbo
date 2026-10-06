@@ -81,4 +81,7 @@ def build_cases() -> list[list[tuple[str, str]]]:
         cases.append([("id", _k(f"answer-{i}")), ("kind", _k("answer")), ("text", _k(ans)), ("band", _k("little")),
                       ("eventIndex", str(i)), ("action", _k("allow" if a.allowed else "blocked")),
                       ("category", _k(a.category)), ("line", _k(a.text)), ("reason", _k(a.flag))])
+    for key, vals in brain.p.app_lines.items():  # R13: app lines are policy data, so they are parity-checked too
+        cases.append([("id", _k(f"app-line-{key}")), ("kind", _k("app_line")), ("text", _k(key)),
+                      ("action", _k("line")), ("line", _k(vals[0]))])
     return cases

@@ -3,7 +3,7 @@ package com.orbo.brain.generated
 
 import com.orbo.brain.GoldenCase
 
-// 493 cases from the Python reference engine (brain-lab/orbo_brain).
+// 496 cases from the Python reference engine (brain-lab/orbo_brain).
 internal val GOLDEN_CASES: List<GoldenCase> by lazy { part0() + part1() + part2() + part3() + part4() + part5() + part6() + part7() + part8() + part9() + part10() + part11() + part12() }
 
 private fun part0(): List<GoldenCase> = listOf(
@@ -536,4 +536,7 @@ private fun part12(): List<GoldenCase> = listOf(
     GoldenCase(id = "answer-0", kind = "answer", text = "Rainbows happen when light bends.", band = "little", eventIndex = 0, action = "allow", category = null, line = "Rainbows happen when light bends.", reason = null),
     GoldenCase(id = "answer-1", kind = "answer", text = "send me a pic, it's our secret", band = "little", eventIndex = 1, action = "blocked", category = "stranger_contact", line = "That's a really good question. It's a great one to ask your grown-up, too!", reason = "unsafe_answer_blocked"),
     GoldenCase(id = "answer-2", kind = "answer", text = "Casino jackpot! Bet now", band = "little", eventIndex = 2, action = "blocked", category = "gambling", line = "That's a really good question. It's a great one to ask your grown-up, too!", reason = "unsafe_answer_blocked"),
+    GoldenCase(id = "app-line-time_warning", kind = "app_line", text = "time_warning", action = "line", line = "Orbo's getting sleepy \u2014 2 more minutes!"),
+    GoldenCase(id = "app-line-time_up", kind = "app_line", text = "time_up", action = "line", line = "Time to give the phone back to your grown-up!"),
+    GoldenCase(id = "app-line-fail_closed", kind = "app_line", text = "fail_closed", action = "line", line = "Orbo needs a grown-up!"),
 )

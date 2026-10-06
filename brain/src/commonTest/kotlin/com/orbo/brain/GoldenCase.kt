@@ -3,7 +3,7 @@ package com.orbo.brain
 /** One expected result from the Python reference engine (scripts/fixtures.py). */
 internal data class GoldenCase(
     val id: String,
-    val kind: String, // "decide" | "route" | "answer"
+    val kind: String, // "decide" | "route" | "answer" | "app_line"
     val app: String = "",
     val text: String = "",
     val url: String? = null,
