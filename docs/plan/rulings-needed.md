@@ -20,7 +20,7 @@ Ruled by Ashkan 2026-10-06: R1, R2, R4, R5, R6 accepted as recommended; R3 reope
 ## Open
 - **ADR-006** (deterministic guardrails, intelligent behavior): confirm or amend.
 - **R7** final app id. **R8–R12** ML defaults and data (docs/ml/).
-- **UI/UX** approval.
+- ~~UI/UX approval~~ approved 2026-10-06 (U1–U6 as recommended).
 - **Anthropic account**: cost estimate in [anthropic-costs.md](./anthropic-costs.md); connect when you approve.
 - **Apple Family Controls** entitlement request (long lead time; only needed for iOS).
 

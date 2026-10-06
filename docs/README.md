@@ -1,6 +1,6 @@
 # Dev Handoff Package
 
-Everything a developer needs before writing code. Status: **ready except UI/UX (pending approval)**. Legal review is parked by decision (self-research).
+Everything a developer needs before writing code. Status: **ready; UX approved 2026-10-06, visual design in progress**. Legal review is parked by decision (self-research).
 
 | Area | Doc | Status |
 | --- | --- | --- |
@@ -8,7 +8,7 @@ Everything a developer needs before writing code. Status: **ready except UI/UX (
 | Product requirements | [product/prd.md](./product/prd.md) | Ready |
 | Non-functional requirements | [product/nfr.md](./product/nfr.md) | Ready (budgets confirmed in SP1) |
 | Glossary | [product/glossary.md](./product/glossary.md) | Ready |
-| UI/UX spec | [ux/](./ux/README.md) | **Blocked: needs approval** |
+| UI/UX spec | [ux/](./ux/README.md) | Approved 2026-10-06; visual design with design team |
 | System architecture | [architecture/system.md](./architecture/system.md) | Ready |
 | Network map | [architecture/network.md](./architecture/network.md) | Ready |
 | Security and threat model | [architecture/security.md](./architecture/security.md) | Ready |

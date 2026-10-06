@@ -1,6 +1,7 @@
-# UI/UX Spec v0.1 — DRAFT, NOT YET APPROVED
+# UI/UX Spec v1.0 — APPROVED (Ashkan, 2026-10-06)
 
-No screen, copy or flow is built until Ashkan approves this spec (CLAUDE.md, Conventions). Based on
+Approved flows and decisions U1–U6. Engineering builds UI only from the design team's approved Round 3 files
+(design handoff doc: https://claude.ai/code/artifact/b719dbf3-62eb-4e7f-97d6-8f69da0f8f08). Based on
 [prd.md](../product/prd.md) epics E1–E8. Scripted Orbo lines live in `brain-lab/data/orbo_lines.yaml`.
 
 ## 1. Principles
@@ -96,9 +97,9 @@ unlock.
 Clean, calm, white/off-white with yellow accents; Orbo appears small. WCAG 2.2 AA, 48 dp targets,
 text scaling to 200%, TalkBack labels (nfr.md). Kid screens: bigger, rounder, more yellow, no small text.
 
-## 6. Open UX decisions for Ashkan
+## 6. UX decisions (approved 2026-10-06)
 
-| # | Decision | Recommendation |
+| # | Decision | Approved |
 | --- | --- | --- |
 | U1 | Exit gesture | Long-press Orbo 2 s + parent unlock (kids can't exit without credential anyway) |
 | U2 | Step-in dismissal | Auto-return after the line; [OK] for impatient kids |
