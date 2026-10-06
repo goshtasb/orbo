@@ -60,3 +60,8 @@ class FakeGuardian(private val missing: Set<String> = emptySet()) : com.orbo.fea
     override fun stop() = Unit
     override fun missingProtections(context: android.content.Context): Set<String> = missing
 }
+
+class FakeLock(private val missing: Set<String> = emptySet()) : com.orbo.features.lock.LockApi {
+    override fun kidModeIntent(context: android.content.Context, profileId: String, sessionId: String, nickname: String) = android.content.Intent()
+    override fun missingProtections(): Set<String> = missing
+}
