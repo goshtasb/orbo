@@ -3,7 +3,9 @@
 ## Overview
 The Android shell around the shared brain (S-01 §1): Jetpack Compose + Hilt (ADR-002), min SDK 29, one activity,
 seven vertical feature slices under `features/` and shared infrastructure under `shared/`. The brain decides;
-this module observes the phone and acts. State 2026-10-06: skeleton only, no screens (HANDOFF.md §3 step 2).
+this module observes the phone and acts. State 2026-10-06 (step 4): P8, H1, K1, K2, K3, K4, X1, P9 built with unit + Robolectric tests; K2's window service,
+K3's recognizer and X1 from the overlay are NOT yet run on a device. No lock enforcement yet (SP2). K4 has no
+trigger until the accessibility observer (M3).
 
 ## Layout
 ```
@@ -47,6 +49,10 @@ CI: `.github/workflows/android.yml` runs both on every PR.
 | lifecycle runtime/viewmodel-compose | 2.10.0 | Apache 2.0 | State holders. 2.11.0 needs AGP 9.1 + compileSdk 37 |
 | hilt-navigation-compose | 1.3.0 | Apache 2.0 | 1.4.0 needs AGP 9.1 |
 | JUnit | 4.13.2 | EPL 1.0 | Unit tests (test scope only) |
+| DataStore 1.2.1, kotlinx-serialization 1.11.0 | | Apache 2.0 | Encrypted stores (ADR-010) |
+| biometric 1.1.0 | | Apache 2.0 | Parent unlock (S-06 §2) |
+| material-icons-extended 1.7.8 | | Apache 2.0 | Material icons (design asks for Symbols Rounded; closest Compose set) |
+| Robolectric 4.17, androidx.test core 1.7.0, coroutines-test 1.11.0 | | MIT / Apache 2.0 | Unit + Compose tests on the JVM (test scope only) |
 | Figtree, Fredoka fonts | google/fonts `main` | SIL OFL 1.1 (`third-party-licenses/`) | Approved type (design/v1/README.md) |
 
 No analytics, ads, attribution or crash SDK (S-05 §3). No network dependency yet (S-06 §4 comes with `shared/relay`).

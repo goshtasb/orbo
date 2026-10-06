@@ -31,6 +31,7 @@ this file maps threats to the measures that answer them.
 | Microphone | Tap-to-talk only, never always-on | ask |
 | Post notifications | Persistent "Orbo is on" notice (required for transparency) | handoff |
 | Internet | Opt-in cloud help, model download | shared |
+| Foreground service (special use) | Keeps the floating Orbo window and the "Orbo is on" notice alive for the whole session (Invariant 5) | overlay |
 
 ## Compliance checklist (self-reviewed; counsel parked)
 

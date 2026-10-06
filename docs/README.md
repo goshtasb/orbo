@@ -29,4 +29,4 @@ Everything a developer needs before writing code. Status: **ready; UX approved 2
 | Brain algorithm | [contracts/brain-algorithm.md](./contracts/brain-algorithm.md) | Implemented (Python + Kotlin) |
 | Developer setup | [onboarding/dev-setup.md](./onboarding/dev-setup.md) | Ready |
 | Runbooks | [release](./runbooks/release.md), [incident](./runbooks/incident.md), [model update](./runbooks/model-update.md) | Ready |
-| Decisions | [adrs/](./adrs/) | ADR-001..005 accepted; ADR-006 proposed; ADR-008 design handoff; ADR-009 iOS screen visibility proposed; ADR-007 (models) after SP1 |
+| Decisions | [adrs/](./adrs/) | ADR-001..005 accepted; ADR-006 proposed; ADR-008 design handoff; ADR-009 iOS screen visibility proposed; ADR-010 encrypted DataStore accepted; ADR-011 checker Api.kt symbols accepted; ADR-007 (models) after SP1 |
