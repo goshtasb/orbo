@@ -13,6 +13,7 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.orbo.features.ask.AskApi
+import com.orbo.features.guardian.GuardianApi
 import com.orbo.features.handoff.HandoffApi
 import com.orbo.features.lock.LockApi
 import com.orbo.features.lock.state.KidHomeViewModel
@@ -32,6 +33,7 @@ class KidActivity : FragmentActivity() {
     @Inject lateinit var ask: AskApi
     @Inject lateinit var handoff: HandoffApi
     @Inject lateinit var overlay: OverlayApi
+    @Inject lateinit var guardian: GuardianApi
     private var sessionId: String = ""
     private val viewModel: KidHomeViewModel by viewModels()
 
@@ -51,6 +53,8 @@ class KidActivity : FragmentActivity() {
             onTap = { lifecycleScope.launch { ask.ask(profileId, sessionId) } },
             onHoldComplete = { startActivity(Intent(this, KidActivity::class.java).putExtra(EXTRA_EXIT, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)) },
         )
+        // M3 guardian: every screen change of an approved app goes through the brain. Lost protection → parent unlock.
+        lifecycleScope.launch { guardian.start(profileId, sessionId, onProtectionLost = { runOnUiThread { requestExit() } }) }
         if (intent.getBooleanExtra(EXTRA_EXIT, false)) requestExit()
         setContent {
             OrboTheme {
@@ -74,7 +78,7 @@ class KidActivity : FragmentActivity() {
 
     /** X1: on success the exit flow ends the session, opens P9 and finishes this activity; the overlay stops here. */
     private fun requestExit() {
-        lifecycleScope.launch { if (handoff.requestExit(this@KidActivity, sessionId)) overlay.stop(this@KidActivity) }
+        lifecycleScope.launch { if (handoff.requestExit(this@KidActivity, sessionId)) { guardian.stop(); overlay.stop(this@KidActivity) } }
     }
 
     companion object {

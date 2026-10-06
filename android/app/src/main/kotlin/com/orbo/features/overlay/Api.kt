@@ -24,6 +24,9 @@ interface OverlayApi {
     fun start(context: Context, profileId: String, sessionId: String, nickname: String, onTap: () -> Unit, onHoldComplete: () -> Unit)
 
     fun stop(context: Context)
+
+    /** Who to tell when a step-in ended ([OK] or auto-return); the guardian returns the kid to the approved app. */
+    fun setStepInDoneListener(listener: (() -> Unit)?)
 }
 
 sealed interface OrboPrompt {

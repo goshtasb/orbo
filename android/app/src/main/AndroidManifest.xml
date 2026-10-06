@@ -24,6 +24,17 @@
             android:excludeFromRecents="true"
             android:launchMode="singleTask" />
 
+        <!-- M3 guardian observer: reads window content of approved apps for the brain; never performs gestures. -->
+        <service
+            android:name=".features.guardian.platform.GuardianAccessibilityService"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data android:name="android.accessibilityservice" android:resource="@xml/accessibility_service_config" />
+        </service>
+
         <!-- K2 overlay window + K6 notice. Not exported. Special-use FGS: child-safety monitoring the parent turned on. -->
         <service
             android:name=".features.overlay.platform.OrboOverlayService"

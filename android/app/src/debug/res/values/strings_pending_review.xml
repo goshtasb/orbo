@@ -15,4 +15,7 @@
     <string name="a11y_orbo_waving" formatted="false">Orbo is waving</string>
     <string name="a11y_kid_app">Open %1$s</string>
     <string name="a11y_hold_to_hear">Hold to hear the name</string>
+
+    <!-- A6 (docs/strategy/competitor-learnings.md): final wording comes from docs/compliance/play-accessibility-disclosure.md before SP3 -->
+    <string name="accessibility_service_description" formatted="false">Orbo reads the screen of the apps you approved, only while Orbo mode is on, to step in on unsafe content. Nothing it sees is stored or sent anywhere.</string>
 </resources>
