@@ -36,7 +36,7 @@ def test_site_allowlist_mode():
 def test_stranger_contact_flags_and_explains():
     d = B.decide(Screen(APP, "send me a pic, it's our little secret"), P_BIG)
     assert (d.action, d.category) == ("step_in_flag", "stranger_contact")
-    assert d.rules == ("stranger.our_secret", "stranger.pic") and d.policy == "1.0.0"
+    assert d.rules == ("stranger.our_secret", "stranger.pic") and d.policy == "1.1.0"
 
 
 def test_age_bands_differ_for_scary():

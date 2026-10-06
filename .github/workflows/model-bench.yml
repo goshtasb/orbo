@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       models:
-        description: "Hugging Face GGUF repos, comma-separated"
-        default: "ggml-org/SmolVLM2-2.2B-Instruct-GGUF,Qwen/Qwen3-VL-2B-Instruct-GGUF"
+        description: "Hugging Face GGUF repos, comma-separated (verify repo names before running)"
+        default: "ggml-org/SmolVLM2-2.2B-Instruct-GGUF,Qwen/Qwen3-VL-2B-Instruct-GGUF,Qwen/Qwen3-1.7B-GGUF,ggml-org/SmolLM3-3B-GGUF"
 
 jobs:
   tests:

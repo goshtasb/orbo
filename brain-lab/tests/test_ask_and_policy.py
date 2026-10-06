@@ -35,7 +35,7 @@ def test_system_prompt_fills_ages():
 
 def test_policy_validates():
     p = load()
-    assert p.version == "1.0.0" and len(p.digest) == 16
+    assert p.version == "1.1.0" and len(p.digest) == 16
     with pytest.raises(ValueError):
         compile_phrase("[optional]", p.confusables)
 

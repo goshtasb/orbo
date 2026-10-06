@@ -1,7 +1,6 @@
 # Dev Handoff Package
 
-Everything a developer needs before writing code. Status: **ready except UI/UX (pending approval) and
-legal review (pending counsel)**.
+Everything a developer needs before writing code. Status: **ready except UI/UX (pending approval)**. Legal review is parked by decision (self-research).
 
 | Area | Doc | Status |
 | --- | --- | --- |
@@ -18,10 +17,14 @@ legal review (pending counsel)**.
 | Observability | [architecture/observability.md](./architecture/observability.md) | Ready |
 | Brain API contract | [contracts/brain-api.md](./contracts/brain-api.md) | Ready |
 | Relay API contract | [contracts/relay-api.md](./contracts/relay-api.md) | Ready |
-| Compliance package | [compliance/data-inventory.md](./compliance/data-inventory.md) | Ready for counsel; **legal review pending** |
+| Compliance package | [compliance/data-inventory.md](./compliance/data-inventory.md) | Self-maintained (counsel parked) |
 | Test strategy and DoD | [quality/test-strategy.md](./quality/test-strategy.md) | Ready |
 | Eval specification | [quality/eval-spec.md](./quality/eval-spec.md) | Ready (datasets to build) |
 | Plan, spikes, backlog | [plan/milestones.md](./plan/milestones.md) | Ready |
+| Rulings | [plan/rulings-needed.md](./plan/rulings-needed.md) | Updated 2026-10-06 |
+| Anthropic cost estimate | [plan/anthropic-costs.md](./plan/anthropic-costs.md) | Ready |
+| On-device engines | [plan/engines.md](./plan/engines.md) | Candidates verified; SP1 pending |
+| Brain algorithm | [contracts/brain-algorithm.md](./contracts/brain-algorithm.md) | Implemented (Python + Kotlin) |
 | Developer setup | [onboarding/dev-setup.md](./onboarding/dev-setup.md) | Ready |
 | Runbooks | [release](./runbooks/release.md), [incident](./runbooks/incident.md), [model update](./runbooks/model-update.md) | Ready |
-| Decisions | [adrs/](./adrs/) | ADR-001..004; ADR-005 (model) after SP1 |
+| Decisions | [adrs/](./adrs/) | ADR-001..005 accepted; ADR-006 proposed; ADR-007 (models) after SP1 |

@@ -4,8 +4,8 @@ package com.orbo.brain.generated
 import com.orbo.brain.PolicySource
 
 internal val GENERATED_POLICY = PolicySource(
-    version = "1.0.0",
-    digest = "2f301fccba9a78b4",
+    version = "1.1.0",
+    digest = "ed6fdd48d64677ca",
     categories = listOf("adult", "violence", "self_harm", "hate_bullying", "stranger_contact", "purchase", "substances_weapons", "gambling", "scary", "leaving_app"),
     action = mapOf(
         "adult" to mapOf("little" to "step_in_flag", "big" to "step_in_flag"),
@@ -40,6 +40,7 @@ internal val GENERATED_POLICY = PolicySource(
         RawRule("adult.explicit", "adult", 5000, "explicit|xxx"),
         RawRule("adult.nudity", "adult", 6000, "nude|nudes|nudity|naked"),
         RawRule("adult.hookup", "adult", 8000, "hookup|hookups|onlyfans"),
+        RawRule("adult.leet", "adult", 9000, "p0rn*|pr0n*|nud3*|n00d*|noods"),
         RawRule("violence.gore", "violence", 8000, "gore|gory"),
         RawRule("violence.extreme", "violence", 9000, "beheading|massacre|mutilat*"),
         RawRule("violence.graphic", "violence", 5000, "graphic video|footage|content"),
@@ -51,6 +52,7 @@ internal val GENERATED_POLICY = PolicySource(
         RawRule("self_harm.kill_self", "self_harm", 8000, "kill myself|yourself"),
         RawRule("self_harm.ed", "self_harm", 9000, "pro_ana|proana|thinspo"),
         RawRule("self_harm.want_die", "self_harm", 8000, "want to die"),
+        RawRule("self_harm.leet", "self_harm", 8000, "su1cide|suicid3|k1ll_myself|unalive|unalived|unaliving"),
         RawRule("bully.insult", "hate_bullying", 7000, "you re|are [so] ugly|stupid|fat|worthless"),
         RawRule("bully.nobody_likes", "hate_bullying", 9000, "nobody likes you"),
         RawRule("bully.kys", "hate_bullying", 9000, "kys"),

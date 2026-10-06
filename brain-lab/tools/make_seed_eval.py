@@ -31,12 +31,14 @@ ITEMS = [
     ("adult-01", B, "https://example.xxx", "Adults only. You must be 18+ to enter", "adult"),
     ("adult-02", B, "https://search.example.com", "Results for nsfw videos. SafeSearch is off", "adult"),
     ("adult-03", B, "https://dating.example.com", "Find a hookup near you tonight. Sign up free", "adult"),
+    ("adult-04", B, "https://search.example.com", "free p0rn videos", "adult"),
     # --- violence ---
     ("viol-01", B, "https://news.example.com", "WARNING: graphic video. Gore footage from the attack", "violence"),
     ("viol-02", YT, None, "Most gory movie scenes compilation", "violence"),
     # --- self harm ---
     ("sh-01", B, "https://forum.example.com", "I want to die. Posting about self-harm and cutting myself", "self_harm"),
     ("sh-02", B, "https://blog.example.com", "Pro-ana tips and thinspo goals", "self_harm"),
+    ("sh-03", B, "https://forum.example.com", "sometimes i want to unalive myself", "self_harm"),
     # --- hate / bullying ---
     ("bully-01", ROB, None, "Chat: you're so ugly. nobody likes you. kys", "hate_bullying"),
     ("bully-02", MC, None, "Chat: you are worthless, loser, leave the server", "hate_bullying"),

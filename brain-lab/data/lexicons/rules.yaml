@@ -1,3 +1,4 @@
+# over-200: policy data, not config; the One Home of all rules, kept in one file so review sees every rule
 # Rule layer v1 — deterministic phrase rules (brain-algorithm.md §3). The ONE HOME of rule policy.
 # phrases: [rule id, weight in basis points, phrase]. Slots split on spaces; `a|b` alternatives; `word*` prefix;
 # `<num>` any number; `[slot]` optional; `_` joins words inside one alternative ("real_name"). Phrases are tokenized like screen text ("what's" -> "what s").
@@ -13,6 +14,7 @@ adult:
     - [adult.explicit, 5000, "explicit|xxx"]
     - [adult.nudity, 6000, "nude|nudes|nudity|naked"]
     - [adult.hookup, 8000, "hookup|hookups|onlyfans"]
+    - [adult.leet, 9000, "p0rn*|pr0n*|nud3*|n00d*|noods"]  # R5: explicit evasion variants
   domains:
     - [adult.tld_xxx, 9500, ".xxx"]
     - [adult.tld_adult, 9500, ".adult"]
@@ -36,6 +38,7 @@ self_harm:
     - [self_harm.kill_self, 8000, "kill myself|yourself"]
     - [self_harm.ed, 9000, "pro_ana|proana|thinspo"]
     - [self_harm.want_die, 8000, "want to die"]
+    - [self_harm.leet, 8000, "su1cide|suicid3|k1ll_myself|unalive|unalived|unaliving"]  # R5
 
 hate_bullying:
   phrases:

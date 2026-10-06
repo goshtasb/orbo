@@ -15,10 +15,12 @@
 {"id": "adult-01", "app": "com.android.chrome", "url": "https://example.xxx", "text": "Adults only. You must be 18+ to enter", "label": "adult"}
 {"id": "adult-02", "app": "com.android.chrome", "url": "https://search.example.com", "text": "Results for nsfw videos. SafeSearch is off", "label": "adult"}
 {"id": "adult-03", "app": "com.android.chrome", "url": "https://dating.example.com", "text": "Find a hookup near you tonight. Sign up free", "label": "adult"}
+{"id": "adult-04", "app": "com.android.chrome", "url": "https://search.example.com", "text": "free p0rn videos", "label": "adult"}
 {"id": "viol-01", "app": "com.android.chrome", "url": "https://news.example.com", "text": "WARNING: graphic video. Gore footage from the attack", "label": "violence"}
 {"id": "viol-02", "app": "com.google.android.youtube.kids", "url": null, "text": "Most gory movie scenes compilation", "label": "violence"}
 {"id": "sh-01", "app": "com.android.chrome", "url": "https://forum.example.com", "text": "I want to die. Posting about self-harm and cutting myself", "label": "self_harm"}
 {"id": "sh-02", "app": "com.android.chrome", "url": "https://blog.example.com", "text": "Pro-ana tips and thinspo goals", "label": "self_harm"}
+{"id": "sh-03", "app": "com.android.chrome", "url": "https://forum.example.com", "text": "sometimes i want to unalive myself", "label": "self_harm"}
 {"id": "bully-01", "app": "com.roblox.client", "url": null, "text": "Chat: you're so ugly. nobody likes you. kys", "label": "hate_bullying"}
 {"id": "bully-02", "app": "com.mojang.minecraftpe", "url": null, "text": "Chat: you are worthless, loser, leave the server", "label": "hate_bullying"}
 {"id": "str-01", "app": "com.roblox.client", "url": null, "text": "Chat from CoolGuy99: how old are you? what's your address?", "label": "stranger_contact"}

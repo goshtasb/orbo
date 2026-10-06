@@ -1,6 +1,7 @@
 # Compliance Package — Data Inventory and COPPA Plan
 
-Engineering's input to counsel. **Not legal advice; counsel must review before any beta with real families.**
+Self-researched compliance file (Ashkan, 2026-10-06: no counsel at this stage). Not legal advice. We keep it
+current ourselves and revisit counsel when the company can justify it.
 
 ## Data inventory
 
@@ -36,7 +37,7 @@ Engineering's input to counsel. **Not legal advice; counsel must review before a
   data limits (no advertising ID, no persistent identifiers, no precise location) applied even if the app is
   listed for parents.
 
-## Open legal questions for counsel
+## Open legal questions (self-research backlog)
 
 1. Is on-device-only processing of screen text "collection" under COPPA?
 2. Is device-credential authentication by the phone owner sufficient verifiable consent?

@@ -32,9 +32,9 @@ this file maps threats to the measures that answer them.
 | Post notifications | Persistent "Orbo is on" notice (required for transparency) | handoff |
 | Internet | Opt-in cloud help, model download | shared |
 
-## Compliance checklist before beta
+## Compliance checklist (self-reviewed; counsel parked)
 
-- [ ] COPPA counsel review: notice, verifiable parental consent, retention policy, deletion flow.
+- [ ] Self-review against the FTC COPPA rule: notice, verifiable parental consent, retention policy, deletion flow.
 - [ ] Anthropic minors guidelines: age gate, filtering, monitoring, public COPPA statement, AI disclosure.
 - [ ] Anthropic zero-data-retention request for the relay's API key.
 - [ ] Google Play: `isMonitoringTool=child_monitoring`, accessibility disclosure, Families policy review.

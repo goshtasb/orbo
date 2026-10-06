@@ -6,9 +6,9 @@ Durations are estimates for one developer plus Claude Code. Each milestone ends 
 
 | Spike | Question | Method | Exit criteria |
 | --- | --- | --- | --- |
-| SP1 On-device model | Can a small open model screen fast and frugally enough? | Run Qwen3-VL 2B and SmolVLM2 (GGUF, llama.cpp) on Pixel 11 Pro XL over the eval set; `model-bench` workflow for CPU baselines | Meets nfr.md latency, battery, memory; license verified; ADR-005 names the model |
+| SP1 On-device models | Can small open models see the screen and talk fast and frugally enough? | Vision: Qwen3-VL 2B, SmolVLM2 2.2B. Text: Qwen3 1.7B/4B, SmolLM3 3B (all Apache 2.0, docs/plan/engines.md). llama.cpp on the Pixel 11 Pro XL; `model-bench` for CPU baselines | Meets nfr.md budgets; ADR-007 names the models |
 | SP2 Lock | Can we hold a kid in approved apps with no escapes? | Prototype launcher + pinning + DND; run lock-escape script with adults and 2 kids | Zero escapes on Pixel + 1 Samsung; list of OEM quirks |
-| SP3 Play policy | Will Play accept accessibility-based child monitoring? | Internal-testing upload with `isMonitoringTool`, declarations, Families review notes | Accepted to internal track, or a documented fallback |
+| SP3 Play policy (moved to pre-release) | Will Play accept accessibility-based child monitoring? | Internal-testing upload once a Play account exists (last step) | Accepted to internal track, or a documented fallback |
 | SP4 iOS entitlement | Will Apple grant Family Controls? | Submit the entitlement request now (long lead time) | Request filed; answer tracked |
 
 ## M1 — Foundations (≈ 2 weeks)
@@ -27,8 +27,8 @@ E4 overlay and animation, E5 Ask Orbo on-device; relay v1 + cloud help opt-in.
 ## M5 — Summary, rights, polish (≈ 2 weeks)
 E7 summary, E8 parental rights, observability, privacy canary suite, full UX per approved spec.
 
-## M6 — Legal review and beta (≈ 4 weeks)
-Counsel sign-off (compliance checklist), privacy policy, 20–50 families via Play closed testing.
+## M6 — Beta (≈ 4 weeks)
+Self-reviewed compliance checklist, privacy policy, Play developer account and listing (last step), 20–50 families.
 
 ## Backlog (epics → first tickets)
 
