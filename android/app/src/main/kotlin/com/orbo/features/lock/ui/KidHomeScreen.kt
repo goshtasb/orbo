@@ -35,10 +35,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.orbo.R
+import com.orbo.features.ask.AskOrboBubble
+import com.orbo.features.ask.AskPhase
+import com.orbo.features.ask.orboStateForAsk
 import com.orbo.features.lock.state.KidHomeUiState
+import com.orbo.features.overlay.OrboFloatingDock
 import com.orbo.shared.apps.InstalledApp
-import com.orbo.shared.orbo.Orbo
-import com.orbo.shared.orbo.OrboState
 import com.orbo.shared.orbo.SoundBars
 import com.orbo.shared.theme.KidType
 import com.orbo.shared.theme.OrboThemeExt
@@ -49,7 +51,14 @@ import com.orbo.shared.theme.Space
 /** K1 Kid home: greeting, 3-column grid of approved apps (icons from the apps themselves), Orbo bottom-right. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun KidHomeScreen(state: KidHomeUiState, onOpen: (InstalledApp) -> Unit, onHold: (InstalledApp) -> Unit, onOrboTap: () -> Unit) {
+fun KidHomeScreen(
+    state: KidHomeUiState,
+    askPhase: AskPhase = AskPhase.Idle,
+    onOpen: (InstalledApp) -> Unit,
+    onHold: (InstalledApp) -> Unit,
+    onOrboTap: () -> Unit,
+    onExitHold: () -> Unit = {},
+) {
     val kid = OrboThemeExt.colors
     val profile = state.profile ?: return
     Box(Modifier.fillMaxSize().background(kid.kidBackground)) {
@@ -72,9 +81,11 @@ fun KidHomeScreen(state: KidHomeUiState, onOpen: (InstalledApp) -> Unit, onHold:
             }
         }
         // Floating Orbo start position (284, 640) in the 360×780 frame: 12 dp from the right, 76 dp above the bottom.
-        Box(Modifier.align(Alignment.BottomEnd).padding(end = Size.edgeInset, bottom = 76.dp)
-            .combinedClickable(onClick = onOrboTap)) {
-            Orbo(OrboState.Idle, Size.orboFloating, contentDescription = stringResource(R.string.a11y_orbo_floating))
+        // The bubble sits on the side facing the screen center (K3), 12 dp gap.
+        Row(Modifier.align(Alignment.BottomEnd).padding(end = Size.edgeInset - 8.dp, bottom = 76.dp - 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            AskOrboBubble(askPhase)
+            if (askPhase != AskPhase.Idle) Spacer(Modifier.width(Space.x12))
+            OrboFloatingDock(orboStateForAsk(askPhase), onTap = onOrboTap, onHoldComplete = onExitHold)
         }
     }
 }

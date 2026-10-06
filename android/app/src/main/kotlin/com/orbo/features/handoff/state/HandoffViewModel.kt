@@ -26,7 +26,7 @@ sealed interface HandoffPhase {
 }
 
 sealed interface HandoffEvent {
-    data class StartKidMode(val profileId: String, val sessionId: String) : HandoffEvent
+    data class StartKidMode(val profileId: String, val sessionId: String, val nickname: String) : HandoffEvent
     /** Orbo mode cannot start: no consent record (S-05 §5) or the unlock failed. Nothing is logged about the kid. */
     data class Refused(val reason: String) : HandoffEvent
 }
@@ -56,7 +56,7 @@ class HandoffViewModel @Inject constructor(
                 delay(Motion.COUNTDOWN_STEP_MS)
             }
             _phase.value = HandoffPhase.Idle
-            _events.tryEmit(HandoffEvent.StartKidMode(profile.id, sessionId))
+            _events.tryEmit(HandoffEvent.StartKidMode(profile.id, sessionId, profile.nickname))
         }
     }
 

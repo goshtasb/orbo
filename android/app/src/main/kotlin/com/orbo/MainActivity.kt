@@ -44,12 +44,12 @@ class MainActivity : FragmentActivity() {
 
     @Composable
     private fun ParentRoot() {
-        var summaryId by rememberSaveable { mutableStateOf<String?>(null) }
+        var summaryId by rememberSaveable { mutableStateOf(intent.getStringExtra("summaryId")) } // X1 lands on P9
         val phase by handoff.phase.collectAsState()
         LaunchedEffect(Unit) {
             handoff.events.collect { event ->
                 when (event) {
-                    is HandoffEvent.StartKidMode -> startActivity(lock.kidModeIntent(this@MainActivity, event.profileId, event.sessionId))
+                    is HandoffEvent.StartKidMode -> startActivity(lock.kidModeIntent(this@MainActivity, event.profileId, event.sessionId, event.nickname))
                     is HandoffEvent.Refused -> Unit // F1 / consent screens are Round 2; the parent simply stays on P8.
                 }
             }

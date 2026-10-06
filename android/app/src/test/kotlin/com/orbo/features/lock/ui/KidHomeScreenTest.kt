@@ -25,7 +25,7 @@ class KidHomeScreenTest {
     @Test
     fun littleKidsSeeNoLabelsButEveryIconIsLabeledForTalkBack() {
         val state = KidHomeUiState(KidProfile("sam", "Sam", AgeBand.little), apps)
-        rule.setContent { OrboTheme { KidHomeScreen(state, {}, {}, {}) } }
+        rule.setContent { OrboTheme { KidHomeScreen(state, onOpen = {}, onHold = {}, onOrboTap = {}) } }
         rule.onNodeWithText("Hi Sam!").assertIsDisplayed()
         rule.onNodeWithText("Drawing").assertDoesNotExist()
         rule.onNodeWithContentDescription("Open Drawing").assertIsDisplayed()
@@ -36,7 +36,7 @@ class KidHomeScreenTest {
     fun bigKidsSeeLabelsAndATapOpensTheApp() {
         var opened: InstalledApp? = null
         val state = KidHomeUiState(KidProfile("maya", "Maya", AgeBand.big), apps)
-        rule.setContent { OrboTheme { KidHomeScreen(state, { opened = it }, {}, {}) } }
+        rule.setContent { OrboTheme { KidHomeScreen(state, onOpen = { opened = it }, onHold = {}, onOrboTap = {}) } }
         rule.onNodeWithText("Reading").assertIsDisplayed()
         rule.onNodeWithContentDescription("Open Reading").performClick()
         assertEquals(apps[1], opened)

@@ -9,5 +9,5 @@ import android.content.Intent
  */
 interface LockApi {
     /** Intent that opens kid mode (K1) for a profile and an open session. Lock enforcement itself lands with SP2. */
-    fun kidModeIntent(context: Context, profileId: String, sessionId: String): Intent
+    fun kidModeIntent(context: Context, profileId: String, sessionId: String, nickname: String): Intent
 }

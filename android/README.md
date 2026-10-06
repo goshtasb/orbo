@@ -3,8 +3,9 @@
 ## Overview
 The Android shell around the shared brain (S-01 §1): Jetpack Compose + Hilt (ADR-002), min SDK 29, one activity,
 seven vertical feature slices under `features/` and shared infrastructure under `shared/`. The brain decides;
-this module observes the phone and acts. State 2026-10-06 (step 4, part 1): P8, H1, K1, P9 built with unit + Robolectric tests; K2 floating Orbo, K3 Ask
-Orbo, K4 step-in/nudge and X1 exit are next. No lock enforcement yet (SP2).
+this module observes the phone and acts. State 2026-10-06 (step 4): P8, H1, K1, K2, K3, K4, X1, P9 built with unit + Robolectric tests; K2's window service,
+K3's recognizer and X1 from the overlay are NOT yet run on a device. No lock enforcement yet (SP2). K4 has no
+trigger until the accessibility observer (M3).
 
 ## Layout
 ```

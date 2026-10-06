@@ -78,7 +78,7 @@ class HandoffViewModelTest {
         advanceTimeBy(2_000)
         assertEquals(listOf(3, 2, 1), numbers)
         assertEquals(listOf("sam" to Policy.current.version), summaries.started)
-        assertEquals(listOf<HandoffEvent>(HandoffEvent.StartKidMode("sam", "session-1")), events)
+        assertEquals(listOf<HandoffEvent>(HandoffEvent.StartKidMode("sam", "session-1", "Sam")), events)
         job.cancel(); watch.cancel()
     }
 }

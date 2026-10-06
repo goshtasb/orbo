@@ -24,6 +24,9 @@ interface SummaryApi {
     suspend fun addAppTime(sessionId: String, appId: String, millis: Long)
 
     suspend fun endSession(sessionId: String, reason: String)
+
+    /** A sensitive question was asked (scripted answer given). Only the time is kept, never the question. */
+    suspend fun recordSensitiveFlag(sessionId: String)
 }
 
 @Serializable
@@ -39,6 +42,9 @@ data class StepInEvent(
 }
 
 @Serializable
+data class SensitiveFlag(val atEpochMs: Long, val kind: String = "sensitive_question")
+
+@Serializable
 data class SessionRecord(
     val id: String,
     val profileId: String,
@@ -48,6 +54,7 @@ data class SessionRecord(
     val policyVersion: String,
     val endReason: String? = null, // parent_exit | fail_closed | time_limit
     val events: List<StepInEvent> = emptyList(),
+    val flags: List<SensitiveFlag> = emptyList(),
 ) {
     val minutes: Int get() = (((endedAtEpochMs ?: startedAtEpochMs) - startedAtEpochMs) / 60_000L).toInt()
     val stepInCount: Int get() = events.count { it.action != "nudge" }

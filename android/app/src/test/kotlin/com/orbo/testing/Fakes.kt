@@ -47,4 +47,6 @@ class FakeSummaries : SummaryApi {
     override suspend fun recordStepIn(sessionId: String, action: String, category: String?, appId: String) = Unit
     override suspend fun addAppTime(sessionId: String, appId: String, millis: Long) = Unit
     override suspend fun endSession(sessionId: String, reason: String) = Unit
+    val flags = ArrayList<String>()
+    override suspend fun recordSensitiveFlag(sessionId: String) { flags += sessionId }
 }

@@ -1,14 +1,15 @@
 # Guardian
 
 ## Overview
-Accessibility observation of approved apps, brain decision per screen change, K4 Step-in / Nudge, fail closed. Builds only what [docs/ux/README.md](../../../../../../../../../docs/ux/README.md) specifies
-and [design/v1](../../../../../../../../../design/README.md) approves. Not started: scaffold only.
+Accessibility observation of approved apps, brain decision per screen change, K4 Step-in / Nudge, fail closed.
+Built 2026-10-06: `StepInPresenter` (Decision → `OrboPrompt` with the verbatim line, caption for 8–12, auto-return
+≈ line length; records action/category/app id only). The accessibility observer and return-to-app are M3.
 
 ## Usage
 `GuardianApi` in `Api.kt` (empty until the first screen lands).
 
 ## Key Components
-`ui/` Compose screens · `state/` state holders · `platform/` Android adapters this feature owns. None yet.
+`state/StepInPresenter.kt`. Tests: `StepInPresenterTest` (verbatim line, caption by band, allow renders nothing).
 
 ## Data Handled
 Screen text, package name and URL in memory only, dropped after each decision (S-05 §3). Writes only action, category and app id to the session store.

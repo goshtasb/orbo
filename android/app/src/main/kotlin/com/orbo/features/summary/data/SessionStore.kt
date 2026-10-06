@@ -1,6 +1,7 @@
 package com.orbo.features.summary.data
 
 import androidx.datastore.core.DataStore
+import com.orbo.features.summary.SensitiveFlag
 import com.orbo.features.summary.SessionRecord
 import com.orbo.features.summary.StepInEvent
 import com.orbo.features.summary.SummaryApi
@@ -47,6 +48,10 @@ class SessionStore(
 
     override suspend fun endSession(sessionId: String, reason: String) {
         edit(sessionId) { if (it.endedAtEpochMs == null) it.copy(endedAtEpochMs = now(), endReason = reason) else it }
+    }
+
+    override suspend fun recordSensitiveFlag(sessionId: String) {
+        edit(sessionId) { it.copy(flags = it.flags + SensitiveFlag(now())) }
     }
 
     /** P9 feedback on one event; null clears it (Undo). */

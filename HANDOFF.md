@@ -36,7 +36,8 @@ visual design and the working brain engine. It is the `dev` branch of the privat
 3. **Spike SP2 (lock):** launcher role + screen pinning + DND on the Pixel 11 Pro XL; lock-escape test script.
 4. **Round 1 screens:** P8, H1 (BiometricPrompt), K1, K2 overlay, K3, K4, X1, P9, in the build order in
    `design/v1/README.md`. Events-only session store (`docs/architecture/data-model.md`).
-   Part 1 done 2026-10-06 (`feature/m1-round1-screens`): Orbo character, P8, H1, K1, P9, session store. Open: K2, K3, K4, X1.
+   Built 2026-10-06 (`feature/m1-round1-screens`, PR #3): Orbo character, P8, H1, K1, K2, K3, K4, X1, P9, session store.
+   Device verification of K2/K3/X1 waits for the Pixel (with SP2).
 5. **Spike SP1 (models):** run `.github/workflows/model-bench.yml`, then llama.cpp on the Pixel
    (`docs/ml/evaluation.md` §4). Write ADR-007 with the results.
 

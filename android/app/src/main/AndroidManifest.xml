@@ -1,6 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No permissions yet: each feature requests its own, when needed, with a parent-facing reason (S-06 §1). -->
+<!-- Permissions, each with its reason in docs/architecture/security.md (S-06 §1). Runtime ones are asked in P6 (Round 2). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" /> <!-- overlay: floating Orbo (K2) -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" /> <!-- overlay: Orbo mode is always visible -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- handoff: "Orbo is on for …" notice -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- ask: tap-to-talk only, never always-on -->
 
     <application
         android:name=".OrboApplication"
@@ -17,6 +23,14 @@
             android:screenOrientation="portrait"
             android:excludeFromRecents="true"
             android:launchMode="singleTask" />
+
+        <!-- K2 overlay window + K6 notice. Not exported. Special-use FGS: child-safety monitoring the parent turned on. -->
+        <service
+            android:name=".features.overlay.platform.OrboOverlayService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="child_safety_overlay" />
+        </service>
         <activity
             android:name=".MainActivity"
             android:exported="true">
