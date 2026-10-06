@@ -1,28 +1,78 @@
 package com.orbo
 
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.ui.Modifier
+import androidx.activity.viewModels
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.fragment.app.FragmentActivity
+import androidx.hilt.navigation.compose.hiltViewModel
+import com.orbo.features.handoff.state.HandoffEvent
+import com.orbo.features.handoff.state.HandoffPhase
+import com.orbo.features.handoff.state.HandoffViewModel
+import com.orbo.features.handoff.state.ParentHomeViewModel
+import com.orbo.features.handoff.ui.CountdownScreen
+import com.orbo.features.handoff.ui.ParentHomeScreen
+import com.orbo.features.lock.LockApi
+import com.orbo.features.summary.state.SummaryViewModel
+import com.orbo.features.summary.ui.SummaryScreen
 import com.orbo.shared.theme.OrboTheme
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
- * Single-activity host. Shows only the themed background until P8 Parent home lands (HANDOFF.md §3 step 4):
- * no screen, copy or flow outside docs/ux and design/v1 (CLAUDE.md conventions).
+ * Parent-side host (composition root). Routes: P8 home → H1 countdown → kid mode (KidActivity); P8 → P9.
+ * FragmentActivity because the system BiometricPrompt requires it (S-06 §2).
  */
 @AndroidEntryPoint
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
+    @Inject lateinit var lock: LockApi
+    private val handoff: HandoffViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        setContent {
-            OrboTheme {
-                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {}
+        setContent { OrboTheme { ParentRoot() } }
+    }
+
+    @Composable
+    private fun ParentRoot() {
+        var summaryId by rememberSaveable { mutableStateOf<String?>(null) }
+        val phase by handoff.phase.collectAsState()
+        LaunchedEffect(Unit) {
+            handoff.events.collect { event ->
+                when (event) {
+                    is HandoffEvent.StartKidMode -> startActivity(lock.kidModeIntent(this@MainActivity, event.profileId, event.sessionId))
+                    is HandoffEvent.Refused -> Unit // F1 / consent screens are Round 2; the parent simply stays on P8.
+                }
+            }
+        }
+        when (val p = phase) {
+            is HandoffPhase.Countdown -> CountdownScreen(p.profile.nickname, p.number)
+            HandoffPhase.Idle -> {
+                val id = summaryId
+                if (id != null) {
+                    val vm: SummaryViewModel = hiltViewModel()
+                    LaunchedEffect(id) { vm.load(id) }
+                    val state by vm.state.collectAsState()
+                    BackHandler { summaryId = null }
+                    SummaryScreen(state, vm::appLabel, onBack = { summaryId = null }, onFeedback = vm::setFeedback)
+                } else {
+                    val vm: ParentHomeViewModel = hiltViewModel()
+                    val state by vm.state.collectAsState()
+                    ParentHomeScreen(
+                        state, onTab = vm::selectTab,
+                        onHandOff = { kid -> handoff.handOff(this@MainActivity, kid.profile) },
+                        onOpenSession = { summaryId = it.id }, onDismissQsOffer = vm::dismissQsOffer,
+                    )
+                }
             }
         }
     }

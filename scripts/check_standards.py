@@ -4,7 +4,7 @@
   python3 scripts/check_standards.py            # whole repo
   python3 scripts/check_standards.py FILE...    # only these files (used by the edit hook)
 
-Exit 1 on any violation. Each rule names the standard it enforces.
+Exit 1 on any violation. Each rule names the standard it enforces. Checker changes need an ADR (ADR-011 is the latest).
 """
 from __future__ import annotations
 
@@ -38,7 +38,18 @@ RULES: list[tuple[str, re.Pattern, re.Pattern | None, str]] = [
      "data-collecting SDKs are forbidden in v1"),
     ("S-02 §5", re.compile(r"!!"), re.compile(r"^(android|brain)/.*(?<!Test)\.kt$"), "no `!!` outside tests"),
 ]
-CROSS_FEATURE = re.compile(r"^\s*import\s+com\.orbo\.features\.(\w+)\.(?!Api\b)", re.M)
+CROSS_FEATURE = re.compile(r"^\s*import\s+com\.orbo\.features\.(\w+)\.(\w+)", re.M)
+API_DECL = re.compile(r"^(?:\s*(?:public|internal|sealed|data|enum|abstract|open|value)\s+)*(?:class|interface|object|typealias|fun|val)\s+(\w+)", re.M)
+FEATURES_DIR = ROOT / "android/app/src/main/kotlin/com/orbo/features"
+_API_CACHE: dict[str, set[str]] = {}
+
+
+def api_symbols(feature: str) -> set[str]:
+    """Top-level names declared in a feature's Api.kt: the only ones other features may import (ADR-011)."""
+    if feature not in _API_CACHE:
+        api = FEATURES_DIR / feature / "Api.kt"
+        _API_CACHE[feature] = set(API_DECL.findall(api.read_text())) if api.exists() else set()
+    return _API_CACHE[feature]
 URL = re.compile(r"https://([a-z0-9.-]+)")
 
 
@@ -73,8 +84,8 @@ def check(path: Path) -> list[str]:
     feature = re.search(r"/features/(\w+)/", rel)
     if feature and path.suffix == ".kt":
         for m in CROSS_FEATURE.finditer(text):
-            if m.group(1) != feature.group(1):
-                problems.append(f"S-01 §2.2 {rel}: imports internals of feature '{m.group(1)}'")
+            if m.group(1) != feature.group(1) and m.group(2) not in api_symbols(m.group(1)):
+                problems.append(f"S-01 §2.2 {rel}: imports '{m.group(2)}' of feature '{m.group(1)}', not declared in its Api.kt")
     if rel.startswith(("android/", "ios/")) and path.suffix in {".kt", ".swift"}:
         for m in URL.finditer(text):
             if m.group(1) not in ALLOWED_HOSTS:

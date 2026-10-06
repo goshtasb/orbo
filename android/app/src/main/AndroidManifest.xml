@@ -10,6 +10,13 @@
         android:supportsRtl="true">
 
         <!-- Launcher-role, accessibility and overlay components are added by their features (lock, guardian, overlay). -->
+        <!-- Kid mode host (K1). Not exported: only Orbo starts it. Lock enforcement lands with SP2. -->
+        <activity
+            android:name=".features.lock.ui.KidActivity"
+            android:exported="false"
+            android:screenOrientation="portrait"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask" />
         <activity
             android:name=".MainActivity"
             android:exported="true">

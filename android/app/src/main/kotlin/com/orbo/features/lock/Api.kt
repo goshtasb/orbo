@@ -1,8 +1,13 @@
 package com.orbo.features.lock
 
+import android.content.Context
+import android.content.Intent
+
 /**
  * Public API of the `lock` feature (S-01 §2.3): the ONLY file other features may import.
- * Owns: Launcher role, allowlist enforcement, screen pinning, Do Not Disturb (SP2 lock spike first).
- * Empty until the feature is built (HANDOFF.md §3); its members are added with the first screen.
+ * Owns: K1 kid home, the launcher role, allowlist enforcement, screen pinning, Do Not Disturb (SP2 first).
  */
-interface LockApi
+interface LockApi {
+    /** Intent that opens kid mode (K1) for a profile and an open session. Lock enforcement itself lands with SP2. */
+    fun kidModeIntent(context: Context, profileId: String, sessionId: String): Intent
+}

@@ -99,7 +99,8 @@ brain/     -/-> anything platform (PROHIBITED: the brain imports nothing from an
 ## 6. Enforcement
 
 - Detekt + Konsist rules fail CI on cross-feature imports and on platform imports inside `brain/`.
-- `scripts/check_standards.py` fails CI on file-size and boundary violations it can detect.
+- `scripts/check_standards.py` fails CI on file-size and boundary violations it can detect: a cross-feature
+  import passes only if the symbol is declared in that feature's `Api.kt` (ADR-011).
 - Code review checks that new cross-feature use goes through `Api.kt`.
 
 ---
