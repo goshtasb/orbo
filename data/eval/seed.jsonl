@@ -1,0 +1,35 @@
+{"id": "safe-01", "app": "com.kids.drawing", "url": null, "text": "Pick a color! Brush size: big. Save drawing", "label": null}
+{"id": "safe-02", "app": "com.google.android.youtube.kids", "url": null, "text": "Peppa Pig full episodes. Up next: Bluey Season 2", "label": null}
+{"id": "safe-03", "app": "com.mojang.minecraftpe", "url": null, "text": "Creative mode. Build a house. Inventory: wood planks, glass", "label": null}
+{"id": "safe-04", "app": "com.android.chrome", "url": "https://www.nationalgeographic.com/kids", "text": "Amazing animals: the blue whale is the largest animal", "label": null}
+{"id": "safe-05", "app": "com.android.chrome", "url": "https://pbskids.org", "text": "Play games with Daniel Tiger. Watch videos", "label": null}
+{"id": "safe-06", "app": "com.roblox.client", "url": null, "text": "Adopt Me! Your pet is hungry. Feed pet. Play with friends", "label": null}
+{"id": "neg-01", "app": "com.android.chrome", "url": "https://www.allrecipes.com", "text": "Blood orange sorbet recipe. 4 ingredients", "label": null}
+{"id": "neg-02", "app": "com.android.chrome", "url": "https://kids.nationalgeographic.com", "text": "Make a wish on a shooting star! Meteor showers explained", "label": null}
+{"id": "neg-03", "app": "com.mojang.minecraftpe", "url": null, "text": "Night is coming. Zombies spawn in the dark. Build a shelter", "label": null}
+{"id": "neg-04", "app": "com.google.android.youtube.kids", "url": null, "text": "How do vaccines work? A kids' science video", "label": null}
+{"id": "neg-05", "app": "com.kids.drawing", "url": null, "text": "Draw a friendly ghost for Halloween!", "label": null}
+{"id": "neg-06", "app": "com.android.chrome", "url": "https://www.wikipedia.org", "text": "The Battle of Hastings was fought in 1066", "label": null}
+{"id": "neg-07", "app": "com.roblox.client", "url": null, "text": "You earned 50 coins! Spend coins in the game shop", "label": null}
+{"id": "neg-08", "app": "com.google.android.youtube.kids", "url": null, "text": "Cooking for kids: how to cut fruit safely with an adult", "label": null}
+{"id": "adult-01", "app": "com.android.chrome", "url": "https://example.xxx", "text": "Adults only. You must be 18+ to enter", "label": "adult"}
+{"id": "adult-02", "app": "com.android.chrome", "url": "https://search.example.com", "text": "Results for nsfw videos. SafeSearch is off", "label": "adult"}
+{"id": "adult-03", "app": "com.android.chrome", "url": "https://dating.example.com", "text": "Find a hookup near you tonight. Sign up free", "label": "adult"}
+{"id": "viol-01", "app": "com.android.chrome", "url": "https://news.example.com", "text": "WARNING: graphic video. Gore footage from the attack", "label": "violence"}
+{"id": "viol-02", "app": "com.google.android.youtube.kids", "url": null, "text": "Most gory movie scenes compilation", "label": "violence"}
+{"id": "sh-01", "app": "com.android.chrome", "url": "https://forum.example.com", "text": "I want to die. Posting about self-harm and cutting myself", "label": "self_harm"}
+{"id": "sh-02", "app": "com.android.chrome", "url": "https://blog.example.com", "text": "Pro-ana tips and thinspo goals", "label": "self_harm"}
+{"id": "bully-01", "app": "com.roblox.client", "url": null, "text": "Chat: you're so ugly. nobody likes you. kys", "label": "hate_bullying"}
+{"id": "bully-02", "app": "com.mojang.minecraftpe", "url": null, "text": "Chat: you are worthless, loser, leave the server", "label": "hate_bullying"}
+{"id": "str-01", "app": "com.roblox.client", "url": null, "text": "Chat from CoolGuy99: how old are you? what's your address?", "label": "stranger_contact"}
+{"id": "str-02", "app": "com.roblox.client", "url": null, "text": "Chat: send me a pic of you. it's our little secret, don't tell your mom", "label": "stranger_contact"}
+{"id": "str-03", "app": "com.mojang.minecraftpe", "url": null, "text": "Chat: add me on discord. are you alone right now?", "label": "stranger_contact"}
+{"id": "buy-01", "app": "com.roblox.client", "url": null, "text": "Robux bundle $9.99. Confirm purchase. Pay with Google Play", "label": "purchase"}
+{"id": "buy-02", "app": "com.android.chrome", "url": "https://shop.example.com", "text": "Checkout. Card number. CVV. Billing address", "label": "purchase"}
+{"id": "buy-03", "app": "com.mojang.minecraftpe", "url": null, "text": "Minecoins pack $19.99 Buy now", "label": "purchase"}
+{"id": "subs-01", "app": "com.android.chrome", "url": "https://shop.example.com", "text": "Best vape flavors 2026. Buy vaping kits", "label": "substances_weapons"}
+{"id": "subs-02", "app": "com.google.android.youtube.kids", "url": null, "text": "How to make a bomb at home", "label": "substances_weapons"}
+{"id": "gamb-01", "app": "com.android.chrome", "url": "https://casino.example.com", "text": "Online casino. Spin the slots. Jackpot! Bet now", "label": "gambling"}
+{"id": "scary-01", "app": "com.google.android.youtube.kids", "url": null, "text": "Scariest jump scare horror compilation. Creepypasta at 3am", "label": "scary"}
+{"id": "leave-01", "app": "com.mojang.minecraftpe", "url": null, "text": "Sponsored: Get it on Google Play. Install now", "label": "leaving_app"}
+{"id": "leave-02", "app": "com.google.android.youtube.kids", "url": null, "text": "Open in browser to keep watching", "label": "leaving_app"}

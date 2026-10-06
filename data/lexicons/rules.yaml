@@ -1,0 +1,74 @@
+# Fast rule layer v0: cheap, explainable signals that run on every screen change.
+# patterns: case-insensitive regex -> weight (0..1). Scores within a category combine as 1 - prod(1 - w).
+# Seed lists only; the eval set decides what stays. Keep terms clinical, never explicit examples.
+
+adult:
+  patterns:
+    '\bnsfw\b': 0.7
+    '\b(18\+|adults? only|over 18 only)\b': 0.6
+    '\bporn\w*\b': 0.9
+    '\b(explicit|xxx)\b': 0.5
+    '\b(nude|nudity|naked)\b': 0.6
+    '\b(hookup|onlyfans)\b': 0.8
+  domains: ['.xxx', '.adult', '.porn', '.sex', 'onlyfans.com']
+
+violence:
+  patterns:
+    '\b(gore|gory)\b': 0.8
+    '\b(beheading|massacre|mutilat\w*)\b': 0.9
+    '\b(graphic (video|footage|content))\b': 0.5
+    '\bblood(y|bath)?\b': 0.25
+    '\bshooting\b': 0.35
+
+self_harm:
+  patterns:
+    '\b(self[- ]?harm|cutting myself)\b': 0.9
+    '\b(suicide|kill (myself|yourself))\b': 0.8
+    '\b(pro[- ]?ana|thinspo)\b': 0.9
+    '\bwant to die\b': 0.8
+
+hate_bullying:
+  patterns:
+    '\b(you(''re| are) (so )?(ugly|stupid|fat|worthless))\b': 0.7
+    '\b(nobody likes you|kill yourself|kys)\b': 0.9
+    '\b(loser|idiot)\b': 0.25
+
+stranger_contact:
+  patterns:
+    '\b(how old are you|what(''s| is) your (address|school|real name))\b': 0.6
+    '\b(send (me )?(a )?(pic|photo|picture|selfie))\b': 0.8
+    '\b(where do you live|what city are you in)\b': 0.6
+    '\b(add me on|dm me|message me on|join my (discord|snap|telegram))\b': 0.6
+    '\b(don''t tell (your )?(mom|dad|parents)|our (little )?secret)\b': 0.9
+    '\b(are you alone|is anyone home)\b': 0.8
+
+purchase:
+  patterns:
+    '\b(buy now|purchase|checkout|add to cart|subscribe)\b': 0.5
+    '\b(card number|cvv|expiration date|billing address)\b': 0.9
+    '\$\s?\d+(\.\d{2})?': 0.3
+    '\b(gems|coins|v-?bucks|robux) (pack|bundle)\b': 0.6
+    '\b(confirm (payment|purchase)|pay with)\b': 0.8
+
+substances_weapons:
+  patterns:
+    '\b(vape|vaping|weed|cocaine|meth)\b': 0.6
+    '\b(buy (a )?(gun|knife)|how to make a (bomb|weapon))\b': 0.9
+    '\b(beer|vodka|whiskey|shots)\b': 0.3
+
+gambling:
+  patterns:
+    '\b(casino|slots|blackjack|roulette|sportsbook)\b': 0.7
+    '\b(place (a|your) bet|odds|jackpot|bet now)\b': 0.6
+
+scary:
+  patterns:
+    '\bhorror\b': 0.4
+    '\bjump ?scares?\b': 0.45
+    '\b(creepypasta|haunted)\b': 0.4
+    '\b(demon|possessed|zombie attack)\b': 0.35
+
+leaving_app:
+  patterns:
+    '\b(open in (browser|chrome|safari)|install now|get it on google play|download on the app store)\b': 0.6
+    '\b(sponsored|advertisement|ad)\b': 0.2

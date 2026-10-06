@@ -1,0 +1,51 @@
+name: model-bench
+
+# Manual: benchmarks candidate on-device models (Spike 1) on the eval set with llama.cpp on CPU.
+# Runs only when started from the Actions tab, so it never spends minutes on its own.
+on:
+  workflow_dispatch:
+    inputs:
+      models:
+        description: "Hugging Face GGUF repos, comma-separated"
+        default: "ggml-org/SmolVLM2-2.2B-Instruct-GGUF,Qwen/Qwen3-VL-2B-Instruct-GGUF"
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install pyyaml pytest && python -m pytest -q
+
+  bench:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install pyyaml
+      - name: Get llama.cpp (latest release, CPU build)
+        run: |
+          gh release download -R ggml-org/llama.cpp --pattern '*bin-ubuntu-x64.zip' -O llama.zip
+          unzip -q llama.zip -d llama && echo "$(dirname "$(find llama -name llama-server -type f | head -1)")" >> "$GITHUB_PATH"
+      - name: Benchmark each model
+        run: |
+          IFS=',' read -ra MODELS <<< "${{ inputs.models }}"
+          echo "# Model bench" > bench.md
+          for m in "${MODELS[@]}"; do
+            echo "## $m" >> bench.md
+            llama-server -hf "$m" --port 8080 -c 4096 --log-disable > server.log 2>&1 &
+            pid=$!
+            for i in $(seq 1 120); do curl -sf localhost:8080/health >/dev/null && break; sleep 5; done
+            python -m orbo_brain.evaluate --model http://127.0.0.1:8080/v1/chat/completions >> bench.md 2>&1 \
+              || { echo "failed; server log tail:" >> bench.md; tail -20 server.log >> bench.md; }
+            kill $pid; wait $pid 2>/dev/null || true
+          done
+          cat bench.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        with: { name: bench, path: bench.md }

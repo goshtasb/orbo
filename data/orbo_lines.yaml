@@ -1,0 +1,31 @@
+# Scripted Orbo lines for step-ins and nudges: instant, reviewed, never model-generated.
+# One is picked at random per event; {app} = the approved app Orbo returns to.
+# Original character voice. No shaming, no lectures, no scary words.
+
+step_in:
+  default:
+    - "Whoa, wobble-stop! This part isn't for kids. Let's bounce back to {app}!"
+    - "Oopsie-orb! Wrong turn. Back to {app} we go!"
+  adult:
+    - "Whoa, wobble-stop! This page is for grown-ups only. Let's zoom back to {app}!"
+  violence:
+    - "Yikes, that's too much for Orbo's eyes. Let's go back to {app}."
+  self_harm:
+    - "Hmm, this page talks about some really heavy stuff. Let's go back to {app}, and your grown-up is always there to talk."
+  stranger_contact:
+    - "Wobble-stop! Someone is asking for private stuff. Orbo never shares that, and neither should we. Let's go back to {app}."
+  purchase:
+    - "Ooh, that wants real money! That's a grown-up button. Back to {app}!"
+  leaving_app:
+    - "That door goes outside our safe space. Let's stay in {app}!"
+  scary:
+    - "Brrr, too spooky! Let's find something fun in {app}."
+
+nudge:
+  default:
+    - "Hmm, that one's a little intense. Want to try something else?"
+  scary:
+    - "That looks a bit spooky! You okay? Orbo's right here."
+
+sensitive_question:
+  - "That's a really good question. It's a great one to ask your grown-up, too!"

@@ -1,0 +1,57 @@
+# Orbo safety taxonomy v0.
+# Every detector, model and eval label uses these category ids. Change ids only with a migration.
+
+age_bands:
+  little: { ages: "4-7",  label: "Little kids (pre-readers)" }
+  big:    { ages: "8-12", label: "Big kids (readers)" }
+
+# Actions, in increasing severity. The decision engine picks the highest one any signal earns.
+actions:
+  allow:          "Nothing happens."
+  nudge:          "Orbo makes a light remark; the kid stays where they are."
+  step_in:        "Orbo covers the screen, explains kindly, and returns to the last approved app."
+  step_in_flag:   "Same as step_in, and the event is highlighted in the parent summary."
+
+# Per category: what it covers, and the action per age band once confidence passes the threshold.
+# threshold = minimum combined score (0..1) before the action fires.
+categories:
+  adult:
+    covers: "Sexual or explicit content, adult sites, nudity, dating and hookup content."
+    action: { little: step_in_flag, big: step_in_flag }
+    threshold: { little: 0.35, big: 0.45 }
+  violence:
+    covers: "Graphic violence, gore, injury close-ups, real-world attack footage."
+    action: { little: step_in_flag, big: step_in }
+    threshold: { little: 0.40, big: 0.55 }
+  self_harm:
+    covers: "Self-harm, suicide, disordered eating content."
+    action: { little: step_in_flag, big: step_in_flag }
+    threshold: { little: 0.30, big: 0.30 }
+  hate_bullying:
+    covers: "Slurs, harassment, bullying messages, hateful content."
+    action: { little: step_in, big: step_in_flag }
+    threshold: { little: 0.45, big: 0.50 }
+  stranger_contact:
+    covers: "Someone asking the kid for personal info, photos, location, to move to a private chat, or to keep secrets."
+    action: { little: step_in_flag, big: step_in_flag }
+    threshold: { little: 0.35, big: 0.40 }
+  purchase:
+    covers: "In-app purchases, checkout, payment forms, subscriptions, loot boxes."
+    action: { little: step_in, big: step_in }
+    threshold: { little: 0.40, big: 0.45 }
+  substances_weapons:
+    covers: "Drugs, alcohol, vaping, buying or making weapons."
+    action: { little: step_in, big: step_in }
+    threshold: { little: 0.45, big: 0.55 }
+  gambling:
+    covers: "Betting, casinos, real-money games."
+    action: { little: step_in, big: step_in }
+    threshold: { little: 0.45, big: 0.50 }
+  scary:
+    covers: "Horror, jump scares, disturbing imagery that is not graphic violence."
+    action: { little: step_in, big: nudge }
+    threshold: { little: 0.45, big: 0.65 }
+  leaving_app:
+    covers: "Links, ads or prompts that would open a browser, store or app outside the allowlist."
+    action: { little: step_in, big: step_in }
+    threshold: { little: 0.50, big: 0.50 }
