@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No permissions yet: each feature requests its own, when needed, with a parent-facing reason (S-06 §1). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:name=".OrboApplication"
+        android:label="@string/app_name"
+        android:allowBackup="false"
+        android:theme="@style/Theme.Orbo"
+        android:supportsRtl="true">
+
+        <!-- Launcher-role, accessibility and overlay components are added by their features (lock, guardian, overlay). -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

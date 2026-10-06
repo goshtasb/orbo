@@ -1,3 +1,9 @@
+// Versions live only in gradle/libs.versions.toml.
 plugins {
-    kotlin("multiplatform") version "2.1.0" apply false
+    alias(libs.plugins.kotlin.multiplatform) apply false
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.android) apply false
+    alias(libs.plugins.kotlin.compose) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.hilt) apply false
 }

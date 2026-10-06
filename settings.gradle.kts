@@ -13,3 +13,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "orbo"
 include(":brain")
+include(":android:app")

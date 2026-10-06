@@ -15,11 +15,12 @@ Ruled by Ashkan 2026-10-06: R1, R2, R4, R5, R6 accepted as recommended; R3 reope
 | R10 | Training budget | Rent GPUs only if SP1 misses a gate | Cap at $150 for v1; ask before opening any GPU account | Fine-tuning |
 | R11 | Real kids' data for training | (a) Never; (b) opt-in with separate parental AI-training consent (COPPA allows; breaks Invariant 3) | (a) for v1 | Data pipeline (docs/ml/data-pipeline.md §6) |
 | R12 | Staged chats on real apps | Adult testers conversing in real game chats to capture stranger-contact screens: counts as real data? | Yes (real app, real UI, adults only) | `stranger_contact` coverage |
+| R13 | Home of kid-facing app lines that are not guardian lines (`orbo_time_warning`, `orbo_time_up`, `orbo_fail_closed` for K5/F1) | (a) Add an `app_lines` section to `brain-lab/data/orbo_lines.yaml` (One Home, S-02 §4.1); (b) keep them in `strings.xml` as design/README.md suggests | (a) | K5, F1 (Round 2); until ruled they are in neither place |
 | R7 | App id / package name | `com.orbo.app` placeholder (used by the brain as the launcher id) | Pick the final id before first Play upload (needs a domain you own) | Play internal testing |
 
 ## Open
 - **ADR-006** (deterministic guardrails, intelligent behavior): confirm or amend.
-- **R7** final app id. **R8–R12** ML defaults and data (docs/ml/).
+- **R7** final app id. **R8–R12** ML defaults and data (docs/ml/). **R13** home of K5/F1 app lines.
 - ~~UI/UX approval~~ approved 2026-10-06 (U1–U6 as recommended).
 - **Anthropic account**: cost estimate in [anthropic-costs.md](./anthropic-costs.md); connect when you approve.
 - **ADR-009** iOS screen visibility (screen recording + Screen Time shields): proposed; confirm before SP5.

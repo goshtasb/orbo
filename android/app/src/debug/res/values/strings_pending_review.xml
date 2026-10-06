@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  PENDING COPY REVIEW (design/v1/android/strings.xml "NEW in Round 1"). Debug builds only until approved
+  (design/README.md): move each string to src/main/res/values/strings.xml when the copy review clears it.
+-->
+<resources>
+    <string name="p8_qs_title" formatted="false">Hand off from Quick Settings</string>
+    <string name="p8_qs_body" formatted="false">Add the Orbo tile so you can start from the top of your screen.</string>
+    <string name="p8_qs_not_now" formatted="false">Not now</string>
+    <string name="p8_qs_add" formatted="false">Add tile</string>
+    <string name="p8_last_session">%1$s · %2$s · %3$s</string>
+    <string name="p8_serious_count">%1$d serious</string>
+    <string name="age_little" formatted="false">Ages 4–7</string>
+    <string name="age_big" formatted="false">Ages 8–12</string>
+    <string name="unlock_title" formatted="false">Confirm it\'s you</string>
+    <string name="unlock_start">Start Orbo for %1$s</string>
+    <string name="unlock_exit" formatted="false">Leave Orbo mode</string>
+    <string name="h1_handing">Handing over to %1$s</string>
+    <string name="p9_title">%1$s\'s session</string>
+    <string name="p9_time" formatted="false">Time</string>
+    <string name="p9_stepins" formatted="false">Step-ins</string>
+    <string name="p9_apps_used" formatted="false">Apps used</string>
+    <string name="p9_kind_stepin">Step-in · Back to %1$s</string>
+    <string name="p9_kind_nudge">Nudge · %1$s stayed in the app</string>
+    <string name="p9_serious" formatted="false">Serious</string>
+    <string name="p9_marked_fine" formatted="false">Marked as fine</string>
+    <string name="p9_marked_strict" formatted="false">Marked as too strict</string>
+    <string name="p9_undo" formatted="false">Undo</string>
+    <string name="p9_none" formatted="false">No step-ins this session.</string>
+    <string name="p9_privacy" formatted="false">Summaries show what happened, never what was said.</string>
+    <string name="k_ok" formatted="false">OK</string>
+
+    <!-- TalkBack labels (new, pending review) -->
+    <string name="a11y_orbo_floating" formatted="false">Orbo. Tap to ask. A grown-up can hold for 2 seconds to exit.</string>
+    <string name="a11y_orbo_listening" formatted="false">Orbo is listening</string>
+    <string name="a11y_orbo_thinking" formatted="false">Orbo is thinking</string>
+    <string name="a11y_orbo_speaking" formatted="false">Orbo is speaking</string>
+    <string name="a11y_fingerprint" formatted="false">Touch the fingerprint sensor</string>
+    <string name="a11y_back" formatted="false">Back</string>
+</resources>
