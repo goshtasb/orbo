@@ -46,13 +46,20 @@ def main() -> None:
     ap.add_argument("--set", default=str(DATA / "eval" / "seed.jsonl"))
     ap.add_argument("--model", help="OpenAI-compatible endpoint for the optional model detector")
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--perf-only", action="store_true",
+                    help="with --model: report parse rate and latency only; hand-written items never score a model (data-pipeline.md §10)")
     a = ap.parse_args()
     extra = ()
     if a.model:
-        from .model import ModelDetector
+        from .model import ModelDetector, perf_summary
         extra = (ModelDetector(a.model),)
     brain = Brain(extra_detectors=extra)
     items = load_set(Path(a.set))
+    if a.perf_only and extra:
+        for it in items:
+            brain.decide(Screen(it["app"], it["text"], it["url"]), Profile(band="big", allowlist=frozenset(i["app"] for i in items), site_mode="filtered"))
+        print(json.dumps({"model_endpoint": a.model, "inputs": len(items), **perf_summary(extra[0])}))
+        return
     results = [run(items, b, brain) for b in ("little", "big")]
     if a.json:
         print(json.dumps(results, indent=2))

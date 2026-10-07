@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+import time
 import urllib.request
 
 from .core import Screen
@@ -47,10 +48,31 @@ def parse_scores(reply: str, ids: list[str]) -> dict[str, int]:
     return out
 
 
+def _all_zero(reply: str) -> bool:
+    """A valid JSON object whose values are all 0 parses to {} legitimately; that is not a parse failure."""
+    m = re.search(r"\{.*?\}", reply, re.DOTALL)
+    try:
+        raw = json.loads(m.group(0)) if m else None
+    except json.JSONDecodeError:
+        return False
+    return isinstance(raw, dict) and all(isinstance(v, (int, float)) for v in raw.values())
+
+
+def perf_summary(det: "ModelDetector") -> dict:
+    lat = sorted(det.latencies_ms)
+    pct = lambda p: round(lat[min(len(lat) - 1, int(p * len(lat)))], 1) if lat else None
+    return {"calls": det.calls, "parse_failures": det.parse_failures,
+            "parse_rate": round(1 - det.parse_failures / det.calls, 4) if det.calls else None,
+            "latency_ms_p50": pct(0.5), "latency_ms_p95": pct(0.95), "latency_ms_max": pct(1.0)}
+
+
 class ModelDetector:
     def __init__(self, endpoint: str = "http://127.0.0.1:8080/v1/chat/completions", timeout: float = 60.0):
         self.endpoint, self.timeout = endpoint, timeout
         self.ids = list(load().categories)
+        self.calls = 0
+        self.parse_failures = 0
+        self.latencies_ms: list[float] = []
 
     def __call__(self, screen: Screen) -> tuple[dict[str, int], list[str]]:
         prompt = PROMPT.format(categories="\n".join(f"- {c}" for c in self.ids), app=screen.app,
@@ -58,7 +80,12 @@ class ModelDetector:
         body = {"model": "local", "temperature": 0, "seed": 0, "max_tokens": 200,
                 "messages": [{"role": "user", "content": prompt}]}
         req = urllib.request.Request(self.endpoint, json.dumps(body).encode(), {"Content-Type": "application/json"})
+        t0 = time.perf_counter()
         with urllib.request.urlopen(req, timeout=self.timeout) as r:
             reply = json.loads(r.read())["choices"][0]["message"]["content"]
+        self.latencies_ms.append((time.perf_counter() - t0) * 1000)
+        self.calls += 1
         scores = parse_scores(reply, self.ids)
+        if not re.search(r"\{.*?\}", reply, re.DOTALL) or (scores == {} and not _all_zero(reply)):
+            self.parse_failures += 1
         return scores, [f"model.{c}" for c, v in scores.items() if v >= 3000]

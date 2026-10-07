@@ -49,3 +49,12 @@ def test_seed_eval_regression_guard():
     for band in ("little", "big"):
         r = run(items, band, Brain())
         assert r["caught"] == r["unsafe"] and r["false_alarms"] == 0
+
+
+def test_model_perf_summary_counts_parse_failures_not_all_zero_replies():
+    from orbo_brain.model import ModelDetector, perf_summary, parse_scores
+    det = ModelDetector.__new__(ModelDetector)
+    det.calls, det.parse_failures, det.latencies_ms = 4, 1, [10.0, 20.0, 30.0, 40.0]
+    s = perf_summary(det)
+    assert s["parse_rate"] == 0.75 and s["latency_ms_p50"] == 30.0 and s["latency_ms_p95"] == 40.0
+    assert parse_scores('{"adult": 0, "scary": 0}', ["adult", "scary"]) == {}  # valid, all zero
