@@ -24,4 +24,4 @@ jobs:
         env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
       - name: Brain reference tests
         working-directory: brain-lab
-        run: pip install pyyaml pytest && python -m pytest -q
+        run: pip install pyyaml pytest jsonschema && python -m pytest -q
