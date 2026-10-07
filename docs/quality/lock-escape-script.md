@@ -29,6 +29,15 @@
   calculator/clock package ids. (d) P8/P9 app bars sat under the status bar → `statusBarsPadding()`. Hand-off opened a
   session, the countdown ran, kid mode started, the overlay service, guardian service and DND priority engaged
   (`zen_mode` 1 observed; scheduled DND rule 22:00–07:00 exists on this phone independent of Orbo).
+- **SP2 core finding (run 3, 06:42):** with Orbo pinned by `startLockTask()` (no device owner), opening an approved app from
+  K1 fails: `ActivityTaskManager: Attempted Lock Task Mode violation` for `com.sec.android.app.popupcalculator` and
+  `com.sec.android.app.clockpackage`. Non-device-owner pinning allows no new task. Options under test: (D) launch the
+  approved app without `FLAG_ACTIVITY_NEW_TASK` so it runs inside Orbo's pinned task (works only for standard launch
+  modes); (B) no pinning: HOME role + guardian return-to-app + DND, accepting brief exposure via Recents / shade. Device
+  owner (lock-task whitelist) needs a managed device and is out for a parent's phone.
+- Run 2 ended with an exit prompt nobody explained; the build at that time logged no exit source. Later builds log
+  `OrboExit: source: …`; `onInterrupt()` is no longer treated as protection loss.
+- Package visibility: `<queries>` for launcher activities was required for K1 to list installed approved apps.
 
 ## Device rules for every session (binding)
 - Never: factory reset, `adb shell rm` outside `com.orbo.app`'s own data, `pm clear` or uninstall of any package other

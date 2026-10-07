@@ -27,4 +27,12 @@ class InstalledApps @Inject constructor(@ApplicationContext private val context:
     fun label(packageName: String): String = lookup(packageName)?.label ?: packageName
 
     fun launchIntent(packageName: String): Intent? = pm.getLaunchIntentForPackage(packageName)
+
+    /**
+     * SP2 experiment (S10+ session 1): while Orbo's task is pinned, a NEW_TASK launch is a "Lock Task Mode violation".
+     * Without that flag a standard-launch-mode activity starts inside the pinned task, which lock task mode allows.
+     * Apps whose launcher activity is singleTask/singleInstance will still be refused by the system (observed, logged).
+     */
+    fun launchIntentInCallerTask(packageName: String): Intent? =
+        pm.getLaunchIntentForPackage(packageName)?.apply { flags = flags and Intent.FLAG_ACTIVITY_NEW_TASK.inv() and Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED.inv() }
 }

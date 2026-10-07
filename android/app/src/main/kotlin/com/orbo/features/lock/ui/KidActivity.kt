@@ -67,7 +67,7 @@ class KidActivity : FragmentActivity() {
         setContent {
             OrboTheme {
                 val state by viewModel.state.collectAsState()
-                KidHomeScreen(state, onOpen = { app -> viewModel.launchIntent(app)?.let(::startActivity) }, onHold = viewModel::holdToHear)
+                KidHomeScreen(state, onOpen = { app -> viewModel.launchIntent(app)?.let { Log.i("OrboLock", "open ${app.packageName} in pinned task"); startActivity(it) } }, onHold = viewModel::holdToHear)
             }
         }
     }
