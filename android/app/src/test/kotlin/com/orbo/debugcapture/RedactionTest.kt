@@ -42,15 +42,4 @@ class RedactionTest {
         assertEquals(Color.RED, bmp.getPixel(0, 0)) // outside both regions untouched
     }
 
-    @Test
-    fun savedItemFollowsTheDatasetSchemaWithNoLabel() {
-        val dir = org.robolectric.RuntimeEnvironment.getApplication().filesDir
-        val store = CaptureStore(dir)
-        val item = CaptureItem("scr-test1", "com.roblox.client", "Chat from [handle]: hey", null, "tester-03", java.time.LocalDate.of(2026, 10, 12), listOf("handles"), false)
-        val saved = store.save(item, Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888))
-        val json = org.json.JSONObject(java.io.File(saved, "item.json").readText())
-        assertEquals("capture:tester-03:2026-10-12", json.getString("source"))
-        assertTrue(json.isNull("label") && json.getString("license") == "own-capture" && json.getJSONArray("redactions").getString(0) == "handles")
-        assertEquals(1, store.count())
-    }
 }

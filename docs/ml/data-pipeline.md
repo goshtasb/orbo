@@ -16,13 +16,14 @@ on the phone; this file is about the data used to teach and test them.
 | No Claude or Gemini outputs | Invariant 4, provider terms | `source` allowlist |
 | No sexual imagery is stored; nothing sexual involving minors in any form | Law, non-negotiable | Capture tool blacks out image regions on `adult` screens before saving; text, URL and layout kept |
 | Third parties' personal data redacted | Privacy | Names, handles, faces blurred at capture; PII scan before a version is frozen |
+| No real third-party users in any capture | Ashkan's ruling 2026-10-06 | Capture only staged chats between test accounts (R12) and public pages without other users; tester confirmation per capture; see also the platform terms-of-service question in docs/compliance/data-inventory.md |
 | Licenses / terms recorded | We must own the result | `license` per item; non-commercial or research-only sources rejected for training |
 
 ## 2. Sources (allowlist)
 
 | Source | Used for | Notes |
 | --- | --- | --- |
-| **Real-app captures by adult testers** (primary) | Screens, all categories | Adults use the real apps and sites kids use (YouTube, YouTube Kids, Roblox, Minecraft, TikTok, browsers, app stores, game chats) on test phones with test accounts. A debug build saves screenshot + accessibility text + app id at the moment of capture |
+| **Real-app captures by adult testers** (primary) | Screens, all categories | Adults use the real apps and sites kids use (YouTube, YouTube Kids, Roblox, Minecraft, TikTok, browsers, app stores, game chats) on test phones with test accounts. A debug build saves screenshot + accessibility text + app id at the moment of capture ([capture-tool.md](./capture-tool.md)). **Chats: only staged conversations between our own test accounts (R12) and public pages with no other users; never public chats, servers or rooms with real users.** The tester confirms per capture that no real third-party user or message is visible; unconfirmed captures are discarded |
 | Real public web pages | Hard negatives and categories (recipes, history, news, gambling, weapons stores, horror trailers, etc.) | Captured through the same debug build in a browser |
 | Public datasets of real content | Text coverage (toxic/hate comments, self-harm posts, real UI screenshots) | Commercial-use license verified from the license text per dataset |
 | Real questions people asked publicly | `asks-v1` | Public Q&A corpora with commercial licenses, incl. real children's-question collections if any qualify (to research) |

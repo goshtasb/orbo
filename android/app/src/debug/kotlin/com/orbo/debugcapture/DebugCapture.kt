@@ -1,6 +1,7 @@
 package com.orbo.debugcapture
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Rect
 import com.orbo.brain.Brain
 import com.orbo.brain.Profile
@@ -15,10 +16,10 @@ import java.time.LocalDate
 /**
  * DEBUG ONLY (docs/ml/data-pipeline.md §9): adult testers capture real app screens for the datasets.
  * Order: refuse (Orbo mode on, own app, no service, no tester id) → screenshot + tree → redact faces, handles, names
- * → black out image regions when the brain says `adult` → save. Raw pixels never leave this function unredacted.
+ * → black out image regions when the brain says `adult` → preview for the tester's confirmation → save encrypted.
+ * Raw pixels never leave this function unredacted; nothing is written before the tester confirms.
  */
 class DebugCapture(private val context: Context, private val guardian: GuardianController, private val brain: Brain, private val prefs: CapturePrefs) {
-    private val store = CaptureStore(context.filesDir)
 
     fun capture(onResult: (String) -> Unit) {
         val service = GuardianAccessibilityService.instance
@@ -39,10 +40,11 @@ class DebugCapture(private val context: Context, private val guardian: GuardianC
             val adult = isAdultScreen(app.orEmpty(), text, url)
             val images = if (adult) imageRegions(nodes).ifEmpty { listOf(Region(Rect(0, 0, bitmap.width, bitmap.height), "images")) } else emptyList()
             images.forEach { blackout(bitmap, it.rect) }
-            val item = CaptureItem(store.newId(), app.orEmpty(), redactText(text, names), url, prefs.testerId, LocalDate.now(),
-                (regions + images).map { it.kind }.distinct(), adult)
-            val dir = store.save(item, bitmap)
-            onResult("saved ${item.id} (${store.count()} total) → ${dir.path}")
+            val item = CaptureItem("scr-" + java.util.UUID.randomUUID().toString().take(8), app.orEmpty(), redactText(text, names), url,
+                prefs.testerId, LocalDate.now(), (regions + images).map { it.kind }.distinct(), adult)
+            PendingCapture.offer(item, bitmap)
+            context.startActivity(Intent(context, CapturePreviewActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            onResult("preview: confirm or discard")
         }
     }
 

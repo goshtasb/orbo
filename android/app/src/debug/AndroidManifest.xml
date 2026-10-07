@@ -11,6 +11,11 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name="com.orbo.debugcapture.CapturePreviewActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="Capture preview (debug)" />
         <service
             android:name="com.orbo.debugcapture.CaptureTileService"
             android:exported="true"
