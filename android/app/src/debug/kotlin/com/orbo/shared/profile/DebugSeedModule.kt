@@ -20,8 +20,11 @@ object DebugSeedModule {
         override suspend fun seedIfEmpty(repository: ProfileRepository) {
             if (repository.current().profiles.isNotEmpty()) return
             repository.recordConsent(ConsentRecord("debug-seed", System.currentTimeMillis(), "debug-seed"))
-            repository.upsert(KidProfile("seed-sam", "Sam", AgeBand.little))
-            repository.upsert(KidProfile("seed-maya", "Maya", AgeBand.big))
+            // Calculator / clock package ids of common OEMs: whichever is installed appears on K1 (InstalledApps filters).
+            val devApps = setOf("com.sec.android.app.popupcalculator", "com.google.android.calculator", "com.android.calculator2",
+                "com.sec.android.app.clockpackage", "com.google.android.deskclock")
+            repository.upsert(KidProfile("seed-sam", "Sam", AgeBand.little, devApps))
+            repository.upsert(KidProfile("seed-maya", "Maya", AgeBand.big, devApps))
         }
     }
 }

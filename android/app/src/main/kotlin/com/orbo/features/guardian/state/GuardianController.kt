@@ -43,7 +43,7 @@ class GuardianController @Inject constructor(
         val launcher = context.packageName // app id = the brain's launcher id (R7, BrainBindingTest)
         this.onProtectionLost = onProtectionLost
         observer = ScreenObserver(
-            brain, profile.toBrainProfile(), profile.ageBand, sessionId, launcher, overlay, summaries,
+            brain, profile.toBrainProfile(), profile.ageBand, sessionId, launcher, brain.policy.systemWindows, overlay, summaries,
             appLabel = installedApps::label, returnToApp = { pkg -> returnToApp.go(pkg) },
         )
         overlay.setStepInDoneListener { observer?.onStepInDone() }

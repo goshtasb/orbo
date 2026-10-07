@@ -17,6 +17,18 @@
   on Android 12 (API 33 permission), grant rejected, notifications on by default; 4) `enabled_accessibility_services`
   null → `com.orbo.app/com.orbo.features.guardian.platform.GuardianAccessibilityService`, `accessibility_enabled`
   0 → 1 (restore both to the baseline values). Battery on AC, charging.
+- Approved later in the session: `stay_on_while_plugged_in` 0 → 3; HOME → `com.orbo.app/.features.lock.ui.OrboHomeActivity`
+  (read back); DND access granted by Ashkan on the phone (this build's notification dump has no explicit line for it; the
+  hand-off's protection check is the functional read-back); `lock_to_app_enabled` null → 1 (`lock_to_app_exit_locked` left 0).
+- **Pinning proof passed:** `mLockTaskModeState=PINNED` during kid mode; `am task lock stop` → `NONE`; adb stayed connected.
+- **Findings on first hand-off (Sam, 4–7):** (a) the system "Pin this app?" dialog (`com.android.systemui`) was scored as
+  `leaving_app`; Orbo stepped in over it and the OK button looped against the dialog until Ashkan confirmed pinning
+  underneath → fixed in policy 1.4.0 `system_windows` (guardian never scores those packages). (b) Two Orbos on K1: the
+  screen drew its own dock under the K2 window → fixed: the overlay window is the only Orbo, including on K1, and
+  carries the K3 bubble. (c) Seeded profiles had an empty allowlist, so K1 showed no apps → debug seed now lists common
+  calculator/clock package ids. (d) P8/P9 app bars sat under the status bar → `statusBarsPadding()`. Hand-off opened a
+  session, the countdown ran, kid mode started, the overlay service, guardian service and DND priority engaged
+  (`zen_mode` 1 observed; scheduled DND rule 22:00–07:00 exists on this phone independent of Orbo).
 
 ## Device rules for every session (binding)
 - Never: factory reset, `adb shell rm` outside `com.orbo.app`'s own data, `pm clear` or uninstall of any package other

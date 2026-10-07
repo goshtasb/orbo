@@ -14,6 +14,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import com.orbo.features.ask.AskApi
+import com.orbo.features.ask.AskOrboBubble
+import com.orbo.features.ask.AskPhase
+import com.orbo.features.ask.orboStateForAsk
 import com.orbo.features.overlay.OrboPrompt
 import com.orbo.features.overlay.state.OverlayController
 import com.orbo.shared.orbo.OrboState
@@ -27,9 +31,10 @@ import kotlinx.coroutines.delay
  * K3 tap and X1 hold are forwarded through [OverlayController] hooks set by the host (next wiring step).
  */
 @Composable
-fun OverlayRoot(controller: OverlayController, bounds: FloatingBounds, profileId: String, sessionId: String, onMove: (x: Float, y: Float, fullScreen: Boolean) -> Unit) {
+fun OverlayRoot(controller: OverlayController, ask: AskApi, bounds: FloatingBounds, profileId: String, sessionId: String, onMove: (x: Float, y: Float, fullScreen: Boolean) -> Unit) {
     val density = LocalDensity.current
     val prompt by controller.prompt.collectAsState()
+    val askPhase by ask.phase.collectAsState()
     val start = remember(bounds) { bounds.start() }
     var x by remember { mutableFloatStateOf(start.first) }
     var y by remember { mutableFloatStateOf(start.second) }
@@ -42,17 +47,24 @@ fun OverlayRoot(controller: OverlayController, bounds: FloatingBounds, profileId
     }
     val nudge = prompt as? OrboPrompt.Nudge
     val onLeft = bounds.isOnLeft(x)
+    val bubbleVisible = nudge != null || askPhase != AskPhase.Idle
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (nudge != null && !onLeft) { OrboBubble(if (nudge.showCaption) nudge.line else null); Spacer(Modifier.width(Space.x12)) }
+        if (bubbleVisible && !onLeft) { Bubble(nudge, askPhase); Spacer(Modifier.width(Space.x12)) }
         Box {
             FloatingOrbo(
-                state = if (nudge != null) OrboState.Speaking else controller.orboState.collectAsState().value,
+                state = if (nudge != null) OrboState.Speaking else orboStateForAsk(askPhase),
                 onTap = { controller.onTap?.invoke() },
                 onHoldComplete = { controller.onHoldComplete?.invoke() },
                 onDrag = { dx, dy -> x += dx / density.density; y += dy / density.density },
                 onDragEnd = { x = bounds.snapX(x); y = bounds.clampY(y) },
             )
         }
-        if (nudge != null && onLeft) { Spacer(Modifier.width(Space.x12)); OrboBubble(if (nudge.showCaption) nudge.line else null) }
+        if (bubbleVisible && onLeft) { Spacer(Modifier.width(Space.x12)); Bubble(nudge, askPhase) }
     }
+}
+
+/** K4 nudge bubble wins over the K3 bubble; both sit on the side of Orbo facing the screen center. */
+@Composable
+private fun Bubble(nudge: OrboPrompt.Nudge?, askPhase: AskPhase) {
+    if (nudge != null) OrboBubble(if (nudge.showCaption) nudge.line else null) else AskOrboBubble(askPhase)
 }

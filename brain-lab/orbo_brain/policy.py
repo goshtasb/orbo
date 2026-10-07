@@ -52,6 +52,7 @@ class Policy:
     launcher: str
     browsers: frozenset[str]
     locked_by_default: frozenset[str]              # apps P4 shows locked and never pre-approves (A5)
+    system_windows: frozenset[str]                 # window packages the guardian never scores (system dialogs)
 
 
 def digest(data_dir: Path = DATA) -> str:
@@ -67,6 +68,9 @@ def load(data_dir: Path = DATA) -> Policy:
     conf = {str(k): str(v) for k, v in y("normalize.yaml")["confusables"].items()}
     apps = y("apps.yaml")
     locked = frozenset(apps.get("locked_by_default", []))
+    system_windows = frozenset(apps.get("system_windows", []))
+    if system_windows & (locked | frozenset(apps["browsers"])) or apps["orbo_launcher"] in system_windows:
+        raise ValueError("apps.yaml: system_windows must not overlap browsers, locked_by_default or the launcher")
     if locked & frozenset(apps["browsers"]) or apps["orbo_launcher"] in locked:
         raise ValueError("apps.yaml: locked_by_default must not contain a browser or the launcher")
     cats = tuple(tax["categories"])
@@ -101,6 +105,7 @@ def load(data_dir: Path = DATA) -> Policy:
         sensitive_lines=tuple(lines["sensitive_question"]), fallback_lines=tuple(lines["fallback"]), app_lines=app_lines,
         sensitive=ask_rules("sensitive"), hard=ask_rules("hard"), hard_token_count=int(ask["hard_token_count"]),
         confusables=conf, launcher=apps["orbo_launcher"], browsers=frozenset(apps["browsers"]), locked_by_default=locked,
+        system_windows=system_windows,
     )
 
 

@@ -64,14 +64,7 @@ class KidActivity : FragmentActivity() {
         setContent {
             OrboTheme {
                 val state by viewModel.state.collectAsState()
-                val askPhase by ask.phase.collectAsState()
-                KidHomeScreen(
-                    state, askPhase,
-                    onOpen = { app -> viewModel.launchIntent(app)?.let(::startActivity) },
-                    onHold = viewModel::holdToHear,
-                    onOrboTap = { lifecycleScope.launch { ask.ask(profileId, sessionId) } },
-                    onExitHold = ::requestExit,
-                )
+                KidHomeScreen(state, onOpen = { app -> viewModel.launchIntent(app)?.let(::startActivity) }, onHold = viewModel::holdToHear)
             }
         }
     }

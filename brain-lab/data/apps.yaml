@@ -20,3 +20,15 @@ locked_by_default:
   - ai.x.grok                     # Grok
   - ai.character.app              # Character.AI
   - ai.perplexity.app.android     # Perplexity
+
+# Windows that are not apps the kid chose: the guardian never scores them (S10+ session 1, 2026-10-07: the
+# system's "Pin this app?" dialog was scored as leaving_app and Orbo looped on it). Keep this list short and reviewed.
+system_windows:
+  - com.android.systemui                 # pinning dialog, status/notification shade, volume, power menu
+  - com.samsung.android.app.cocktailbarservice  # Samsung edge panel
+  - com.android.permissioncontroller     # runtime permission dialogs
+  - com.google.android.permissioncontroller
+  - com.samsung.android.permissioncontroller
+  - com.android.settings                 # only the system dialogs it hosts (biometric enrol, pinning); setup opens Settings screens itself
+  - com.samsung.android.biometrics.app.setting
+  - com.android.keyguard

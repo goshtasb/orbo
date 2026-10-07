@@ -20,6 +20,7 @@ class ScreenObserver(
     private val band: AgeBand,
     private val sessionId: String,
     private val launcherPackage: String,
+    private val systemWindows: Set<String> = emptySet(),
     private val overlay: OverlayApi,
     private val summaries: SummaryApi,
     private val appLabel: (String) -> String,
@@ -39,6 +40,7 @@ class ScreenObserver(
 
     suspend fun onScreen(app: String, text: String, url: String?) {
         if (app == launcherPackage) return // Orbo's own windows (K1, overlay) are never scored
+        if (app in systemWindows) return // pinning dialog, shades, permission prompts: not apps (policy data `system_windows`)
         if (stepInShowing) return // the scrim is up; the next decision happens on the returned-to screen
         val key = app.hashCode() * 31 + text.hashCode() + (url?.hashCode() ?: 0)
         if (key == lastKey) return // identical content: no new decision (TYPE_WINDOW_CONTENT_CHANGED storms)

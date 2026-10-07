@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -70,7 +71,7 @@ fun ParentHomeScreen(
 
 @Composable
 private fun ParentAppBar(title: String) {
-    Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = Space.x16), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = Space.x16), verticalAlignment = Alignment.CenterVertically) {
         Orbo(OrboState.Idle, Size.orboAppBar)
         Spacer(Modifier.width(Space.x14))
         Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)

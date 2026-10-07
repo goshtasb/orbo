@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -48,7 +49,7 @@ fun SummaryScreen(state: SummaryUiState, appLabel: (String) -> String, onBack: (
         clockTime(session.startedAtEpochMs), clockTime(session.endedAtEpochMs ?: session.startedAtEpochMs),
     )
     Scaffold(containerColor = colors.background, topBar = {
-        Row(Modifier.fillMaxWidth().height(72.dp).padding(horizontal = Space.x8), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().statusBarsPadding().height(72.dp).padding(horizontal = Space.x8), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.a11y_back), tint = colors.onSurface) }
             Column {
                 Text(stringResource(R.string.p9_title, state.nickname), style = MaterialTheme.typography.titleLarge, color = colors.onSurface)

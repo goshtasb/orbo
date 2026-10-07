@@ -34,7 +34,7 @@ class ScreenObserverTest {
     private val summaries = FakeSummaries()
     private val returned = ArrayList<String?>()
     private val observer = ScreenObserver(
-        Brain(), Profile("little", setOf(roblox), "filtered"), AgeBand.little, "s1", launcher, overlay, summaries,
+        Brain(), Profile("little", setOf(roblox), "filtered"), AgeBand.little, "s1", launcher, setOf("com.android.systemui"), overlay, summaries,
         appLabel = { if (it == roblox) "Roblox" else it }, returnToApp = { returned += it }, now = { clock },
     )
 
@@ -69,6 +69,13 @@ class ScreenObserverTest {
         assertTrue(overlay.shown.isEmpty())
         assertTrue(summaries.stepIns.isEmpty()) // the launcher text was never scored; the duplicate was not re-decided
         assertEquals(roblox, observer.returnTarget)
+    }
+
+    @Test
+    fun systemWindowsLikeThePinningDialogAreNeverScored() = runTest {
+        observer.onScreen("com.android.systemui", "Pin this app? Orbo. OK Cancel", null) // S10+ session 1 loop
+        assertTrue(overlay.shown.isEmpty())
+        assertTrue(summaries.stepIns.isEmpty())
     }
 
     @Test
