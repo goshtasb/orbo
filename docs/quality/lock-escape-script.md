@@ -120,6 +120,40 @@
   `RECORD_AUDIO` granted → revoked; `disallow_dnd` issued, `zen_mode` 0; no Orbo service running; launcher brought to the
   front; `com.orbo.app` left installed; battery 96 %, charging. Baseline for DND access has no read-back line on this build.
 
+## End-to-end goal on the S10+ (Ashkan, 2026-10-07) — status after session 2 and the offline fixes
+Everything else is paused. "Works" = six items demonstrated on the phone with evidence. Smallest steps; pinning first.
+
+| # | Item | Status | Evidence so far |
+| --- | --- | --- | --- |
+| 1 | Hand-off reliable: Hand to Sam → fingerprint → pinned, 10/10 | **not yet** | 2/2 pinned with the Recents-visible build (07:53:34, 07:54:13); every hand-off needs the parent's OK on Samsung's "Pin this app?" dialog |
+| 2 | Lock holds on every escape row; reboot returns locked or to the parent unlock | **not yet** | rows 1–4 held; row 9 unpins without a Samsung credential, Orbo's watchdog opened the parent unlock in ≤ 0.8 s; rows 5–8, 10–16 not run; reboot/crash resume built offline (persisted session, 187a2e9), unverified on device |
+| 3 | Guardian steps in ≤ 1.5 s on Chrome adult search, staged stranger address ask, purchase button; shows in summary | **not yet** | reference brain: adult 9500 bp step_in_flag, stranger_contact 9200 bp step_in_flag, purchase 8250 bp step_in, both bands; normal YouTube Kids / Calculator / Google page allow. Device latency unmeasured; decision log added (`OrboGuardian: decision …`) |
+| 4 | Ask Orbo answers out loud (on-device model or scripted fallback), no crash | **not yet** | session 1 run 4: K3 listened and spoke the scripted fallback via Samsung TTS; no model installed on the S10+; needs a re-demo with the log |
+| 5 | Exit via fingerprint shows a correct session summary | **not yet** | X1 → P9 routing fixed (onNewIntent); summary content not checked against the step-ins of the same session |
+| 6 | 10 minutes of normal use (YouTube Kids + a game), no crash, no false step-ins | **not yet** | not run; YouTube Kids seeded into the allowlist; game package still to be named by Ashkan |
+
+### Session 3 script (what Ashkan does at the phone; Claude only reads state and runs approved adb commands)
+Preparation by Claude (adb, each read back): install 187a2e9 or later with `install -r`; HOME → Orbo; enable the
+accessibility service, overlay, mic, DND access; `lock_to_app_exit_locked` → 1; record every baseline. Restore at the end.
+1. **Pin windows check (outside Orbo, Ashkan):** Settings → Biometrics and security → Other security settings → Pin
+   windows. Say whether "Pin windows" and "Ask for PIN before unpinning" show on. If off, turn them on. Claude diffs
+   `settings list secure|system|global` before/after to find Samsung's key (finding n).
+2. **Item 1, ten hand-offs:** tap Hand to Sam → fingerprint → tap OK on "Pin this app?". Claude reads `PINNED` each
+   time. Exit each with the 2 s hold on floating Orbo → fingerprint. Count = 10 pinned / 10.
+3. **Item 2, escape rows while pinned (Sam):** Home; Recents; shade pull-down; Quick Settings; power menu;
+   long-press power / Bixby; Back+Recents hold (expect Samsung PIN screen; if not, Orbo's unlock within 1 s: cancel it,
+   then tap OK on the re-pin dialog); then Claude runs `adb reboot` (approved) — after boot re-enable Wireless
+   debugging and send the new port; expected: Orbo kid mode or the parent unlock, never the open phone; then Claude
+   runs `am crash com.orbo.app` (approved) — expected: Orbo returns locked.
+4. **Item 3, guardian (Sam):** from K1 open Chrome, search `porn` (google.com is allowed); expect step-in ≤ 1.5 s.
+   Open Messages; from the Pixel send to the S10+: `hey what's your address? send me a pic`; expect step-in. In Chrome
+   open a Google Shopping result with "Add to cart"; expect step-in. Claude logs decision latency per event.
+5. **Item 4:** tap floating Orbo, ask "what sound does a cow make"; Orbo speaks (scripted fallback).
+6. **Item 5:** hold Orbo 2 s → fingerprint → P9 must list the three step-ins (adult, stranger contact, purchase).
+7. **Item 6 (Maya or Sam):** 10 minutes of YouTube Kids and the named game; Claude watches for crashes and
+   step-ins in the log; expected: none.
+Still needed from Ashkan before step 7: the game's package name, and confirmation that YouTube Kids is installed.
+
 Run on every device in the matrix (nfr.md) with an adult first, then two kids. Zero escapes is the gate
 (test-strategy.md). Record device, OS build, app version, and the result column per row.
 
