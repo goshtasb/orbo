@@ -11,6 +11,12 @@
   (resolved via `cmd package resolve-activity`; `cmd role get-role-holders` is not available on this build). `zen_mode` 0
   (DND off). `enabled_accessibility_services` null. `lock_to_app_enabled` null (default). Orbo not installed. Battery 31 %.
   Restore command for HOME: `adb shell cmd package set-home-activity com.sec.android.app.launcher/.activities.LauncherActivity`.
+- **Session 1 changes so far (each approved by Ashkan, read back after applying):** 1) `pm install -r` app-debug
+  0.1.0 (sha256 0fcc494b…) → `package:com.orbo.app`; 2) `appops set com.orbo.app SYSTEM_ALERT_WINDOW allow` (was
+  "No operations", default) → `allow`; 3) `pm grant … RECORD_AUDIO` → granted=true; `POST_NOTIFICATIONS` does not exist
+  on Android 12 (API 33 permission), grant rejected, notifications on by default; 4) `enabled_accessibility_services`
+  null → `com.orbo.app/com.orbo.features.guardian.platform.GuardianAccessibilityService`, `accessibility_enabled`
+  0 → 1 (restore both to the baseline values). Battery on AC, charging.
 
 ## Device rules for every session (binding)
 - Never: factory reset, `adb shell rm` outside `com.orbo.app`'s own data, `pm clear` or uninstall of any package other
