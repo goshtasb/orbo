@@ -48,11 +48,12 @@ def main() -> None:
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--perf-only", action="store_true",
                     help="with --model: report parse rate and latency only; hand-written items never score a model (data-pipeline.md §10)")
+    ap.add_argument("--grammar", action="store_true", help="enforce the vision JSON contract with a server-side grammar (model-architecture.md §5)")
     a = ap.parse_args()
     extra = ()
     if a.model:
         from .model import ModelDetector, perf_summary
-        extra = (ModelDetector(a.model),)
+        extra = (ModelDetector(a.model, grammar=a.grammar),)
     brain = Brain(extra_detectors=extra)
     items = load_set(Path(a.set))
     if a.perf_only and extra:
