@@ -1,0 +1,4 @@
+# The shipped bank: no sources, no items. Real items wait for ruling R14 (bench/items/README.md).
+bank: empty
+version: 0.0.0
+sources: []
