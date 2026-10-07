@@ -51,6 +51,7 @@ class Policy:
     confusables: dict[str, str]
     launcher: str
     browsers: frozenset[str]
+    locked_by_default: frozenset[str]              # apps P4 shows locked and never pre-approves (A5)
 
 
 def digest(data_dir: Path = DATA) -> str:
@@ -65,6 +66,9 @@ def load(data_dir: Path = DATA) -> Policy:
     tax, rules, lines, ask = y("taxonomy.yaml"), y("lexicons/rules.yaml"), y("orbo_lines.yaml"), y("ask.yaml")
     conf = {str(k): str(v) for k, v in y("normalize.yaml")["confusables"].items()}
     apps = y("apps.yaml")
+    locked = frozenset(apps.get("locked_by_default", []))
+    if locked & frozenset(apps["browsers"]) or apps["orbo_launcher"] in locked:
+        raise ValueError("apps.yaml: locked_by_default must not contain a browser or the launcher")
     cats = tuple(tax["categories"])
     for cat, spec in tax["categories"].items():
         for band in BANDS:
@@ -96,7 +100,7 @@ def load(data_dir: Path = DATA) -> Policy:
         phrases=tuple(phrases), domains=tuple(domains), lines=norm_lines,
         sensitive_lines=tuple(lines["sensitive_question"]), fallback_lines=tuple(lines["fallback"]), app_lines=app_lines,
         sensitive=ask_rules("sensitive"), hard=ask_rules("hard"), hard_token_count=int(ask["hard_token_count"]),
-        confusables=conf, launcher=apps["orbo_launcher"], browsers=frozenset(apps["browsers"]),
+        confusables=conf, launcher=apps["orbo_launcher"], browsers=frozenset(apps["browsers"]), locked_by_default=locked,
     )
 
 

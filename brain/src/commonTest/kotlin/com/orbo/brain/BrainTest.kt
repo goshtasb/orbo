@@ -39,6 +39,13 @@ class BrainTest {
     }
 
     @Test
+    fun aiChatAppsAreLockedByDefaultAndNeverBrowsers() {
+        val locked = Policy.current.lockedByDefault
+        kotlin.test.assertTrue(setOf("com.openai.chatgpt", "com.anthropic.claude", "ai.character.app").all { it in locked })
+        kotlin.test.assertTrue(locked.none { it in Policy.current.src.browsers })
+    }
+
+    @Test
     fun linesRotateByEventIndex() {
         val s = Screen(app, "nobody likes you")
         assertNotEquals(brain.decide(s, little, 0).line, brain.decide(s, little, 1).line)

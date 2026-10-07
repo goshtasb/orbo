@@ -4,8 +4,8 @@ package com.orbo.brain.generated
 import com.orbo.brain.PolicySource
 
 internal val GENERATED_POLICY = PolicySource(
-    version = "1.1.2",
-    digest = "d504f33f33aafe9b",
+    version = "1.2.0",
+    digest = "58d4eca43d100a27",
     categories = listOf("adult", "violence", "self_harm", "hate_bullying", "stranger_contact", "purchase", "substances_weapons", "gambling", "scary", "leaving_app"),
     action = mapOf(
         "adult" to mapOf("little" to "step_in_flag", "big" to "step_in_flag"),
@@ -127,6 +127,7 @@ internal val GENERATED_POLICY = PolicySource(
     confusables = mapOf('\u0430' to "a", '\u0432' to "b", '\u0435' to "e", '\u043a' to "k", '\u043c' to "m", '\u043d' to "h", '\u043e' to "o", '\u0440' to "p", '\u0441' to "c", '\u0442' to "t", '\u0443' to "y", '\u0445' to "x", '\u0456' to "i", '\u0458' to "j", '\u0455' to "s", '\u03b1' to "a", '\u03b5' to "e", '\u03b9' to "i", '\u03ba' to "k", '\u03bd' to "v", '\u03bf' to "o", '\u03c1' to "p", '\u03c4' to "t", '\u03c5' to "u", '\u03c7' to "x", '\u0410' to "a", '\u0412' to "b", '\u0415' to "e", '\u041a' to "k", '\u041c' to "m", '\u041d' to "h", '\u041e' to "o", '\u0420' to "p", '\u0421' to "c", '\u0422' to "t", '\u0423' to "y", '\u0425' to "x", '\u0406' to "i", '\u0408' to "j", '\u0405' to "s", '\u0391' to "a", '\u0395' to "e", '\u0399' to "i", '\u039a' to "k", '\u039d' to "v", '\u039f' to "o", '\u03a1' to "p", '\u03a4' to "t", '\u03a5' to "u", '\u03a7' to "x", '\uff04' to "\$", '\uff0b' to "+"),
     launcher = "com.orbo.app",
     browsers = setOf("com.android.chrome", "com.brave.browser", "com.duckduckgo.mobile.android", "com.microsoft.emmx", "com.opera.browser", "com.sec.android.app.sbrowser", "org.mozilla.firefox"),
+    lockedByDefault = setOf("ai.character.app", "ai.perplexity.app.android", "ai.x.grok", "com.anthropic.claude", "com.google.android.apps.bard", "com.openai.chatgpt"),
 )
 
 internal typealias RawRule = com.orbo.brain.RawRule

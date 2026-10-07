@@ -22,7 +22,8 @@ UI/UX is specified only in [docs/ux](../ux/README.md) (approved 2026-10-06).
 - **S1.2** As a parent, I create a kid profile (first name or nickname, age band).
   - AC: no last name, birth date, photo or school is asked for.
 - **S1.3** As a parent, I pick approved apps.
-  - AC: messaging, email, phone, payments, browser and settings are off by default; parent can enable browser.
+  - AC: messaging, email, phone, payments, browser, settings and general AI chat apps (`locked_by_default`) are off by
+    default; parent can enable browser. AI chat apps stay locked (A5, 2026-10-06).
 - **S1.4** As a parent, I grant required permissions in a guided walkthrough.
   - AC: each permission screen states why (security.md permission table); setup can't finish with one missing.
 

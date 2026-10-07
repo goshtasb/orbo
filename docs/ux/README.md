@@ -42,7 +42,8 @@ off unless you turn it on). Checkbox "I'm the parent or guardian" + [I agree]. V
 No last name, birthday, photo or school. [Add another kid] [Next]
 
 **P4 Apps** — Grid of installed apps, all **off**; "Suggested for kids" row to tap-add. Messages, email,
-phone, payments, settings shown locked with "Not available in Orbo mode."
+phone, payments, settings, and general AI chat apps (ChatGPT, Gemini, Claude, Grok, Character.AI, Perplexity;
+list in `brain-lab/data/apps.yaml` `locked_by_default`, A5 approved 2026-10-06) shown locked with "Not available in Orbo mode."
 
 **P5 Browser** — Off / Approved sites only (default when on) / Filtered web (8–12 only, with warning).
 
