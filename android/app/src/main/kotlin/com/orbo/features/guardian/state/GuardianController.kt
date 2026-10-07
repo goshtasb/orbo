@@ -2,6 +2,7 @@ package com.orbo.features.guardian.state
 
 import android.content.Context
 import android.provider.Settings
+import android.util.Log
 import com.orbo.brain.Brain
 import com.orbo.features.guardian.GuardianApi
 import com.orbo.features.guardian.platform.GuardianAccessibilityService
@@ -67,9 +68,10 @@ class GuardianController @Inject constructor(
         scope.launch { lock.withLock { current.onScreen(app, text, url) } }
     }
 
-    /** The service was interrupted, unbound or disabled while Orbo mode runs: fail closed (S-05 §2). */
-    fun onProtectionLost() {
+    /** The service was unbound or destroyed while Orbo mode runs: fail closed (S-05 §2). [reason] is a fixed token. */
+    fun onProtectionLost(reason: String) {
         if (observer == null) return
+        Log.i("OrboGuardian", "protection lost: $reason")
         stop()
         onProtectionLost?.invoke()
     }

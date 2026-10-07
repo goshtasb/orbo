@@ -1,6 +1,7 @@
 package com.orbo.features.handoff.state
 
 import android.content.Intent
+import android.util.Log
 import androidx.fragment.app.FragmentActivity
 import com.orbo.R
 import com.orbo.features.handoff.HandoffApi
@@ -13,7 +14,9 @@ import javax.inject.Singleton
 @Singleton
 class ExitFlow @Inject constructor(private val unlock: ParentUnlock, private val summaries: SummaryApi) : HandoffApi {
     override suspend fun requestExit(activity: FragmentActivity, sessionId: String): Boolean {
+        Log.i("OrboExit", "exit requested")
         val ok = unlock.confirm(activity, activity.getString(R.string.unlock_title), activity.getString(R.string.unlock_exit))
+        Log.i("OrboExit", if (ok) "exit confirmed" else "exit cancelled")
         if (!ok) return false
         summaries.endSession(sessionId, "parent_exit")
         activity.startActivity(

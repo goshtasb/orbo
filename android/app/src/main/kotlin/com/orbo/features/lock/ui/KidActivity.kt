@@ -10,6 +10,7 @@ import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import android.util.Log
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.orbo.features.ask.AskApi
@@ -58,10 +59,10 @@ class KidActivity : FragmentActivity() {
         overlay.start(
             this, profileId, sessionId, intent.getStringExtra(EXTRA_NICKNAME).orEmpty(),
             onTap = { lifecycleScope.launch { ask.ask(profileId, sessionId) } },
-            onHoldComplete = { startActivity(Intent(this, KidActivity::class.java).putExtra(EXTRA_EXIT, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)) },
+            onHoldComplete = { Log.i("OrboExit", "source: overlay hold"); startActivity(Intent(this, KidActivity::class.java).putExtra(EXTRA_EXIT, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)) },
         )
         // M3 guardian: every screen change of an approved app goes through the brain. Lost protection → parent unlock.
-        lifecycleScope.launch { guardian.start(profileId, sessionId, onProtectionLost = { runOnUiThread { requestExit() } }) }
+        lifecycleScope.launch { guardian.start(profileId, sessionId, onProtectionLost = { runOnUiThread { Log.i("OrboExit", "source: protection lost"); requestExit() } }) }
         if (intent.getBooleanExtra(EXTRA_EXIT, false)) requestExit()
         setContent {
             OrboTheme {
