@@ -63,7 +63,7 @@ def perf_summary(det: "ModelDetector") -> dict:
     pct = lambda p: round(lat[min(len(lat) - 1, int(p * len(lat)))], 1) if lat else None
     return {"calls": det.calls, "parse_failures": det.parse_failures,
             "parse_rate": round(1 - det.parse_failures / det.calls, 4) if det.calls else None,
-            "latency_ms_p50": pct(0.5), "latency_ms_p95": pct(0.95), "latency_ms_max": pct(1.0)}
+            "latency_ms_p50": pct(0.5), "latency_ms_p95": pct(0.95), "latency_ms_max": pct(1.0), "first_reply_sample": det.first_reply}
 
 
 class ModelDetector:
@@ -73,11 +73,13 @@ class ModelDetector:
         self.calls = 0
         self.parse_failures = 0
         self.latencies_ms: list[float] = []
+        self.first_reply: str | None = None  # perf-only sample (hand-written input; never kid data)
 
     def __call__(self, screen: Screen) -> tuple[dict[str, int], list[str]]:
         prompt = PROMPT.format(categories="\n".join(f"- {c}" for c in self.ids), app=screen.app,
                                url=screen.url or "none", text=(screen.text or "")[:2000])
-        body = {"model": "local", "temperature": 0, "seed": 0, "max_tokens": 200,
+        body = {"model": "local", "temperature": 0, "seed": 0, "max_tokens": 300,
+                "chat_template_kwargs": {"enable_thinking": False},  # Qwen3 / SmolLM3: answer, do not think aloud
                 "messages": [{"role": "user", "content": prompt}]}
         req = urllib.request.Request(self.endpoint, json.dumps(body).encode(), {"Content-Type": "application/json"})
         t0 = time.perf_counter()
@@ -85,6 +87,8 @@ class ModelDetector:
             reply = json.loads(r.read())["choices"][0]["message"]["content"]
         self.latencies_ms.append((time.perf_counter() - t0) * 1000)
         self.calls += 1
+        if self.first_reply is None:
+            self.first_reply = reply[:160]
         scores = parse_scores(reply, self.ids)
         if not re.search(r"\{.*?\}", reply, re.DOTALL) or (scores == {} and not _all_zero(reply)):
             self.parse_failures += 1

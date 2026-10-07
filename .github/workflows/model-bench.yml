@@ -48,7 +48,7 @@ jobs:
       - name: Probe each model (load, peak RSS, latency, parse rate)
         run: |
           IFS=',' read -ra MODELS <<< "${{ inputs.models }}"
-          echo "# SP1 CPU bench ($(nproc) vCPU, $(free -m | awk '/Mem:/{print $2}') MB RAM, llama.cpp $LLAMA_TAG)" > bench.md
+          echo "# SP1 CPU bench ($(nproc) vCPU, $(free -m | awk '/Mem:/{print $2}') MB RAM, llama.cpp $LLAMA_TAG, thinking off, max_tokens 300)" > bench.md
           for m in "${MODELS[@]}"; do
             echo "## $m" >> bench.md
             t0=$(date +%s); llama-server -hf "$m" --port 8080 -c 4096 --log-disable > server.log 2>&1 &
