@@ -27,6 +27,7 @@ STT/TTS licenses are **not yet verified from license text** (SP1 task).
 | [personalization.md](./personalization.md) | Per-kid adaptation from parent feedback (bounded, on device) |
 | [evaluation.md](./evaluation.md) | ML evals: detector, conversation quality, benchmark protocol, red team |
 | [model-card-template.md](./model-card-template.md) | Required card for every shipped model |
+| [capture-tool.md](./capture-tool.md) | Debug-only dataset capture tool: redaction, refusals, export |
 
 ## Pipeline at a glance
 

@@ -90,7 +90,7 @@ flowchart LR
 
 | Step | Effort |
 | --- | --- |
-| Debug capture build (screenshot + a11y text + redaction) | 3–4 days |
+| Debug capture build (screenshot + a11y text + redaction) | Built 2026-10-06 ([capture-tool.md](./capture-tool.md)); device run pending |
 | Capturing ~2,200 real items across ~30 apps/sites | ~60–80 tester-hours |
 | Labeling × 2 labelers at ~40 items/hour | ~110 labeler-hours |
 | Dataset license research, checks, splits | 2–3 days |

@@ -9,6 +9,9 @@ interface NodeView {
     val isVisibleToUser: Boolean
     val childCount: Int
     fun child(index: Int): NodeView?
+
+    /** Screen bounds (left, top, right, bottom) in px, when the source knows them. */
+    val boundsInScreen: IntArray? get() = null
 }
 
 /** Text budget per snapshot: the brain truncates at 4,000 code units anyway (brain-algorithm.md §1). */

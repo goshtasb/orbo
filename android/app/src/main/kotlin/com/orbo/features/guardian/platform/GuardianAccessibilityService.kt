@@ -1,6 +1,10 @@
 package com.orbo.features.guardian.platform
 
 import android.accessibilityservice.AccessibilityService
+import android.graphics.Bitmap
+import android.graphics.Rect
+import android.os.Build
+import android.view.Display
 import android.content.ComponentName
 import android.content.Context
 import android.provider.Settings
@@ -31,6 +35,33 @@ class GuardianAccessibilityService : AccessibilityService() {
         controller.onScreen(app, collectText(view), findUrl(view)) // text is not retained here
     }
 
+    override fun onServiceConnected() {
+        super.onServiceConnected()
+        instance = this
+    }
+
+    override fun onDestroy() {
+        if (instance === this) instance = null
+        super.onDestroy()
+    }
+
+    /** Current window root for callers outside the event loop (debug capture tool). */
+    fun currentRoot(): NodeView? = rootInActiveWindow?.let(::NodeInfoView)
+
+    /** Screenshot of the default display (API 30+), or null. Used by the debug capture tool and later the vision model. */
+    fun screenshot(callback: (Bitmap?) -> Unit) {
+        if (Build.VERSION.SDK_INT < 30) return callback(null)
+        takeScreenshot(Display.DEFAULT_DISPLAY, mainExecutor, object : TakeScreenshotCallback {
+            override fun onSuccess(result: ScreenshotResult) {
+                val hw = result.hardwareBuffer
+                val bitmap = Bitmap.wrapHardwareBuffer(hw, result.colorSpace)?.copy(Bitmap.Config.ARGB_8888, true)
+                hw.close()
+                callback(bitmap)
+            }
+            override fun onFailure(errorCode: Int) = callback(null)
+        })
+    }
+
     override fun onInterrupt() = controller.onProtectionLost()
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
@@ -39,6 +70,10 @@ class GuardianAccessibilityService : AccessibilityService() {
     }
 
     companion object {
+        /** The bound service, while connected. Null means the protection is not running. */
+        @Volatile var instance: GuardianAccessibilityService? = null
+            private set
+
         fun isEnabled(context: Context): Boolean {
             val enabled = Settings.Secure.getString(context.contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
             val me = ComponentName(context, GuardianAccessibilityService::class.java).flattenToString()
@@ -47,7 +82,8 @@ class GuardianAccessibilityService : AccessibilityService() {
     }
 }
 
-private class NodeInfoView(private val node: AccessibilityNodeInfo) : NodeView {
+internal class NodeInfoView(private val node: AccessibilityNodeInfo) : NodeView {
+    override val boundsInScreen: IntArray get() = Rect().also { node.getBoundsInScreen(it) }.let { intArrayOf(it.left, it.top, it.right, it.bottom) }
     override val text: CharSequence? get() = node.text
     override val contentDescription: CharSequence? get() = node.contentDescription
     override val className: CharSequence? get() = node.className
