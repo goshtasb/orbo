@@ -8,6 +8,7 @@ Exit 1 on any violation. Each rule names the standard it enforces. Checker chang
 """
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import sys
@@ -17,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 LIMITS = {"config": 100, "default": 200}
 CONFIG_EXT = {".yml", ".yaml", ".toml", ".json", ".properties", ".gradle", ".kts", ".xml"}
 CHECKED_EXT = {".kt", ".kts", ".swift", ".py", ".md", ".ts", ".js"} | CONFIG_EXT
-SKIP_DIRS = {".git", "build", ".gradle", "node_modules", "__pycache__", ".pytest_cache", "runs"}
+SKIP_DIRS = {".git", ".claude", "build", ".gradle", "node_modules", "__pycache__", ".pytest_cache", "runs"}
 DATA_EXEMPT = ("brain-lab/data/eval/", "design/v1/")  # eval sets = data; design/v1 = vendored design handoff, read-only (ADR-008)
 JUSTIFY = re.compile(r"over-200:\s*\S")
 ALLOWED_HOSTS = {"relay.orbo.app", "relay-dev.orbo.app", "models.orbo.app"}
@@ -57,9 +58,11 @@ def files(args: list[str]) -> list[Path]:
     if args:
         return [Path(a).resolve() for a in args if Path(a).is_file()]
     out = []
-    for p in ROOT.rglob("*"):
-        if p.is_file() and p.suffix in CHECKED_EXT and not (set(p.relative_to(ROOT).parts) & SKIP_DIRS):
-            out.append(p)
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        d = Path(dirpath)
+        # ADR-014: a nested checkout (agent worktree, bundle, clone) is checked by its own run, never from here.
+        dirnames[:] = [n for n in dirnames if n not in SKIP_DIRS and not (d / n / ".git").exists()]
+        out.extend(d / f for f in filenames if Path(f).suffix in CHECKED_EXT)
     return out
 
 
