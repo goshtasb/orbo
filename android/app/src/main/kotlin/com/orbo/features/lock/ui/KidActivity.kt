@@ -3,6 +3,7 @@ package com.orbo.features.lock.ui
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
@@ -38,6 +39,7 @@ class KidActivity : FragmentActivity() {
     @Inject lateinit var overlay: OverlayApi
     @Inject lateinit var guardian: GuardianApi
     @Inject lateinit var lock: LockController
+    @Inject lateinit var lockApi: com.orbo.features.lock.LockApi
     @Inject lateinit var kidMode: KidModeState
     private var sessionId: String = ""
     private val viewModel: KidHomeViewModel by viewModels()
@@ -51,6 +53,8 @@ class KidActivity : FragmentActivity() {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
+        // Back never leaves kid mode (lock-escape row 3); the parent leaves through X1.
+        onBackPressedDispatcher.addCallback(this) { Log.i("OrboLock", "back consumed") }
         val profileId = intent.getStringExtra(EXTRA_PROFILE_ID) ?: return finish()
         sessionId = intent.getStringExtra(EXTRA_SESSION_ID) ?: return finish()
         viewModel.load(profileId)
@@ -59,7 +63,11 @@ class KidActivity : FragmentActivity() {
         overlay.start(
             this, profileId, sessionId, intent.getStringExtra(EXTRA_NICKNAME).orEmpty(),
             onTap = { lifecycleScope.launch { ask.ask(profileId, sessionId) } },
-            onHoldComplete = { Log.i("OrboExit", "source: overlay hold"); startActivity(Intent(this, KidActivity::class.java).putExtra(EXTRA_EXIT, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)) },
+            onHoldComplete = {
+                Log.i("OrboExit", "source: overlay hold")
+                // Carry the session extras: if this activity is gone, the new instance must still reach the unlock (S10+ session 1).
+                startActivity(lockApi.kidModeIntent(this, profileId, sessionId, intent.getStringExtra(EXTRA_NICKNAME).orEmpty()).putExtra(EXTRA_EXIT, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            },
         )
         // M3 guardian: every screen change of an approved app goes through the brain. Lost protection → parent unlock.
         lifecycleScope.launch { guardian.start(profileId, sessionId, onProtectionLost = { runOnUiThread { Log.i("OrboExit", "source: protection lost"); requestExit() } }) }
@@ -74,7 +82,15 @@ class KidActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (kidMode.active != null) lock.engage(this) // SP2: DND + screen pinning while the session runs
+        if (kidMode.active != null) {
+            lock.engage(this) // SP2: DND + screen pinning while the session runs
+            lock.watchUnpin(this) { Log.i("OrboExit", "source: unexpected unpin"); requestExit() } // fail closed
+        }
+    }
+
+    override fun onPause() {
+        lock.stopWatching()
+        super.onPause()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -107,5 +123,5 @@ class LockApiImpl @Inject constructor(private val lock: LockController) : LockAp
             .putExtra(KidActivity.EXTRA_PROFILE_ID, profileId)
             .putExtra(KidActivity.EXTRA_SESSION_ID, sessionId)
             .putExtra(KidActivity.EXTRA_NICKNAME, nickname)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK) // kid mode is the task root; no parent screen beneath it
 }

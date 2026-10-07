@@ -49,6 +49,7 @@
             android:screenOrientation="portrait"
             android:excludeFromRecents="true"
             android:lockTaskMode="if_whitelisted"
+            android:taskAffinity="com.orbo.app.kidmode"
             android:launchMode="singleTask" />
 
         <!-- M3 guardian observer: reads window content of approved apps for the brain; never performs gestures. -->

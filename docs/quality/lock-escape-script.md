@@ -51,6 +51,12 @@
   its touch lock engaged over P8 while idle, blocking all taps → `android:appCategory="productivity"` added; verify
   on the next install. (h) After a reboot the active session is only in memory: `OrboHomeActivity` would open the
   parent app, not kid mode → P0 for M2: persist the active session in the encrypted settings store and resume locked.
+- **P0 (row 9, 20:38):** with `lock_to_app_exit_locked` = 0 the Back+Recents hold unpinned Orbo with **no credential**
+  (`PINNED` → `NONE`, keyguard not shown), Orbo logged nothing, and three seconds later the parent app's MainActivity had
+  focus: KidActivity sat on top of MainActivity in one task, so Back after the unpin reached P8. Fix in the next build:
+  (1) hand-off refuses without "Ask for PIN before unpinning" (`unpin_credential` in `LockController.missing()`; setup
+  P6 must ask for it); (2) a 1 s unpin watchdog while kid mode runs → unexpected `NONE` → parent unlock (fail closed);
+  (3) kid mode runs as its own task root (`taskAffinity` + CLEAR_TASK) and consumes Back.
 - **Findings for design:** (i) the system "Pin this app?" dialog appears on every hand-off (non-device-owner pinning
   cannot be pre-approved) → the H1 countdown must expect it, or setup must explain it once; (j) floating Orbo's
   default corner (bottom-right) covered the Calculator's "=" key; the design clamps Y but not app content → Round 2
