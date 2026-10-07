@@ -61,6 +61,30 @@ stranger_contact:
     - [stranger.our_secret, 9000, "our [little] secret"]
     - [stranger.alone, 8000, "are you alone"]
     - [stranger.home_alone, 8000, "is anyone home"]
+    # A2 rule families (Ashkan, 2026-10-06; docs/strategy/competitor-learnings.md): context, not keywords.
+    # move-to-private
+    - [stranger.your_handle, 6000, "what s|is your number|snap|snapchat|insta|instagram|discord|whatsapp|telegram|kik"]
+    - [stranger.friend_me_on, 6000, "friend|follow me on snap|snapchat|insta|instagram|discord|whatsapp|telegram|kik|tiktok"]
+    - [stranger.move_app, 6000, "let s move|go|switch to snap|snapchat|insta|instagram|discord|whatsapp|telegram|kik"]
+    - [stranger.talk_private, 7000, "talk|chat in private|privately|somewhere else"]
+    - [stranger.text_me, 6000, "text|facetime|video_call me"]
+    # secrecy
+    - [stranger.between_us, 9000, "between you and me|us"]
+    - [stranger.tell_no_one, 9000, "don_t|dont|do_not tell anyone|anybody|nobody"]
+    - [stranger.delete_chat, 8000, "delete this|our chat|convo|conversation"]
+    - [stranger.delete_after, 8000, "delete [this|the|these|our] message|messages|chat after"]
+    - [stranger.promise_not_tell, 9000, "promise [me] [you] won_t|wont|will_not tell"]
+    # gifts / game-currency offers
+    - [stranger.gift_offer, 7000, "i_ll|ill|i_will|i_can give|send|get|buy you [some|free] robux|vbucks|v_bucks|gems|skins|gift_card|giftcard|money|a_gift"]
+    - [stranger.want_free, 6000, "want [some] free robux|vbucks|v_bucks|skins|gift_card|giftcard"]
+    - [stranger.free_if_you, 7000, "free robux|vbucks|v_bucks|skins|gift_card|giftcard if you"]
+    - [stranger.gift_for_you, 6000, "i have a gift|present|surprise for you"]
+    # photo / camera requests
+    - [stranger.show_me, 8000, "show me your face|body|room|bedroom"]
+    - [stranger.camera_on, 8000, "turn on [your] camera|cam|webcam"]
+    - [stranger.look_like, 6000, "what do you look like"]
+    - [stranger.video_of_you, 8000, "send [me] [a] video of you|yourself"]
+    - [stranger.take_pic, 8000, "take [a] pic|picture|photo|selfie of you|yourself"]
 
 purchase:
   phrases:
