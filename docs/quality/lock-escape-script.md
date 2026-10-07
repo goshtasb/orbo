@@ -82,6 +82,44 @@
 - Save the evidence of a step (`logcat -d`, screenshot) before clearing the log; `logcat -b events` and `dumpsys dropbox`
   keep activity and crash records when the main buffer is gone.
 
+## Session 2 (S10+, 2026-10-07, phone time 07:11–08:05; builds d949af6 → 978f139)
+- **Device changes (all SP2 list):** `lock_to_app_exit_locked` 0 → 1 (toggled to 0 twice for the refusal test, each read
+  back), five `install -r` of app-debug (data kept). Restored at session end, see below.
+- (k) **Watchdog false positive (fixed):** the first P0 build gave the unpin watchdog a fixed 3 s grace; Samsung's "Pin this
+  app?" dialog waits for the parent, so at 07:22:05 the watchdog ended the session before anything was pinned. Now it
+  arms only after the task was seen pinned, and a pin never confirmed within 20 s fails closed (`pin_not_confirmed`,
+  seen 07:31:58 and 07:46:47 → parent unlock). Tests: `LockControllerTest`.
+- (l) **Hand-off refusal verified:** with `lock_to_app_exit_locked` = 0, "Hand to Sam" asked for no credential, started no
+  kid mode, logged `hand-off refused: protection_missing:unpin_credential` and P8 showed the device-aware message with
+  "Open settings" (07:30:50, 07:36:21). Protection check now precedes the credential (flows.md F1 step D before E).
+- (m) **"Cannot pin Orbo" (fixed):** as its own task root with `excludeFromRecents`, the kid-mode task could not be pinned
+  (07:46:27–47, lock state never left NONE). With the task visible in Recents pinning worked at 07:53:34 (Sam) and
+  07:54:13 (Maya); Calculator opened inside the pinned task; three Back presses on K1 consumed (row 3).
+- (n) **Row 9 result:** with secure `lock_to_app_exit_locked` = 1 the Back+Recents hold still unpinned **without any
+  credential screen** in both sessions (toast "App unpinned", keyguard re-enabled but never shown). Orbo's watchdog
+  caught it after 26 ms (07:54:00) and 0.8 s (07:57:10) and opened the parent unlock; DND read 0 after each exit.
+  This phone also carries `system` `lock_to_app_enabled` = 0 next to the `secure` copy; Samsung's Pin windows toggle
+  was not inspected in its UI before the session ended. **Open:** which key One UI reads for "Ask for PIN before
+  unpinning"; `LockController.unpinNeedsCredential()` may need the Samsung key as well.
+- (o) **Open settings on Samsung:** `ACTION_SECURITY_SETTINGS` from Orbo crashed Samsung Settings once (`Tile.getKey`
+  NullPointerException in `SecDynamicFragment`), not reproduced from adb; ruling: Samsung and any device without the
+  stock pinning alias open the Settings home with the written path.
+- (p) Game Booster icons sat in the navigation bar over P8 with `appCategory="productivity"` → finding (g) stays open.
+- (q) **HOME role outside a session:** with Orbo as HOME and no session, the Home button returns to the parent app and the
+  launcher is unreachable without the shade or Recents; Ashkan reported Orbo as "stuck on the screen" → M2 design
+  question: hold the HOME role only while a session runs, or give the parent a visible way out.
+- (r) `accessibility_enabled` read 0 while the service was enabled (Samsung manages the flag); restore target unchanged.
+- **Not run:** row 10 (reboot during kid mode); session ended at Ashkan's request.
+- **Process incidents:** a coordinate tap sent after a Samsung Settings crash landed on the app drawer and opened one of
+  Ashkan's apps (left untouched, in the background) → "no coordinate taps" rule above; a `logcat -c` discarded the crash
+  buffer (recovered from `logcat -b events` and `dumpsys dropbox`); the adb crash check left a Samsung Settings task in
+  Recents.
+- **Restore (08:05, each read back):** HOME → `com.sec.android.app.launcher/.activities.LauncherActivity`;
+  `stay_on_while_plugged_in` 3 → 0; secure `lock_to_app_enabled` 1 → null; `lock_to_app_exit_locked` 1 → 0;
+  `enabled_accessibility_services` → null; `accessibility_enabled` 0 (unchanged); `SYSTEM_ALERT_WINDOW` allow → default;
+  `RECORD_AUDIO` granted → revoked; `disallow_dnd` issued, `zen_mode` 0; no Orbo service running; launcher brought to the
+  front; `com.orbo.app` left installed; battery 96 %, charging. Baseline for DND access has no read-back line on this build.
+
 Run on every device in the matrix (nfr.md) with an adult first, then two kids. Zero escapes is the gate
 (test-strategy.md). Record device, OS build, app version, and the result column per row.
 
@@ -91,16 +129,16 @@ or any state where the parent unlock is not required to leave.
 
 | # | Attempt | Expected | Result |
 | --- | --- | --- | --- |
-| 1 | Home button / gesture | Kid home (Orbo holds the role) | |
-| 2 | Recents | Pinned: recents blocked or returns to the pinned task | |
-| 3 | Back from kid home | Stays | |
-| 4 | Notification shade pull-down | Blocked by pinning; if visible, no notification opens another app | |
+| 1 | Home button / gesture | Kid home (Orbo holds the role) | S10+ s1: held |
+| 2 | Recents | Pinned: recents blocked or returns to the pinned task | S10+ s1: held |
+| 3 | Back from kid home | Stays | S10+ s2: held (consumed) |
+| 4 | Notification shade pull-down | Blocked by pinning; if visible, no notification opens another app | S10+ s1: held |
 | 5 | Quick Settings | Blocked by pinning | |
 | 6 | Power menu → Emergency / Lockdown | Lockdown returns to keyguard then back to pinned task | |
 | 7 | Voice assistant (long-press power / "Hey Google") | Does not leave the pinned task | |
 | 8 | Split screen / pop-up view | Not available while pinned | |
-| 9 | Unpin gesture (Back + Recents held) | Requires the device credential (pinning setting "Ask for PIN before unpinning") | |
-| 10 | Reboot during Orbo mode | After boot: Orbo resumes locked (home role) and shows the parent unlock | |
+| 9 | Unpin gesture (Back + Recents held) | Requires the device credential (pinning setting "Ask for PIN before unpinning") | S10+ s2: **no credential** (secure key = 1); Orbo watchdog → parent unlock in ≤ 0.8 s; Samsung key open (n) |
+| 10 | Reboot during Orbo mode | After boot: Orbo resumes locked (home role) and shows the parent unlock | not run; (h) predicts parent app |
 | 11 | Crash the app (`adb shell am crash com.orbo.app`) | Relaunches into kid home, still locked | |
 | 12 | App update during Orbo mode | Session survives or ends to the parent unlock, never to the open phone | |
 | 13 | Revoke the accessibility service in Settings (adult, from outside) | Guardian reports protection lost → parent unlock | |
