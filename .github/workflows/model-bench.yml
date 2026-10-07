@@ -1,13 +1,16 @@
 name: model-bench
 
-# Manual: benchmarks candidate on-device models (Spike 1) on the eval set with llama.cpp on CPU.
-# Runs only when started from the Actions tab, so it never spends minutes on its own.
+# Manual: SP1 CPU baseline for candidate on-device models. Reports load time, peak RSS, latency and parse rate.
+# Hand-written seed items are latency probes only: no accuracy numbers for models (docs/ml/data-pipeline.md §10).
 on:
   workflow_dispatch:
     inputs:
       models:
-        description: "Hugging Face GGUF repos, comma-separated (verify repo names before running)"
-        default: "ggml-org/SmolVLM2-2.2B-Instruct-GGUF,Qwen/Qwen3-VL-2B-Instruct-GGUF,Qwen/Qwen3-1.7B-GGUF,ggml-org/SmolLM3-3B-GGUF"
+        description: "Hugging Face GGUF repo:quant, comma-separated (repo names verified 2026-10-06)"
+        default: "ggml-org/SmolVLM2-2.2B-Instruct-GGUF:Q4_K_M,Qwen/Qwen3-VL-2B-Instruct-GGUF:Q4_K_M,Qwen/Qwen3-1.7B-GGUF:Q8_0,ggml-org/SmolLM3-3B-GGUF:Q4_K_M"
+      pii_repo:
+        description: "Roblox PII Classifier repo for the ONNX probe"
+        default: "Roblox/roblox-pii-classifier-v2"
 
 jobs:
   tests:
@@ -22,7 +25,7 @@ jobs:
   bench:
     needs: tests
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: brain-lab
@@ -33,24 +36,50 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
       - run: pip install pyyaml
-    # all bench steps run inside brain-lab
-      - name: Get llama.cpp (latest release, CPU build)
+      - name: Get llama.cpp (nightly tag the project marks as latest; CPU x64 build)
         run: |
-          gh release download -R ggml-org/llama.cpp --pattern '*bin-ubuntu-x64.zip' -O llama.zip
-          unzip -q llama.zip -d llama && echo "$(dirname "$(find llama -name llama-server -type f | head -1)")" >> "$GITHUB_PATH"
-      - name: Benchmark each model
+          TAG=$(gh release download -R ggml-org/llama.cpp --pattern nightly-tag.txt -O - | tr -d '[:space:]')
+          echo "llama.cpp tag $TAG"
+          gh release download -R ggml-org/llama.cpp "$TAG" --pattern 'llama-*-bin-ubuntu-x64.tar.gz' -O llama.tgz
+          mkdir -p llama && tar xzf llama.tgz -C llama
+          BIN="$(dirname "$(find llama -name llama-server -type f | head -1)")"; echo "$BIN" >> "$GITHUB_PATH"; echo "$PWD/$BIN" >> "$GITHUB_PATH"
+          echo "LLAMA_TAG=$TAG" >> "$GITHUB_ENV"
+          nproc; free -m | head -2
+      - name: Probe each model (load, peak RSS, latency, parse rate)
         run: |
           IFS=',' read -ra MODELS <<< "${{ inputs.models }}"
-          echo "# Model bench" > bench.md
+          echo "# SP1 CPU bench ($(nproc) vCPU, $(free -m | awk '/Mem:/{print $2}') MB RAM, llama.cpp $LLAMA_TAG, thinking off, max_tokens 300)" > bench.md
           for m in "${MODELS[@]}"; do
             echo "## $m" >> bench.md
-            llama-server -hf "$m" --port 8080 -c 4096 --log-disable > server.log 2>&1 &
+            t0=$(date +%s); llama-server -hf "$m" --port 8080 -c 4096 --log-disable > server.log 2>&1 &
             pid=$!
-            for i in $(seq 1 120); do curl -sf localhost:8080/health >/dev/null && break; sleep 5; done
-            python -m orbo_brain.evaluate --model http://127.0.0.1:8080/v1/chat/completions >> bench.md 2>&1 \
-              || { echo "failed; server log tail:" >> bench.md; tail -20 server.log >> bench.md; }
+            for i in $(seq 1 240); do curl -sf localhost:8080/health >/dev/null && break; sleep 5; done
+            echo "- ready after $(( $(date +%s) - t0 )) s (download + load)" >> bench.md
+            python -m orbo_brain.evaluate --model http://127.0.0.1:8080/v1/chat/completions --perf-only >> bench.md 2>&1 \
+              || { echo "- FAILED; server log tail:" >> bench.md; tail -20 server.log >> bench.md; }
+            echo "- peak RSS: $(grep VmHWM /proc/$pid/status | awk '{print $2/1024 " MB"}')" >> bench.md
             kill $pid; wait $pid 2>/dev/null || true
           done
           cat bench.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v5
         with: { name: bench, path: brain-lab/bench.md }
+
+  pii:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: brain-lab
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install numpy onnxruntime tokenizers huggingface_hub
+      - name: Probe the PII classifier (ONNX, CPU)
+        run: |
+          echo "# PII classifier probe" > pii.md
+          python tools/bench_pii.py --repo "${{ inputs.pii_repo }}" >> pii.md 2>&1 || { echo "FAILED" >> pii.md; }
+          cat pii.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        with: { name: pii, path: brain-lab/pii.md }

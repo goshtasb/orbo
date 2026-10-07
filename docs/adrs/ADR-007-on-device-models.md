@@ -1,0 +1,38 @@
+# ADR-007: On-device model candidates after SP1 (CPU baseline)
+
+## Status
+Proposed (2026-10-07, draft from the SP1 CPU bench; not accepted). Becomes a decision only after the device
+benchmark (docs/ml/evaluation.md §4; first device the Samsung Galaxy S10+, an "older device", not the budget reference) and the real `screens-v1` / `asks-v1` evals. ADR-003 (runtime, license gate)
+and ADR-006 (stricter-only model) stand.
+
+## Context
+SP1 asks whether small open models can see the screen and talk fast and frugally enough (milestones.md). The first
+measurement is a CPU baseline on a GitHub runner: footprint, latency and output discipline, no accuracy
+(brain-lab/reports/2026-10-07-sp1-cpu-bench.md). Licenses: ADR-003 gate; A3/A4 declarations accepted and pinned
+(brain-lab/third-party-licenses/NOTICE.md).
+
+## Findings so far (CPU runner, 2 vCPU; not phone numbers)
+- Vision candidates, text prompt only: SmolVLM2-2.2B Q4_K_M parsed 37/37 at p95 11.3 s, 3.8 GB RSS; Qwen3-VL-2B
+  Q4_K_M parsed 36/37 at p95 10.9 s, 3.1 GB RSS. Both follow the JSON contract on CPU without a grammar.
+- Text candidates: Qwen3-1.7B Q8_0 and SmolLM3-3B Q4_K_M parsed 0/37 at p95 26–34 s. Likely cause: thinking mode
+  consuming the 200-token budget (hypothesis; run 2 with thinking disabled is pending). Not a verdict on the models.
+- Peak RSS of every llama-server process was 2.8–3.8 GB on x64 with a 4,096 context; the 1.5 GB phone budget needs
+  a 2,048 context, mmap and a device measurement before any candidate is in or out.
+
+- Roblox PII Classifier v2 (A3): valid output on every probe, p95 179 ms on CPU, but 1.8 GB RSS as an F32 ONNX
+  export. Usable on the phone only as an int8 export sharing the memory budget, or not at all in v1.
+
+## Decision (proposed)
+1. Carry the two vision candidates and the two text candidates to the device benchmark unchanged, in the order of
+   CPU footprint; drop any candidate whose parse rate on the CPU baseline is below 0.95 before it reaches the phone.
+2. Treat A3 as an SP1+ candidate conditional on a quantized export that fits beside the vision model; it enters
+   `stranger_contact` as a capped `Detector` only (ADR-006), never as a decision maker.
+3. No fine-tuning before device numbers and the real datasets exist (training.md "default is no training").
+
+## Consequences
+The device sessions decide. Until then the guardian is rules-only (current state) and nothing in this ADR changes
+shipped behavior.
+
+## Alternatives Considered
+Picking models from the CPU numbers alone (rejected: phone memory, battery and thermal are the binding limits);
+skipping the CPU baseline (rejected: it already filters parse failures and footprint for free).
