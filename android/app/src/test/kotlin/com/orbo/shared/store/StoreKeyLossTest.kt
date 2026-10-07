@@ -10,6 +10,7 @@ import com.orbo.shared.profile.ConsentRecord
 import com.orbo.shared.profile.DataStoreProfileRepository
 import com.orbo.shared.profile.KidProfile
 import com.orbo.shared.profile.SettingsSnapshot
+import com.orbo.testing.FakeGuardian
 import com.orbo.testing.FakeSummaries
 import com.orbo.testing.FakeUnlock
 import kotlinx.coroutines.Dispatchers
@@ -62,7 +63,7 @@ class StoreKeyLossTest {
         val snapshot = repo.current() // must not throw
         assertEquals(SettingsSnapshot(), snapshot) // wiped: no consent, no profiles → setup again
         val summaries = FakeSummaries()
-        val vm = HandoffViewModel(FakeUnlock(true), repo, summaries)
+        val vm = HandoffViewModel(FakeUnlock(true), repo, summaries, FakeGuardian())
         val events = ArrayList<HandoffEvent>()
         val job = launch { vm.events.collect { events += it } }
         vm.handOff(Robolectric.buildActivity(FragmentActivity::class.java).get(), KidProfile("sam", "Sam", AgeBand.little))

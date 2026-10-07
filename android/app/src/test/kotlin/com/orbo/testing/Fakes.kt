@@ -44,9 +44,19 @@ class FakeSummaries : SummaryApi {
         started += profileId to policyVersion
         return "session-${started.size}"
     }
-    override suspend fun recordStepIn(sessionId: String, action: String, category: String?, appId: String) = Unit
-    override suspend fun addAppTime(sessionId: String, appId: String, millis: Long) = Unit
+    data class RecordedStepIn(val sessionId: String, val action: String, val category: String?, val appId: String)
+    val stepIns = ArrayList<RecordedStepIn>()
+    val appTime = ArrayList<Pair<String, Long>>()
+    override suspend fun recordStepIn(sessionId: String, action: String, category: String?, appId: String) { stepIns += RecordedStepIn(sessionId, action, category, appId) }
+    override suspend fun addAppTime(sessionId: String, appId: String, millis: Long) { appTime += appId to millis }
     override suspend fun endSession(sessionId: String, reason: String) = Unit
     val flags = ArrayList<String>()
     override suspend fun recordSensitiveFlag(sessionId: String) { flags += sessionId }
+}
+
+class FakeGuardian(private val missing: Set<String> = emptySet()) : com.orbo.features.guardian.GuardianApi {
+    var started = 0
+    override suspend fun start(profileId: String, sessionId: String, onProtectionLost: () -> Unit) { started++ }
+    override fun stop() = Unit
+    override fun missingProtections(context: android.content.Context): Set<String> = missing
 }

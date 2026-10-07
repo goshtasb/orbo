@@ -25,6 +25,8 @@ class OverlayController @Inject constructor() : OverlayApi {
         OrboOverlayService.start(context, profileId, sessionId, nickname)
     }
 
+    override fun setStepInDoneListener(listener: (() -> Unit)?) { onStepInDone = listener }
+
     override fun stop(context: Context) {
         onTap = null; onHoldComplete = null; onStepInDone = null
         _prompt.value = null
