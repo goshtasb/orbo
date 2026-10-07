@@ -19,8 +19,11 @@ Budgets are targets to confirm in Spike 1 and the beta; a miss is a release bloc
 ## Devices and OS
 
 - Android 10 (API 29) and newer; arm64 only.
-- Test matrix: Pixel 11 Pro XL (owner's), one Samsung Galaxy S-series, one mid-range Samsung A-series,
-  one Motorola. Samsung One UI quirks (launcher, accessibility) are in scope.
+- Test matrix: one Samsung Galaxy S-series, one mid-range Samsung A-series, one Motorola, plus a current Pixel
+  as the reference device for budgets when one is available for testing (the owner's Pixel 11 Pro XL is not).
+  Samsung One UI quirks (launcher, accessibility) are in scope. **First test device (2026-10-07): Samsung Galaxy S10+,
+  Android 12 / One UI 4.1 (to confirm). Its latency and battery numbers are "older device" figures, not reference
+  measurements for the budgets above.**
 
 ## Reliability
 

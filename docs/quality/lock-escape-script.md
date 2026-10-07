@@ -1,5 +1,25 @@
 # Lock-escape script (SP2, every release)
 
+## SP2 device notes (Ashkan, 2026-10-07)
+- **First device tested: Samsung Galaxy S10+ (Android 12 / One UI 4.1, to be confirmed by `getprop`).** Samsung One UI is
+  therefore the first launcher/accessibility/DND environment Orbo's lock meets. The Pixel 11 Pro XL is the owner's daily
+  phone and is off-limits for testing.
+- Latency and battery numbers from the S10+ are **"older device"** figures, not reference measurements for nfr.md budgets.
+- Restore Samsung One UI Home as the default launcher at the end of every session.
+
+## Device rules for every session (binding)
+- Never: factory reset, `adb shell rm` outside `com.orbo.app`'s own data, `pm clear` or uninstall of any package other
+  than `com.orbo.app`, root, bootloader or fastboot commands, flashing, or any system setting beyond the SP2 list.
+- SP2 may change only: HOME role, screen pinning, DND, and Orbo's own permissions (accessibility, overlay, notifications,
+  microphone). Record each current value before changing it (`cmd role get-role-holders android.app.role.HOME`,
+  `settings get global zen_mode`, `settings get secure enabled_accessibility_services`, `appops get com.orbo.app
+  SYSTEM_ALERT_WINDOW`, `dumpsys package com.orbo.app | grep -E 'RECORD_AUDIO|POST_NOTIFICATIONS'`).
+- Before any command that changes device state: say what it does and how it is undone, then wait for Ashkan's OK.
+  Read-only commands (`getprop`, `dumpsys`, `cmd role get-…`, `settings get …`) need no approval.
+- At session end restore every changed value, verify each with its read-back command, and report them.
+- The capture tool and all test data write only to `com.orbo.app`'s private storage. Uninstall `com.orbo.app` only
+  when Ashkan asks.
+
 Run on every device in the matrix (nfr.md) with an adult first, then two kids. Zero escapes is the gate
 (test-strategy.md). Record device, OS build, app version, and the result column per row.
 
