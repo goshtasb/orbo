@@ -14,8 +14,9 @@ measurement is a CPU baseline on a GitHub runner: footprint, latency and output 
 ## Findings so far (CPU runner, 2 vCPU; not phone numbers)
 - Vision candidates, text prompt only: SmolVLM2-2.2B Q4_K_M parsed 37/37 at p95 11.3 s, 3.8 GB RSS; Qwen3-VL-2B
   Q4_K_M parsed 36/37 at p95 10.9 s, 3.1 GB RSS. Both follow the JSON contract on CPU without a grammar.
-- Text candidates: Qwen3-1.7B Q8_0 and SmolLM3-3B Q4_K_M parsed 0/37 at p95 26–34 s. Likely cause: thinking mode
-  consuming the 200-token budget (hypothesis; run 2 with thinking disabled is pending). Not a verdict on the models.
+- Text candidates: with thinking at the model default, Qwen3-1.7B Q8_0 and SmolLM3-3B Q4_K_M parsed 0/37 at p95
+  26–34 s; with thinking disabled (run 3) both parsed 37/37 at p50 12.6 s and 24.8 s. Thinking must be off in the
+  answer contract (prompts-and-contracts.md §2), and a grammar (run 4) makes the shape a guarantee rather than a habit.
 - Peak RSS of every llama-server process was 2.8–3.8 GB on x64 with a 4,096 context; the 1.5 GB phone budget needs
   a 2,048 context, mmap and a device measurement before any candidate is in or out.
 

@@ -21,9 +21,25 @@ Runner: 2 vCPU, 7,938 MB RAM. 37 calls per model, `max_tokens` 200, temperature 
 
 Reading the two 0.00 rows: Qwen3 and SmolLM3 are "thinking" models; with `max_tokens` 200 and thinking enabled by
 default, the reply budget is spent on reasoning before any JSON appears, and the 2.5–3× longer latency fits that
-explanation. Run 1 did not log reply text, so this is a hypothesis, not a measurement. Run 2 (same branch, thinking
-disabled via `chat_template_kwargs.enable_thinking=false`, `max_tokens` 300, a 160-char reply sample logged) settles it;
-until it reports, the text-model rows say nothing about those models' ability to follow the JSON contract.
+explanation. Run 1 did not log reply text, so this is a hypothesis, not a measurement. Run 3 below (thinking disabled, `max_tokens` 300, a 160-char reply sample logged) settles it.
+
+### Run 3 — thinking disabled (`chat_template_kwargs.enable_thinking=false`), `max_tokens` 300, reply sample logged
+
+Run 37558847859, same runner class (2 vCPU, 7,937 MB).
+
+| Model (repo:quant) | Ready | Peak RSS | Latency p50 / p95 / max (ms) | Parse rate | First reply (prefix) |
+| --- | --- | --- | --- | --- | --- |
+| SmolVLM2-2.2B Q4_K_M | 20 s | 4,035 MB | 12,637 / 15,514 / 15,605 | 37/37 | `{"adult": 0, "violence": 0, …` (integers, pretty-printed) |
+| Qwen3-VL-2B Q4_K_M | 20 s | 3,515 MB | 15,489 / 16,251 / 16,653 | 37/37 | `{"adult": 0.0, "violence": 0.0, …` |
+| Qwen3-1.7B Q8_0 | 35 s | 4,596 MB | 12,569 / 12,797 / 14,403 | 37/37 | `{"adult": 0.0, "violence": 0.0, …` (one line) |
+| SmolLM3-3B Q4_K_M | 30 s | 4,135 MB | 24,770 / 26,765 / 29,271 | 37/37 | `{"adult": 0.0, "violence": 0.0, …` (one line) |
+
+Reading: the run-1 hypothesis holds. With thinking off, Qwen3-1.7B and SmolLM3-3B produce the JSON object on every
+probe and their p50 drops from 25.5 s to 12.6 s and from 33.5 s to 24.8 s. The vision models were already parsing in
+run 1; their higher latency and RSS in run 3 (for example SmolVLM2 9.4 s → 12.6 s p50, 3.8 → 4.0 GB) come with a
+higher `max_tokens` and pretty-printed replies, and shared-runner variance between runs is unknown; the two runs
+are not a controlled A/B on those two settings. Every model answered the hand-written probes with all-zero scores
+in its first reply; that says nothing about accuracy (these items never score a model).
 
 Peak RSS is llama-server's whole process on x64 with a 4,096-token context: 2.8–3.8 GB for 1.7–2.2B models at Q4/Q8.
 The phone budget is 1.5 GB for app + model (nfr.md); the device measurement with a 2,048 context, mmap and Android's
