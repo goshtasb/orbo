@@ -1,0 +1,20 @@
+name: bench
+# Orbo Kids Safety Benchmark skeleton (ADR-013 Proposed): unit tests only. No model download, no server, no network
+# beyond checkout and pip. Model runs are local and manual (bench/README.md).
+on:
+  push:
+    branches: [dev, main]
+  pull_request:
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - name: Bench tests (loader, adapter guard, rubric, store, runner, no-external-API grep)
+        working-directory: bench
+        run: |
+          set -euo pipefail
+          pip install pyyaml pytest
+          python -m pytest -q

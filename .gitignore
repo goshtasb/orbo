@@ -11,3 +11,6 @@ local.properties
 
 # Agent run logs (S-04 §2: local, attached to the PR)
 runs/
+
+# Benchmark store: raw model outputs, never training data (ADR-013, Invariant 4)
+bench/store/
