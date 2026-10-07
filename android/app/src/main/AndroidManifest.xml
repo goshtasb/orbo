@@ -42,12 +42,13 @@
             </intent-filter>
         </activity>
 
-        <!-- Kid mode host (K1). Not exported: only Orbo starts it. Pinning + DND via LockController (SP2). -->
+        <!-- Kid mode host (K1). Not exported: only Orbo starts it. Pinning + DND via LockController (SP2).
+             Not excluded from Recents: as its own task root (S10+ session 2) One UI answered "cannot pin" to a task
+             hidden from Recents; Recents is blocked while pinned anyway and the task ends with the session. -->
         <activity
             android:name=".features.lock.ui.KidActivity"
             android:exported="false"
             android:screenOrientation="portrait"
-            android:excludeFromRecents="true"
             android:lockTaskMode="if_whitelisted"
             android:taskAffinity="com.orbo.app.kidmode"
             android:launchMode="singleTask" />
