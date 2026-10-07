@@ -74,6 +74,13 @@
 - At session end restore every changed value, verify each with its read-back command, and report them.
 - The capture tool and all test data write only to `com.orbo.app`'s private storage. Uninstall `com.orbo.app` only
   when Ashkan asks.
+- **No coordinate taps at all on this phone** (ruling 2026-10-07, after a blind `input tap` landed on the Samsung app
+  drawer and opened one of Ashkan's apps). Only element-based actions on Orbo's own views (uiautomator by resource id
+  or text), each after a focus check (`dumpsys window | grep mCurrentFocus`) confirms `com.orbo.app`. Anything outside
+  Orbo is done by Ashkan. Caveat from session 1: `uiautomator dump` unbinds accessibility services and ends a running
+  session (guardian fails closed), so element-based actions are for the parent app only, never during kid mode.
+- Save the evidence of a step (`logcat -d`, screenshot) before clearing the log; `logcat -b events` and `dumpsys dropbox`
+  keep activity and crash records when the main buffer is gone.
 
 Run on every device in the matrix (nfr.md) with an adult first, then two kids. Zero escapes is the gate
 (test-strategy.md). Record device, OS build, app version, and the result column per row.

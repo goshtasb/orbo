@@ -36,8 +36,9 @@ class RefusalMessageTest {
     fun openSettingsOnlyWhereTheDeviceResolvesAScreen() {
         assertNull(refusalMessage(context, token, manufacturer = "samsung")!!.settings, "nothing resolves on a bare test device")
         val info = ResolveInfo().apply { activityInfo = ActivityInfo().apply { packageName = "com.android.settings"; name = "Security" } }
-        shadowOf(context.packageManager).addResolveInfoForIntent(Intent(Settings.ACTION_SECURITY_SETTINGS), info)
-        assertEquals(Settings.ACTION_SECURITY_SETTINGS, refusalMessage(context, token, manufacturer = "samsung")!!.settings?.action)
+        shadowOf(context.packageManager).addResolveInfoForIntent(Intent(Settings.ACTION_SETTINGS), info)
+        assertEquals(Settings.ACTION_SETTINGS, refusalMessage(context, token, manufacturer = "samsung")!!.settings?.action, "Samsung: Settings home, never the security screen that crashed")
+        assertEquals(Settings.ACTION_SETTINGS, refusalMessage(context, token, manufacturer = "Google")!!.settings?.action, "no alias resolves: Settings home")
         assertEquals(Settings.ACTION_HOME_SETTINGS, refusalMessage(context, "protection_missing:home_role,overlay")!!.settings?.action)
     }
 

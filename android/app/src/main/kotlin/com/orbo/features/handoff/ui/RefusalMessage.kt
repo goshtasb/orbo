@@ -36,9 +36,10 @@ fun refusalMessage(context: Context, reason: String, manufacturer: String = Buil
 }
 
 /**
- * Stock Android: the Settings app's screen-pinning alias (unverified on a Pixel; resolved at runtime, else Security).
- * Samsung One UI 4.1 routes that alias to the Settings home page and exports no pinning activity (S10+ session 2), so
- * there the button opens Biometrics and security, the first step of the copy's path.
+ * Stock Android: the Settings app's screen-pinning alias (unverified on a Pixel; resolved at runtime). Everywhere else,
+ * and on Samsung always, the Settings home page with the written path (ruling 2026-10-07): One UI 4.1 routes the alias to
+ * its home page, exports no pinning activity, and its Biometrics and security screen crashed when opened by intent
+ * (S10+ session 2, `Tile.getKey` NullPointerException in Samsung's dynamic menu).
  */
 private fun pinningSettingsIntent(context: Context, samsung: Boolean): Intent? {
     val pm = context.packageManager
@@ -46,5 +47,5 @@ private fun pinningSettingsIntent(context: Context, samsung: Boolean): Intent? {
         val alias = Intent().setClassName("com.android.settings", "com.android.settings.Settings\$ScreenPinningSettingsActivity")
         if (pm.resolveActivity(alias, 0) != null) return alias
     }
-    return Intent(Settings.ACTION_SECURITY_SETTINGS).takeIf { pm.resolveActivity(it, 0) != null }
+    return Intent(Settings.ACTION_SETTINGS).takeIf { pm.resolveActivity(it, 0) != null }
 }
