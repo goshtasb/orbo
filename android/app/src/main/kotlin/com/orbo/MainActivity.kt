@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Intent
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
@@ -36,16 +37,25 @@ import javax.inject.Inject
 class MainActivity : FragmentActivity() {
     @Inject lateinit var lock: LockApi
     private val handoff: HandoffViewModel by viewModels()
+    private val summaryToOpen = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        summaryToOpen.value = intent.getStringExtra("summaryId")
         setContent { OrboTheme { ParentRoot() } }
+    }
+
+    /** X1 ends in P9: the exit flow re-delivers this running activity an intent carrying the session id. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra("summaryId")?.let { summaryToOpen.value = it }
     }
 
     @Composable
     private fun ParentRoot() {
-        var summaryId by rememberSaveable { mutableStateOf(intent.getStringExtra("summaryId")) } // X1 lands on P9
+        var summaryId by summaryToOpen // X1 lands on P9 (set on create and on new intents)
         val phase by handoff.phase.collectAsState()
         LaunchedEffect(Unit) {
             handoff.events.collect { event ->

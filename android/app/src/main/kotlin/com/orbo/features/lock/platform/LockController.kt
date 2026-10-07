@@ -39,7 +39,7 @@ class LockController @Inject constructor(@ApplicationContext private val context
     /** DND on (priority only) and screen pinning for [activity]. Pinning asks the user to confirm unless Orbo is device owner. */
     fun engage(activity: Activity) {
         if (hasDndAccess()) {
-            previousFilter = notifications.currentInterruptionFilter
+            if (previousFilter == null) previousFilter = notifications.currentInterruptionFilter // first engage only (S10+: re-engage overwrote it with PRIORITY)
             notifications.setInterruptionFilter(NotificationManager.INTERRUPTION_FILTER_PRIORITY)
         }
         val am = activity.getSystemService(ActivityManager::class.java)

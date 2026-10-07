@@ -38,6 +38,23 @@
 - Run 2 ended with an exit prompt nobody explained; the build at that time logged no exit source. Later builds log
   `OrboExit: source: …`; `onInterrupt()` is no longer treated as protection loss.
 - Package visibility: `<queries>` for launcher activities was required for K1 to list installed approved apps.
+- **Run 4 results (same-task launch build):** Clock and Calculator opened inside Orbo's pinned task (`PINNED`
+  throughout, no violation), Back returned to K1, the single Orbo floated over the Calculator (K2), K3 from the
+  overlay listened (on-device recognizer) and spoke the scripted fallback via Samsung TTS, Home / Recents / shade
+  left the pinned app resumed (rows 1, 2, 4 held), X1 hold → `source: overlay hold` → unlock → `exit confirmed`.
+- **Mystery exit of run 2 explained:** `uiautomator dump` unbinds other accessibility services for its duration; the
+  guardian saw `service_destroyed` and failed closed to the parent unlock. Correct behavior; never run uiautomator
+  during a session. (The reconnect loop is visible in the log: unbind → destroyed → connected.)
+- **Findings for engineering:** (e) X1 landed on P8, not P9, when MainActivity was already running (`onNewIntent` not
+  handled) → fixed. (f) `zen_mode` stayed 1 after exit: every `onResume` re-engage overwrote the remembered filter →
+  fixed (remember once). (g) Samsung Game Booster classified Orbo as a game (`SGM:GameManager MSG_APP_CREATE`) and
+  its touch lock engaged over P8 while idle, blocking all taps → `android:appCategory="productivity"` added; verify
+  on the next install. (h) After a reboot the active session is only in memory: `OrboHomeActivity` would open the
+  parent app, not kid mode → P0 for M2: persist the active session in the encrypted settings store and resume locked.
+- **Findings for design:** (i) the system "Pin this app?" dialog appears on every hand-off (non-device-owner pinning
+  cannot be pre-approved) → the H1 countdown must expect it, or setup must explain it once; (j) floating Orbo's
+  default corner (bottom-right) covered the Calculator's "=" key; the design clamps Y but not app content → Round 2
+  question (smarter default spot, or remember the kid's last drag position per app).
 
 ## Device rules for every session (binding)
 - Never: factory reset, `adb shell rm` outside `com.orbo.app`'s own data, `pm clear` or uninstall of any package other
