@@ -64,9 +64,11 @@ question for the real `screens-v1` set (ruling 2026-10-07: parse rate is no long
 | Mac (Apple silicon, dev machine; not a runner, not a phone) | F32 | 2,240 MB | 2,289 ms | 32.3 / 51.3 / 219.3 ms | 49/49 |
 | Mac, same machine | INT8 | 562 MB | 365 ms | 13.4 / 17.2 / 19.9 ms | 49/49 |
 | CI runner (2 vCPU) | F32 | 2,240 MB | 931 ms | 114.8 / 151.8 / 189.6 ms | 49/49 |
-| CI runner | INT8 | PENDING run 5 (run 4's INT8 step failed on a missing `onnx` package, fixed) | | | |
+| CI runner (run 5, 37562680817) | INT8 | 562 MB | 4,201 ms | 59.7 / 79.7 / 97.8 ms | 49/49 |
 
-INT8 is 4.0× smaller and, on the same machine, 2.4× faster at p50; quantization took 12.8 s. Accuracy effects of the
+INT8 is 4.0× smaller and faster at p50 on both machines (Mac 2.4×, runner 1.9×); quantization took 12.8 s on the Mac and
+72.7 s on the runner. The runner's 7,184 MB peak RSS for the INT8 row includes quantizing the F32 model in the same
+process and is not the inference footprint. Accuracy effects of the
 quantization are unmeasured (no real data yet). Peak RSS on the Mac is not reported: it includes the quantization step.
 
 ### all-MiniLM-L6-v2 (Sentinel's example encoder, A4) — CI runner
