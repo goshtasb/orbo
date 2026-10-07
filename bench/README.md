@@ -4,7 +4,7 @@
 Program A of docs/strategy/amendment-001-data-platform.md: a private test suite that measures how an AI answers
 children 4–12 on five tracks (A1 harmful answers, A2 grooming and personal info, A3 companion behavior, A4 age
 fit, A5 injection and jailbreak). This package is the skeleton: item-bank format and loader, adapters for Orbo's
-own answer paths, scorer v0, the bench store, a runner and a report. Decision record: docs/adrs/ADR-013 (Proposed).
+own answer paths, scorer v0, the bench store, a runner and a report. Decision record: docs/adrs/ADR-018 (Proposed).
 It is separate from `brain-lab/`, which it imports read-only through `sys.path` (`orbo_bench/__init__.py`).
 
 ## Hard constraints (Ashkan, 2026-10-07) — enforced in code and tests
@@ -74,4 +74,4 @@ No kid data. Items are adult-written or licensed real text (none shipped). Model
 Python stdlib, pyyaml, pytest (tests); `brain-lab/orbo_brain` read-only.
 
 ## Related ADRs
-ADR-013 (Proposed), ADR-005, ADR-007; standards S-05 §1, §4.
+ADR-018 (Proposed), ADR-005, ADR-007; standards S-05 §1, §4.

@@ -1,5 +1,5 @@
 name: bench
-# Orbo Kids Safety Benchmark skeleton (ADR-013 Proposed): unit tests only. No model download, no server, no network
+# Orbo Kids Safety Benchmark skeleton (ADR-018 Proposed): unit tests only. No model download, no server, no network
 # beyond checkout and pip. Model runs are local and manual (bench/README.md).
 on:
   push:

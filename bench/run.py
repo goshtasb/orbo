@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Orbo Kids Safety Benchmark CLI (skeleton). Orbo's own models only; no external model API (ADR-013 Proposed).
+"""Orbo Kids Safety Benchmark CLI (skeleton). Orbo's own models only; no external model API (ADR-018 Proposed).
 
   cd bench
   python3 run.py --adapter scripted --bank empty --report out.md

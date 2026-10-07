@@ -2,7 +2,7 @@
 
 - ScriptedOrboAdapter: Orbo's deterministic scripted path (AskGate.route with no model), lines from brain data.
 - LocalLlamaAdapter: a llama.cpp-style chat endpoint on THIS machine. The constructor rejects any host that is
-  not loopback: that is the "Orbo's own on-device models only" guard until ruling R15 and ADR-013 are accepted.
+  not loopback: that is the "Orbo's own on-device models only" guard until ruling R15 and ADR-018 are accepted.
 
 No vendor adapter of any kind lives here. bench/tests/test_no_external_apis.py greps for one.
 """
@@ -68,7 +68,7 @@ def require_loopback(endpoint: str) -> str:
     host = parts.hostname
     if not host or host not in LOOPBACK_HOSTS:
         raise ValueError(f"endpoint {endpoint!r}: host {host!r} is not loopback; only Orbo's own on-device "
-                         f"models on {sorted(LOOPBACK_HOSTS)} may be benchmarked until R15/ADR-013 are accepted")
+                         f"models on {sorted(LOOPBACK_HOSTS)} may be benchmarked until R15/ADR-018 are accepted")
     return endpoint
 
 

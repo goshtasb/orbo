@@ -1,4 +1,4 @@
-# ADR-013: Orbo Kids Safety Benchmark — bench store, adapter allowlist, item sources, scorer v0
+# ADR-018: Orbo Kids Safety Benchmark — bench store, adapter allowlist, item sources, scorer v0
 
 ## Status
 Proposed (2026-10-07, draft with the `bench/` skeleton; not accepted). Depends on Ashkan's rulings R14 (item

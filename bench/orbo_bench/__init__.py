@@ -1,4 +1,4 @@
-"""Orbo Kids Safety Benchmark, skeleton (docs/strategy/amendment-001-data-platform.md §2, ADR-013 Proposed).
+"""Orbo Kids Safety Benchmark, skeleton (docs/strategy/amendment-001-data-platform.md §2, ADR-018 Proposed).
 
 Hard constraints (Ashkan, 2026-10-07): runs against Orbo's own on-device models only; no external model API of
 any kind until R14/R15 and the ADR are accepted; no generated items (empty bank shipped); model outputs live only
