@@ -18,9 +18,14 @@ slices); CI with all gates; encrypted stores.
 
 ## M2 — Lock and hand-off (≈ 2 weeks)
 E1 setup (without final UX polish), E2 hand-off, E3 lock, E7 exit. Lock-escape suite green.
+A5 (competitor-learnings): general AI chat apps are off the default allowlist and shown locked in P4 like
+messaging; the list is policy data (`apps.yaml`), shipped with the policy eval report.
 
 ## M3 — Guardian (≈ 2 weeks)
 E6 with rules + chosen model; fail-closed paths; `screens-v1` eval set built and gates met.
+A2 (competitor-learnings): `stranger_contact` context rule families (asking age/school/location, move-to-private,
+secrecy, gifts/Robux offers, photo requests) in `rules.yaml`, with before/after eval numbers in the PR.
+A1: vision detector acts on an image category only with 2-of-3 frame confirmation (model-architecture.md §4).
 
 ## M4 — Orbo (≈ 2 weeks)
 E4 overlay and animation, E5 Ask Orbo on-device; relay v1 + cloud help opt-in.
@@ -36,10 +41,10 @@ Self-reviewed compliance checklist, privacy policy, Play developer account and l
 | Epic | First tickets |
 | --- | --- |
 | Brain | KMP module scaffold · port decision engine · policy codegen · parity fixtures · model detector over llama.cpp |
-| Setup (E1) | Consent screen + record · profile CRUD · allowlist picker · permission walkthrough |
+| Setup (E1) | Consent screen + record · profile CRUD · allowlist picker (A5: AI chat apps locked by default, policy data) · permission walkthrough |
 | Hand-off (E2) | QS tile · start flow with BiometricPrompt · persistent notice |
 | Lock (E3) | Launcher role · pinning · DND · reboot resume · escape suite |
-| Guardian (E6) | Accessibility snapshotter · step-in overlay · return-to-app · fail-closed watchdog |
+| Guardian (E6) | Accessibility snapshotter · step-in overlay · return-to-app · fail-closed watchdog · A2 stranger-contact context rules (eval report) · A1 frame confirmation |
 | Overlay (E4) | Floating Orbo · drag · animation states |
 | Ask (E5) | STT/TTS · routing · relay client · answer safety re-check |
 | Relay | /v1/token · /v1/ask · rate limit · no-body logging · deploy dev |
