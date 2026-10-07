@@ -41,6 +41,44 @@ higher `max_tokens` and pretty-printed replies, and shared-runner variance betwe
 are not a controlled A/B on those two settings. Every model answered the hand-written probes with all-zero scores
 in its first reply; that says nothing about accuracy (these items never score a model).
 
+### Run 4 — grammar enforced (JSON schema → GBNF on the server), thinking off, `max_tokens` 300
+
+Run 37561068782, 49 probes (the seed grew to 49 with policy 1.3.0).
+
+| Model (repo:quant) | Ready | Peak RSS | Latency p50 / p95 / max (ms) | Parse rate |
+| --- | --- | --- | --- | --- |
+| SmolVLM2-2.2B Q4_K_M | 20 s | 3,924 MB | 9,468 / 10,255 / 13,963 | 49/49 |
+| Qwen3-VL-2B Q4_K_M | 36 s | 3,172 MB | 7,791 / 8,398 / 11,475 | 49/49 |
+| Qwen3-1.7B Q8_0 | 30 s | 2,758 MB | 10,483 / 11,142 / 15,052 | 49/49 |
+| SmolLM3-3B Q4_K_M | 25 s | 3,527 MB | 13,350 / 15,091 / 23,076 | 49/49 |
+
+Reading: with the contract enforced by a grammar every model returns the required object on every probe (integer
+values, fixed key set), and the text models are faster than in run 3 (Qwen3-1.7B p50 12.6 → 10.5 s, SmolLM3 24.8 →
+13.4 s) because the grammar stops free-form continuation. Shape is now a guarantee; what the values mean remains a
+question for the real `screens-v1` set (ruling 2026-10-07: parse rate is no longer a drop criterion).
+
+### Roblox PII Classifier v2 — INT8 (onnxruntime dynamic quantization)
+
+| Where | Mode | Model on disk | Load | Latency p50 / p95 / max | Valid output |
+| --- | --- | --- | --- | --- | --- |
+| Mac (Apple silicon, dev machine; not a runner, not a phone) | F32 | 2,240 MB | 2,289 ms | 32.3 / 51.3 / 219.3 ms | 49/49 |
+| Mac, same machine | INT8 | 562 MB | 365 ms | 13.4 / 17.2 / 19.9 ms | 49/49 |
+| CI runner (2 vCPU) | F32 | 2,240 MB | 931 ms | 114.8 / 151.8 / 189.6 ms | 49/49 |
+| CI runner | INT8 | PENDING run 5 (run 4's INT8 step failed on a missing `onnx` package, fixed) | | | |
+
+INT8 is 4.0× smaller and, on the same machine, 2.4× faster at p50; quantization took 12.8 s. Accuracy effects of the
+quantization are unmeasured (no real data yet). Peak RSS on the Mac is not reported: it includes the quantization step.
+
+### all-MiniLM-L6-v2 (Sentinel's example encoder, A4) — CI runner
+
+| File | Size | Load | Latency p50 / p95 / max | Dims | Peak RSS |
+| --- | --- | --- | --- | --- | --- |
+| `onnx/model.onnx` (F32) | 90.4 MB | 114 ms | 37.4 / 40.2 / 45.2 ms | 384 | 240 MB |
+| `onnx/model_quint8_avx2.onnx` | 23.0 MB | 93 ms | 29.4 / 30.6 / 31.0 ms | 384 | 146 MB |
+
+The lighter grooming signal is light indeed: 23 MB and tens of milliseconds per message on a 2 vCPU runner. Its
+value depends entirely on real conversation sets (ruling R12), which do not exist yet.
+
 Peak RSS is llama-server's whole process on x64 with a 4,096-token context: 2.8–3.8 GB for 1.7–2.2B models at Q4/Q8.
 The phone budget is 1.5 GB for app + model (nfr.md); the device measurement with a 2,048 context, mmap and Android's
 accounting (model-architecture.md §3) is the one that counts. 2 vCPU latency is not comparable to a phone's big cores.

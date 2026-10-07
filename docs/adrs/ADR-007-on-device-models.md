@@ -17,7 +17,11 @@ measurement is a CPU baseline on a GitHub runner: footprint, latency and output 
 - Text candidates: with thinking at the model default, Qwen3-1.7B Q8_0 and SmolLM3-3B Q4_K_M parsed 0/37 at p95
   26–34 s; with thinking disabled (run 3) both parsed 37/37 at p50 12.6 s and 24.8 s. Thinking must be off in the
   answer contract (prompts-and-contracts.md §2), and a grammar (run 4) makes the shape a guarantee rather than a habit.
-- Peak RSS of every llama-server process was 2.8–3.8 GB on x64 with a 4,096 context; the 1.5 GB phone budget needs
+- Grammar on (run 4): all four candidates 49/49 with integer values and the fixed key set; text models faster than
+  without the grammar. Shape is guaranteed; values await real screens.
+- A3 INT8: 562 MB (4.0× smaller than F32), 2.4× faster at p50 on the same machine, outputs valid; accuracy effect
+  unmeasured. A4 encoder all-MiniLM-L6-v2 quint8: 23 MB, ~30 ms per message on a 2 vCPU runner, 146 MB RSS.
+- Peak RSS of every llama-server process was 2.8–3.9 GB on x64 with a 4,096 context; the 1.5 GB phone budget needs
   a 2,048 context, mmap and a device measurement before any candidate is in or out.
 
 - Roblox PII Classifier v2 (A3): valid output on every probe, p95 179 ms on CPU, but 1.8 GB RSS as an F32 ONNX
