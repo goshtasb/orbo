@@ -2,6 +2,19 @@
 
 Durations are estimates for one developer plus Claude Code. Each milestone ends with its gate met.
 
+## Trajectory (Amendment 002, 2026-10-07)
+
+| Priority | Program | Work orders | Gate |
+| --- | --- | --- | --- |
+| P0 | App: pinning, escape rows, Round 1 on device, 3rd-grade class pilot | WO-1 `fix/pinning-escape`, WO-2 `feat/pilot-readiness` | 16 escape rows, zero escapes; a parent installs, sets up and hands off without a cable |
+| — | Structure: label/action split, band map, standard generator | WO-3 (ADR-012), WO-4, WO-5 | golden cases unchanged, parity green, generated `standard/` current |
+| P1 | Orbo Kids Screen Dataset engine | WO-6 `feat/dataset-engine` (ADR-013) | 20-screen pilot set capture → release with κ report |
+| P2 | Audit test for ages 4–7, voice, AI toys (`bench/`) | WO-7 `feat/bench-audit` (ADR-014) | report from 5 example items on Orbo's own text model |
+| P3 | C app moment reports, design only | WO-8 (ADR-015) | `telemetry/README.md` only |
+
+P1/P2 work happens only when P0 is not blocked on Claude Code; P0 wins every conflict. Program D (labeling service) is
+dropped. The milestones below (M0–M6) describe the app track (P0) and stay valid.
+
 ## M0 — Spikes (≈ 2 weeks): decide feasibility before building
 
 | Spike | Question | Method | Exit criteria |

@@ -12,8 +12,9 @@ visual design and the working brain engine. It is the `dev` branch of the privat
 5. [docs/architecture/](./docs/architecture/system.md): system, network, security, flows, data model.
 6. [design/README.md](./design/README.md) and [design/v1/README.md](./design/v1/README.md): approved visuals.
 7. [docs/plan/milestones.md](./docs/plan/milestones.md) and [rulings-needed.md](./docs/plan/rulings-needed.md).
-8. [docs/strategy/amendment-001-data-platform.md](./docs/strategy/amendment-001-data-platform.md): Orbo as a data platform
-   (benchmark, label standard); what is built now (§5) and what waits for rulings R14–R17.
+8. [docs/strategy/amendment-002-trajectory-architecture.md](./docs/strategy/amendment-002-trajectory-architecture.md):
+   the current trajectory (P0–P3), target architecture and work orders WO-1..WO-8. It supersedes the conflicting
+   parts of [amendment 001](./docs/strategy/amendment-001-data-platform.md).
 
 ## 2. What exists today
 
@@ -45,6 +46,14 @@ visual design and the working brain engine. It is the `dev` branch of the privat
 
 Each step ends with the CLAUDE.md acceptance criteria met and a report that names what was not checked.
 
+## 3a. Trajectory (Amendment 002, 2026-10-07)
+
+Priority order, not to be reordered without Ashkan: **P0 app** (WO-1 pinning and escape rows, WO-2 pilot readiness) →
+**P1 dataset engine** (WO-6, ADR-013) → **P2 audit test** (WO-7, ADR-014; Orbo's own models only until R14/R15) →
+**P3 C design only** (WO-8, ADR-015). Structural work orders WO-3 (label/action split, ADR-012), WO-4 (band map) and
+WO-5 (standard generator) follow P0. One branch and PR per work order; WO-3, WO-6 and WO-7 wait for their ADRs to be
+accepted before merge. Program D is dropped. Full text: `docs/strategy/amendment-002-trajectory-architecture.md`.
+
 ## 4. Do not build yet
 
 - Round 2 screens: P1–P7 setup, P10 settings, K5, K6, F1 and the app/notification/QS icons (not designed).
@@ -64,6 +73,8 @@ Each step ends with the CLAUDE.md acceptance criteria met and a report that name
 | Anthropic API account (cost estimate in `docs/plan/anthropic-costs.md`) | Relay dev deploy, cloud help |
 | Apple Family Controls entitlement | iOS (later) |
 | R14–R17 (amendment 001: benchmark item sources, vendor APIs in `bench/`, when to publish the B spec, names) | First external benchmark run, spec publication |
+| R18–R20 (amendment 002: trademark search, dataset storage provider, pilot distribution path) | Publication and store listing, WO-6, WO-2 |
+| ADR-012 / 013 / 014 acceptance (WO-3, WO-6, WO-7); ADR-015 later (C) | Merge of those work orders |
 
 ## 6. Non-negotiables (full text in CLAUDE.md; listed so nobody misses them)
 

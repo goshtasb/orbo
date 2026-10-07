@@ -24,8 +24,9 @@ Everything a developer needs before writing code. Status: **ready; UX approved 2
 | Plan, spikes, backlog | [plan/milestones.md](./plan/milestones.md) | Ready |
 | Rulings | [plan/rulings-needed.md](./plan/rulings-needed.md) | Updated 2026-10-06 |
 | Competitor learnings (what we adopt, what we never copy) | [strategy/competitor-learnings.md](./strategy/competitor-learnings.md) | Ruled 2026-10-06; §3 binding |
-| Amendment 001: data platform (benchmark A, label standard B; C + D pipeline) | [strategy/amendment-001-data-platform.md](./strategy/amendment-001-data-platform.md) | Direction approved 2026-10-07; specs proposed until each ADR is accepted; R14–R17 open |
-| Label standard artifacts (`standard/`: taxonomy-v1.json, label-schema-v1.json) and benchmark skeleton (`bench/`) | amendment §5 "Now" | In progress on separate branches; nothing published (R16) |
+| Amendment 001: data platform (benchmark A, label standard B; C + D pipeline) | [strategy/amendment-001-data-platform.md](./strategy/amendment-001-data-platform.md) | Direction approved 2026-10-07; partly superseded by Amendment 002 |
+| **Amendment 002: trajectory reset and architecture** (P0 app → P1 dataset → P2 audit test → P3 C design; work orders WO-1..WO-8) | [strategy/amendment-002-trajectory-architecture.md](./strategy/amendment-002-trajectory-architecture.md) | Direction approved 2026-10-07; ADR-012/013/014 proposed with WO-3/6/7; R14–R20 open |
+| New modules `standard/` (generated), `dataset/`, `bench/`, `telemetry/` (reserved) | Amendment 002 §3 | Built per work order; nothing published (R16); no data in git |
 | Anthropic cost estimate | [plan/anthropic-costs.md](./plan/anthropic-costs.md) | Ready |
 | On-device engines | [plan/engines.md](./plan/engines.md) | Candidates verified; SP1 pending |
 | ML architecture and processes (non-Claude models) | [ml/](./ml/README.md) | Design written; nothing trained or benchmarked (SP1) |

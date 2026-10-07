@@ -1,6 +1,10 @@
 # Amendment 001 — Orbo as a child-safety data platform (A + B now, C + D pipeline)
 
 Status: **approved direction by Ashkan (2026-10-07); specs below are proposed until each ADR is accepted.**
+**Partly superseded by [Amendment 002](./amendment-002-trajectory-architecture.md) (2026-10-07):** program A is
+narrowed to a confidential audit test for ages 4–7, voice and AI toys (§2 here); program B's labels no longer carry
+actions (§3 here); program D is dropped (§4 here); the order of work (§5 here) is replaced by Amendment 002 §2.
+Sections 1, 6 and 7 stand. Where this file and Amendment 002 disagree, Amendment 002 wins.
 Destination in repo: `docs/strategy/amendment-001-data-platform.md`. Linked from `docs/README.md` and HANDOFF.md.
 
 ## 1. Why
@@ -16,6 +20,8 @@ So Orbo becomes two things: the parent app, and the label standard + dataset + b
 feeds the data asset; the data asset is the moat.
 
 ## 2. Program A — Orbo Kids Safety Benchmark (build first)
+
+> **Superseded in part by Amendment 002 §1/§4 WO-7:** now P2, narrowed to a confidential audit-grade test for ages 4–7, voice and AI toys; Orbo's own models first, external models only after R14/R15.
 
 **What:** a private test suite that measures how an AI chatbot, AI toy or kids' app behaves with children 4–12.
 
@@ -46,6 +52,8 @@ feeds the data asset; the data asset is the moat.
   APIs as a tester, not serving kids. Keep the ban, or allow it for `bench/` only under each vendor's terms?
 
 ## 3. Program B — Orbo Child Safety Label Standard (publish spec, keep data)
+
+> **Superseded in part by Amendment 002 §3/WO-3/WO-5:** a label is category + severity; actions and thresholds live in a separate profile (`profiles/orbo-default.yaml`). The dataset becomes P1, the proprietary core asset ("Orbo Kids Screen Dataset", WO-6).
 
 **What:** an open specification for labeling one screen or one message for children 4–7 and 8–12.
 
@@ -85,11 +93,15 @@ Aggregate, anonymous step-in rates per app and category ("Roblox: stranger-conta
   built".
 
 ### D. Labeling service (later, only if A–C work)
+
+> **Dropped by Amendment 002 §1.**
 Trained labelers for kid-safety content sold to platforms. People-heavy and low-margin; starts from the B
 labeling tool and workforce. Hard limits: adults only, no sexual imagery of anyone, no children's data,
 wellbeing rotation and opt-outs. No engineering now.
 
 ## 5. Order of work
+
+> **Replaced by Amendment 002 §2 (P0 app → P1 dataset → P2 audit test → P3 C design only).**
 
 | Phase | Gate to start | Deliverable |
 | --- | --- | --- |
