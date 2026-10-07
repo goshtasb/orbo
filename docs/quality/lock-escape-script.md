@@ -6,6 +6,11 @@
   phone and is off-limits for testing.
 - Latency and battery numbers from the S10+ are **"older device"** figures, not reference measurements for nfr.md budgets.
 - Restore Samsung One UI Home as the default launcher at the end of every session.
+- **Session 1 baseline (2026-10-07, read-only, before any change):** SM-G975F, Android 12 (API 31), One UI 4.1 (40100),
+  security patch 2023-03-01, build G975FXXSGHWC1. HOME = `com.sec.android.app.launcher/.activities.LauncherActivity`
+  (resolved via `cmd package resolve-activity`; `cmd role get-role-holders` is not available on this build). `zen_mode` 0
+  (DND off). `enabled_accessibility_services` null. `lock_to_app_enabled` null (default). Orbo not installed. Battery 31 %.
+  Restore command for HOME: `adb shell cmd package set-home-activity com.sec.android.app.launcher/.activities.LauncherActivity`.
 
 ## Device rules for every session (binding)
 - Never: factory reset, `adb shell rm` outside `com.orbo.app`'s own data, `pm clear` or uninstall of any package other
