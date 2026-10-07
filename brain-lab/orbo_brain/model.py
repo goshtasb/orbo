@@ -63,7 +63,7 @@ def perf_summary(det: "ModelDetector") -> dict:
     pct = lambda p: round(lat[min(len(lat) - 1, int(p * len(lat)))], 1) if lat else None
     return {"calls": det.calls, "parse_failures": det.parse_failures,
             "parse_rate": round(1 - det.parse_failures / det.calls, 4) if det.calls else None,
-            "latency_ms_p50": pct(0.5), "latency_ms_p95": pct(0.95), "latency_ms_max": pct(1.0), "first_reply_sample": det.first_reply}
+            "latency_ms_p50": pct(0.5), "latency_ms_p95": pct(0.95), "latency_ms_max": pct(1.0), "first_reply_sample": getattr(det, "first_reply", None)}
 
 
 class ModelDetector:
