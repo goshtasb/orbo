@@ -29,7 +29,7 @@ kid question ────▶ sensitive filter ─▶ local model | Claude (opt-i
 ## Run
 
 ```
-pip install pyyaml pytest
+pip install pyyaml pytest jsonschema
 python -m pytest -q                 # behavior the ports must match
 python -m orbo_brain.evaluate       # rules-only eval, both age bands
 python -m orbo_brain.evaluate --model http://127.0.0.1:8080/v1/chat/completions   # with a model
