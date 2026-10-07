@@ -1,4 +1,4 @@
-# ADR-014: The standards checker scans one checkout: nested worktrees and `.claude/` are out of scope
+# ADR-016: The standards checker scans one checkout: nested worktrees and `.claude/` are out of scope
 
 ## Status
 Proposed (2026-10-07). CLAUDE.md requires an ADR for any change to `scripts/check_standards.py`.

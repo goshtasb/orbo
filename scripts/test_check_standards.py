@@ -65,7 +65,7 @@ def test_other_rules_still_fire():
 
 
 def test_nested_checkouts_and_claude_dir_are_not_scanned():
-    """ADR-014: an agent worktree under .claude/ or any directory with its own .git is another checkout."""
+    """ADR-016: an agent worktree under .claude/ or any directory with its own .git is another checkout."""
     import shutil
     nested = cs.ROOT / "zzprobe-nested"
     claude = cs.ROOT / ".claude" / "worktrees" / "zzprobe-agent"

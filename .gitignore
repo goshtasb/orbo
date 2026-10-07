@@ -12,5 +12,5 @@ local.properties
 # Agent run logs (S-04 §2: local, attached to the PR)
 runs/
 
-# Claude Code agent worktrees (ADR-014)
+# Claude Code agent worktrees (ADR-016)
 .claude/worktrees/

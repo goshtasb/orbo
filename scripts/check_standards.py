@@ -60,7 +60,7 @@ def files(args: list[str]) -> list[Path]:
     out = []
     for dirpath, dirnames, filenames in os.walk(ROOT):
         d = Path(dirpath)
-        # ADR-014: a nested checkout (agent worktree, bundle, clone) is checked by its own run, never from here.
+        # ADR-016: a nested checkout (agent worktree, bundle, clone) is checked by its own run, never from here.
         dirnames[:] = [n for n in dirnames if n not in SKIP_DIRS and not (d / n / ".git").exists()]
         out.extend(d / f for f in filenames if Path(f).suffix in CHECKED_EXT)
     return out
