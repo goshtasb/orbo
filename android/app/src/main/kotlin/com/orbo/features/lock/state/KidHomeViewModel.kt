@@ -66,6 +66,6 @@ class KidHomeViewModel @Inject constructor(
         }
     }
 
-    /** Opens an approved app. The lock (launcher role, pinning) that keeps the kid inside it is SP2 / M2. */
-    fun launchIntent(app: InstalledApp): Intent? = installedApps.launchIntent(app.packageName)
+    /** Opens an approved app inside Orbo's (pinned) task; see InstalledApps.launchIntentInCallerTask (SP2). */
+    fun launchIntent(app: InstalledApp): Intent? = installedApps.launchIntentInCallerTask(app.packageName)
 }

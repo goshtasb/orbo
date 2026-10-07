@@ -39,6 +39,7 @@ def test_policy_validates():
     assert set(p.app_lines) == {"time_warning", "time_up", "fail_closed"} and all(p.app_lines.values())  # R13
     assert {"com.openai.chatgpt", "com.google.android.apps.bard", "com.anthropic.claude", "ai.x.grok", "ai.character.app",
             "ai.perplexity.app.android"} <= p.locked_by_default and not (p.locked_by_default & p.browsers)  # A5
+    assert "com.android.systemui" in p.system_windows and not (p.system_windows & (p.browsers | p.locked_by_default))
     with pytest.raises(ValueError):
         compile_phrase("[optional]", p.confusables)
 

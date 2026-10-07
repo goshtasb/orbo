@@ -15,6 +15,7 @@ import android.view.Gravity
 import android.view.WindowManager
 import androidx.compose.ui.platform.ComposeView
 import com.orbo.R
+import com.orbo.features.ask.AskApi
 import com.orbo.features.overlay.state.OverlayController
 import com.orbo.features.overlay.ui.FloatingBounds
 import com.orbo.features.overlay.ui.OverlayRoot
@@ -30,6 +31,7 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class OrboOverlayService : Service() {
     @Inject lateinit var controller: OverlayController
+    @Inject lateinit var ask: AskApi
     private val owner = OverlayLifecycleOwner()
     private var view: ComposeView? = null
     private lateinit var params: WindowManager.LayoutParams
@@ -58,7 +60,7 @@ class OrboOverlayService : Service() {
             owner.attach(this)
             setContent {
                 OrboTheme {
-                    OverlayRoot(controller, bounds, profileId, sessionId, onMove = { xDp, yDp, fullScreen ->
+                    OverlayRoot(controller, ask, bounds, profileId, sessionId, onMove = { xDp, yDp, fullScreen ->
                         params.x = if (fullScreen) 0 else (xDp * density).toInt()
                         params.y = if (fullScreen) 0 else (yDp * density).toInt()
                         val size = if (fullScreen) WindowManager.LayoutParams.MATCH_PARENT else WindowManager.LayoutParams.WRAP_CONTENT

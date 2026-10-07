@@ -66,7 +66,8 @@ def policy_kt() -> str:
     w(f"    hardTokenCount = {p.hard_token_count},")
     w("    confusables = mapOf(" + ", ".join(f"'{k(a)[1:-1]}' to {k(b)}" for a, b in p.confusables.items()) + "),")
     w(f"    launcher = {k(p.launcher)},\n    browsers = setOf({', '.join(k(b) for b in sorted(p.browsers))}),")
-    w(f"    lockedByDefault = setOf({', '.join(k(b) for b in sorted(p.locked_by_default))}),\n)\n")
+    w(f"    lockedByDefault = setOf({', '.join(k(b) for b in sorted(p.locked_by_default))}),")
+    w(f"    systemWindows = setOf({', '.join(k(b) for b in sorted(p.system_windows))}),\n)\n")
     w("internal typealias RawRule = com.orbo.brain.RawRule\n")
     return "\n".join(lines)
 

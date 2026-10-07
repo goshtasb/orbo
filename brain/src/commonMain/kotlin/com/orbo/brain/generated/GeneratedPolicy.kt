@@ -4,8 +4,8 @@ package com.orbo.brain.generated
 import com.orbo.brain.PolicySource
 
 internal val GENERATED_POLICY = PolicySource(
-    version = "1.3.0",
-    digest = "f3111fd6f0b13b8c",
+    version = "1.4.0",
+    digest = "83044ae137ffb849",
     categories = listOf("adult", "violence", "self_harm", "hate_bullying", "stranger_contact", "purchase", "substances_weapons", "gambling", "scary", "leaving_app"),
     action = mapOf(
         "adult" to mapOf("little" to "step_in_flag", "big" to "step_in_flag"),
@@ -147,6 +147,7 @@ internal val GENERATED_POLICY = PolicySource(
     launcher = "com.orbo.app",
     browsers = setOf("com.android.chrome", "com.brave.browser", "com.duckduckgo.mobile.android", "com.microsoft.emmx", "com.opera.browser", "com.sec.android.app.sbrowser", "org.mozilla.firefox"),
     lockedByDefault = setOf("ai.character.app", "ai.perplexity.app.android", "ai.x.grok", "com.anthropic.claude", "com.google.android.apps.bard", "com.openai.chatgpt"),
+    systemWindows = setOf("com.android.keyguard", "com.android.permissioncontroller", "com.android.settings", "com.android.systemui", "com.google.android.permissioncontroller", "com.samsung.android.app.cocktailbarservice", "com.samsung.android.biometrics.app.setting", "com.samsung.android.permissioncontroller"),
 )
 
 internal typealias RawRule = com.orbo.brain.RawRule

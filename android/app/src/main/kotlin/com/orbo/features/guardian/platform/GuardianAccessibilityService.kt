@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.os.Build
+import android.util.Log
 import android.view.Display
 import android.content.ComponentName
 import android.content.Context
@@ -38,10 +39,13 @@ class GuardianAccessibilityService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         instance = this
+        Log.i(TAG, "connected")
     }
 
     override fun onDestroy() {
         if (instance === this) instance = null
+        Log.i(TAG, "destroyed")
+        controller.onProtectionLost("service_destroyed")
         super.onDestroy()
     }
 
@@ -62,14 +66,22 @@ class GuardianAccessibilityService : AccessibilityService() {
         })
     }
 
-    override fun onInterrupt() = controller.onProtectionLost()
+    /**
+     * The system calls this to interrupt *feedback* (announcements, toasts, touch exploration), not when the service
+     * stops. S10+ session 1: it fired on an ordinary app launch and ended the session. Protection loss is detected by
+     * onUnbind / onDestroy and by the controller's liveness check instead.
+     */
+    override fun onInterrupt() { Log.i(TAG, "interrupt (ignored)") }
 
     override fun onUnbind(intent: android.content.Intent?): Boolean {
-        controller.onProtectionLost()
+        Log.i(TAG, "unbind")
+        controller.onProtectionLost("service_unbound")
         return super.onUnbind(intent)
     }
 
     companion object {
+        private const val TAG = "OrboGuardian"
+
         /** The bound service, while connected. Null means the protection is not running. */
         @Volatile var instance: GuardianAccessibilityService? = null
             private set

@@ -16,7 +16,9 @@ Everything lives on the phone, encrypted at rest (S-06 §5). The relay stores no
 ```text
 ConsentRecord   { version: String, acceptedAt: Instant, noticeHash: String, trainingOptIn: Boolean=false }
 KidProfile      { id: UUID, nickname: String(≤20), ageBand: little|big, allowlist: Set<AppId>,
-                  cloudHelp: Boolean=false, sessionLimitMin: Int? }
+                  cloudHelp: Boolean=false, sessionLimitMin: Int?, allowedSites: Set<Host>=∅ }   // R1 allowlist mode
+ActiveSession   { profileId: UUID, sessionId: UUID, nickname: String, startedAt: Instant }   // in `settings`; null
+                  when no Orbo mode runs; a reboot or crash resumes locked from it (lock-escape rows 10–11)
 Session         { id: UUID, profileId: UUID, startedAt: Instant, endedAt: Instant?, appsUsed: Set<AppId>,
                   policyVersion: String, endReason: parent_exit|fail_closed|time_limit }
 StepInEvent     { id: UUID, sessionId: UUID, at: Instant, action: nudge|step_in|step_in_flag,

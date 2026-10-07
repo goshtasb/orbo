@@ -3,6 +3,7 @@ package com.orbo.features.lock.ui
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.addCallback
 import androidx.activity.compose.setContent
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
@@ -10,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import android.util.Log
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
 import com.orbo.features.ask.AskApi
@@ -37,17 +39,23 @@ class KidActivity : FragmentActivity() {
     @Inject lateinit var overlay: OverlayApi
     @Inject lateinit var guardian: GuardianApi
     @Inject lateinit var lock: LockController
+    @Inject lateinit var lockApi: com.orbo.features.lock.LockApi
     @Inject lateinit var kidMode: KidModeState
+    @Inject lateinit var installedApps: com.orbo.shared.apps.InstalledApps
     private var sessionId: String = ""
     private val viewModel: KidHomeViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        // Draw under the camera cutout too; otherwise hidden bars leave a black band at the top (S10+ session 1).
+        if (android.os.Build.VERSION.SDK_INT >= 30) window.attributes = window.attributes.apply { layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES }
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
+        // Back never leaves kid mode (lock-escape row 3); the parent leaves through X1.
+        onBackPressedDispatcher.addCallback(this) { Log.i("OrboLock", "back consumed") }
         val profileId = intent.getStringExtra(EXTRA_PROFILE_ID) ?: return finish()
         sessionId = intent.getStringExtra(EXTRA_SESSION_ID) ?: return finish()
         viewModel.load(profileId)
@@ -56,34 +64,50 @@ class KidActivity : FragmentActivity() {
         overlay.start(
             this, profileId, sessionId, intent.getStringExtra(EXTRA_NICKNAME).orEmpty(),
             onTap = { lifecycleScope.launch { ask.ask(profileId, sessionId) } },
-            onHoldComplete = { startActivity(Intent(this, KidActivity::class.java).putExtra(EXTRA_EXIT, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)) },
+            onHoldComplete = {
+                Log.i("OrboExit", "source: overlay hold")
+                // Carry the session extras: if this activity is gone, the new instance must still reach the unlock (S10+ session 1).
+                startActivity(lockApi.kidModeIntent(this, profileId, sessionId, intent.getStringExtra(EXTRA_NICKNAME).orEmpty()).putExtra(EXTRA_EXIT, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP))
+            },
         )
         // M3 guardian: every screen change of an approved app goes through the brain. Lost protection → parent unlock.
-        lifecycleScope.launch { guardian.start(profileId, sessionId, onProtectionLost = { runOnUiThread { requestExit() } }) }
+        lifecycleScope.launch { guardian.start(profileId, sessionId, onProtectionLost = { runOnUiThread { Log.i("OrboExit", "source: protection lost"); requestExit() } }) }
         if (intent.getBooleanExtra(EXTRA_EXIT, false)) requestExit()
         setContent {
             OrboTheme {
                 val state by viewModel.state.collectAsState()
-                val askPhase by ask.phase.collectAsState()
-                KidHomeScreen(
-                    state, askPhase,
-                    onOpen = { app -> viewModel.launchIntent(app)?.let(::startActivity) },
-                    onHold = viewModel::holdToHear,
-                    onOrboTap = { lifecycleScope.launch { ask.ask(profileId, sessionId) } },
-                    onExitHold = ::requestExit,
-                )
+                KidHomeScreen(state, onOpen = { app -> viewModel.launchIntent(app)?.let { Log.i("OrboLock", "open ${app.packageName} in pinned task"); startActivity(it) } }, onHold = viewModel::holdToHear)
             }
         }
     }
 
     override fun onResume() {
         super.onResume()
-        if (kidMode.active != null) lock.engage(this) // SP2: DND + screen pinning while the session runs
+        if (kidMode.active != null) protect()
+    }
+
+    /** SP2: DND + screen pinning, and the unpin watchdog for the whole session, also while an approved app is in front. */
+    private fun protect() {
+        lock.engage(this)
+        lock.watchUnpin { reason ->
+            Log.i("OrboExit", "source: unexpected unpin ($reason)")
+            if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) requestExit()
+            else startActivity(intent.putExtra(EXTRA_EXIT, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)) // an approved app is in front: come back first
+        }
+    }
+
+    override fun onDestroy() {
+        if (isFinishing) lock.stopWatching()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.getBooleanExtra(EXTRA_EXIT, false)) requestExit()
+        // K4 "returns": the guardian sends the approved app here so it reopens inside the pinned task (LockApi.returnToKidTask).
+        intent.getStringExtra(EXTRA_OPEN_APP)?.let { pkg ->
+            installedApps.launchIntentInCallerTask(pkg)?.let { Log.i("OrboLock", "return to $pkg in pinned task"); startActivity(it) }
+        }
     }
 
     /** X1: on success the exit flow ends the session, opens P9 and finishes this activity; the overlay stops here. */
@@ -91,7 +115,7 @@ class KidActivity : FragmentActivity() {
         lifecycleScope.launch {
             lock.release(this@KidActivity) // unpin first so the system unlock prompt is reachable
             if (handoff.requestExit(this@KidActivity, sessionId)) { guardian.stop(); overlay.stop(this@KidActivity); kidMode.end() }
-            else if (kidMode.active != null) lock.engage(this@KidActivity) // cancelled: the kid stays locked
+            else if (kidMode.active != null) protect() // cancelled: the kid stays locked, watchdog re-armed
         }
     }
 
@@ -100,16 +124,33 @@ class KidActivity : FragmentActivity() {
         const val EXTRA_SESSION_ID = "sessionId"
         const val EXTRA_NICKNAME = "nickname"
         const val EXTRA_EXIT = "exit"
+        const val EXTRA_OPEN_APP = "openApp"
     }
 }
 
-class LockApiImpl @Inject constructor(private val lock: LockController) : LockApi {
+class LockApiImpl @Inject constructor(private val lock: LockController, private val kidMode: KidModeState) : LockApi {
     override fun missingProtections(): Set<String> = lock.missing()
+
+    override fun returnToKidTask(context: Context, openPackage: String?) {
+        val active = kidMode.active ?: return
+        runCatching { context.startActivity(returnIntent(context, active, openPackage)) }
+    }
+
+    companion object {
+        /** singleTask KidActivity + CLEAR_TOP: the offending app above it in the pinned task is finished, then K1 reopens [openPackage] same-task. */
+        fun returnIntent(context: Context, active: KidModeState.Active, openPackage: String?): Intent =
+            Intent(context, KidActivity::class.java)
+                .putExtra(KidActivity.EXTRA_PROFILE_ID, active.profileId)
+                .putExtra(KidActivity.EXTRA_SESSION_ID, active.sessionId)
+                .putExtra(KidActivity.EXTRA_NICKNAME, active.nickname)
+                .putExtra(KidActivity.EXTRA_OPEN_APP, openPackage)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    }
 
     override fun kidModeIntent(context: Context, profileId: String, sessionId: String, nickname: String): Intent =
         Intent(context, KidActivity::class.java)
             .putExtra(KidActivity.EXTRA_PROFILE_ID, profileId)
             .putExtra(KidActivity.EXTRA_SESSION_ID, sessionId)
             .putExtra(KidActivity.EXTRA_NICKNAME, nickname)
-            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK) // kid mode is the task root; no parent screen beneath it
 }

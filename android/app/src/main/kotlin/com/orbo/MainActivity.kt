@@ -1,6 +1,7 @@
 package com.orbo
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -10,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import android.content.Intent
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.fragment.app.FragmentActivity
@@ -20,6 +22,8 @@ import com.orbo.features.handoff.state.HandoffViewModel
 import com.orbo.features.handoff.state.ParentHomeViewModel
 import com.orbo.features.handoff.ui.CountdownScreen
 import com.orbo.features.handoff.ui.ParentHomeScreen
+import com.orbo.features.handoff.ui.Refusal
+import com.orbo.features.handoff.ui.refusalMessage
 import com.orbo.features.lock.LockApi
 import com.orbo.features.summary.state.SummaryViewModel
 import com.orbo.features.summary.ui.SummaryScreen
@@ -35,22 +39,33 @@ import javax.inject.Inject
 class MainActivity : FragmentActivity() {
     @Inject lateinit var lock: LockApi
     private val handoff: HandoffViewModel by viewModels()
+    private val summaryToOpen = mutableStateOf<String?>(null)
+    private val refusal = mutableStateOf<Refusal?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        summaryToOpen.value = intent.getStringExtra("summaryId")
         setContent { OrboTheme { ParentRoot() } }
+    }
+
+    /** X1 ends in P9: the exit flow re-delivers this running activity an intent carrying the session id. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        intent.getStringExtra("summaryId")?.let { summaryToOpen.value = it }
     }
 
     @Composable
     private fun ParentRoot() {
-        var summaryId by rememberSaveable { mutableStateOf(intent.getStringExtra("summaryId")) } // X1 lands on P9
+        var summaryId by summaryToOpen // X1 lands on P9 (set on create and on new intents)
         val phase by handoff.phase.collectAsState()
         LaunchedEffect(Unit) {
             handoff.events.collect { event ->
                 when (event) {
                     is HandoffEvent.StartKidMode -> startActivity(lock.kidModeIntent(this@MainActivity, event.profileId, event.sessionId, event.nickname))
-                    is HandoffEvent.Refused -> Unit // F1 / consent screens are Round 2; the parent simply stays on P8.
+                    // The parent stays on P8 and reads why (F1 step D). The reason is a fixed token (never kid data).
+                    is HandoffEvent.Refused -> { Log.i("Orbo", "hand-off refused: ${event.reason}"); refusal.value = refusalMessage(this@MainActivity, event.reason) }
                 }
             }
         }
@@ -71,6 +86,10 @@ class MainActivity : FragmentActivity() {
                         state, onTab = vm::selectTab,
                         onHandOff = { kid -> handoff.handOff(this@MainActivity, kid.profile) },
                         onOpenSession = { summaryId = it.id }, onDismissQsOffer = vm::dismissQsOffer,
+                        message = refusal.value?.text,
+                        messageAction = refusal.value?.settings?.let { getString(R.string.handoff_open_settings) },
+                        onMessageAction = { refusal.value?.settings?.let { runCatching { startActivity(it) } } },
+                        onMessageShown = { refusal.value = null },
                     )
                 }
             }

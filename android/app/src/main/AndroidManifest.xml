@@ -9,10 +9,21 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- ask: tap-to-talk only, never always-on -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" /> <!-- lock: Do Not Disturb during Orbo mode -->
 
+    <!-- Android 11+ package visibility: Orbo must see launchable apps to show the parent's allowlist on K1/P4 and to
+         label them in P9. It queries launcher activities only; it never reads other apps' data (S10+ session 1: the
+         calculator was installed but invisible). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:name=".OrboApplication"
         android:label="@string/app_name"
         android:allowBackup="false"
+        android:appCategory="productivity"
         android:theme="@style/Theme.Orbo"
         android:supportsRtl="true">
 
@@ -31,13 +42,15 @@
             </intent-filter>
         </activity>
 
-        <!-- Kid mode host (K1). Not exported: only Orbo starts it. Pinning + DND via LockController (SP2). -->
+        <!-- Kid mode host (K1). Not exported: only Orbo starts it. Pinning + DND via LockController (SP2).
+             Not excluded from Recents: as its own task root (S10+ session 2) One UI answered "cannot pin" to a task
+             hidden from Recents; Recents is blocked while pinned anyway and the task ends with the session. -->
         <activity
             android:name=".features.lock.ui.KidActivity"
             android:exported="false"
             android:screenOrientation="portrait"
-            android:excludeFromRecents="true"
             android:lockTaskMode="if_whitelisted"
+            android:taskAffinity="com.orbo.app.kidmode"
             android:launchMode="singleTask" />
 
         <!-- M3 guardian observer: reads window content of approved apps for the brain; never performs gestures. -->

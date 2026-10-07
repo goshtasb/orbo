@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -26,9 +27,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -52,9 +60,22 @@ fun ParentHomeScreen(
     onHandOff: (KidCardState) -> Unit,
     onOpenSession: (SessionRecord) -> Unit,
     onDismissQsOffer: () -> Unit,
+    message: String? = null, // refused hand-off (F1 step D); shown once, then cleared through [onMessageShown]
+    messageAction: String? = null, // "Open settings" when the device has a screen to jump to
+    onMessageAction: () -> Unit = {},
+    onMessageShown: () -> Unit = {},
 ) {
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(message) {
+        if (message != null) {
+            val result = snackbar.showSnackbar(message, actionLabel = messageAction, duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) onMessageAction()
+            onMessageShown()
+        }
+    }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbar) { data -> Snackbar(data, actionOnNewLine = true) } },
         topBar = { ParentAppBar(if (state.tab == ParentTab.Summaries) stringResource(R.string.tab_summaries) else stringResource(R.string.app_name)) },
         bottomBar = { ParentNavBar(state.tab, onTab) },
     ) { padding ->
@@ -70,7 +91,7 @@ fun ParentHomeScreen(
 
 @Composable
 private fun ParentAppBar(title: String) {
-    Row(Modifier.fillMaxWidth().height(64.dp).padding(horizontal = Space.x16), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().statusBarsPadding().height(64.dp).padding(horizontal = Space.x16), verticalAlignment = Alignment.CenterVertically) {
         Orbo(OrboState.Idle, Size.orboAppBar)
         Spacer(Modifier.width(Space.x14))
         Text(title, style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.onSurface)

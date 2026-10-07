@@ -2,6 +2,7 @@ package com.orbo.features.guardian.state
 
 import android.content.Context
 import android.provider.Settings
+import android.util.Log
 import com.orbo.brain.Brain
 import com.orbo.features.guardian.GuardianApi
 import com.orbo.features.guardian.platform.GuardianAccessibilityService
@@ -43,7 +44,7 @@ class GuardianController @Inject constructor(
         val launcher = context.packageName // app id = the brain's launcher id (R7, BrainBindingTest)
         this.onProtectionLost = onProtectionLost
         observer = ScreenObserver(
-            brain, profile.toBrainProfile(), profile.ageBand, sessionId, launcher, overlay, summaries,
+            brain, profile.toBrainProfile(), profile.ageBand, sessionId, launcher, brain.policy.systemWindows, overlay, summaries,
             appLabel = installedApps::label, returnToApp = { pkg -> returnToApp.go(pkg) },
         )
         overlay.setStepInDoneListener { observer?.onStepInDone() }
@@ -64,12 +65,19 @@ class GuardianController @Inject constructor(
     /** Called by the service for every screen change; serialized so decisions stay in event order. */
     fun onScreen(app: String, text: String, url: String?) {
         val current = observer ?: return
-        scope.launch { lock.withLock { current.onScreen(app, text, url) } }
+        val received = android.os.SystemClock.elapsedRealtime()
+        scope.launch {
+            lock.withLock {
+                // Evidence for the 1.5 s step-in budget: app id, decision token and latency only; never screen text (Invariant 3).
+                current.onScreen(app, text, url)?.let { Log.i("OrboGuardian", "decision $it app=$app in ${android.os.SystemClock.elapsedRealtime() - received} ms") }
+            }
+        }
     }
 
-    /** The service was interrupted, unbound or disabled while Orbo mode runs: fail closed (S-05 §2). */
-    fun onProtectionLost() {
+    /** The service was unbound or destroyed while Orbo mode runs: fail closed (S-05 §2). [reason] is a fixed token. */
+    fun onProtectionLost(reason: String) {
         if (observer == null) return
+        Log.i("OrboGuardian", "protection lost: $reason")
         stop()
         onProtectionLost?.invoke()
     }

@@ -25,6 +25,7 @@ public class PolicySource(
     public val launcher: String,
     public val browsers: Set<String>,
     public val lockedByDefault: Set<String>, // P4 locked list (A5)
+    public val systemWindows: Set<String>, // window packages the guardian never scores
 )
 
 internal class CompiledRule(val id: String, val category: String, val weight: Int, val slots: List<Slot>)
@@ -44,6 +45,7 @@ public class Policy internal constructor(internal val src: PolicySource) {
         }
         for ((key, lines) in src.appLines) require(lines.isNotEmpty() && lines.all { it.isNotBlank() }) { "app.$key: empty line" }
         require(src.lockedByDefault.none { it in src.browsers || it == src.launcher }) { "locked_by_default: browser or launcher" }
+        require(src.systemWindows.none { it in src.browsers || it in src.lockedByDefault || it == src.launcher }) { "system_windows overlap" }
         val ids = (src.phrases + src.domains).map { it.id }
         require(ids.size == ids.toSet().size) { "duplicate rule id" }
         for (r in src.phrases + src.domains) {
@@ -54,6 +56,9 @@ public class Policy internal constructor(internal val src: PolicySource) {
 
     public val version: String get() = src.version
     public val digest: String get() = src.digest
+
+    /** System dialogs and shades (pinning prompt, permission dialogs): not apps, never scored by the guardian. */
+    public val systemWindows: Set<String> get() = src.systemWindows
 
     /** Apps setup never pre-approves and P4 shows locked (general AI chat apps, A5). */
     public val lockedByDefault: Set<String> get() = src.lockedByDefault
