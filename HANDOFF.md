@@ -12,6 +12,8 @@ visual design and the working brain engine. It is the `dev` branch of the privat
 5. [docs/architecture/](./docs/architecture/system.md): system, network, security, flows, data model.
 6. [design/README.md](./design/README.md) and [design/v1/README.md](./design/v1/README.md): approved visuals.
 7. [docs/plan/milestones.md](./docs/plan/milestones.md) and [rulings-needed.md](./docs/plan/rulings-needed.md).
+8. [docs/strategy/amendment-001-data-platform.md](./docs/strategy/amendment-001-data-platform.md): Orbo as a data platform
+   (benchmark, label standard); what is built now (§5) and what waits for rulings R14–R17.
 
 ## 2. What exists today
 
@@ -49,6 +51,8 @@ Each step ends with the CLAUDE.md acceptance criteria met and a report that name
 - The Oops state (proposal), strings marked pending copy review (debug builds only).
 - Personalization (needs ADR-006 accepted), anything that trains a model, the relay in production.
 - Any Google Play upload (parked until the last step).
+- Amendment 001: no external model API call from `bench/` (incl. Claude, Gemini) and nothing for programs C or D
+  until Ashkan rules on R14 and R15 and accepts the ADRs; the B spec is not published before R16.
 
 ## 5. Decisions still open (owner: Ashkan)
 
@@ -59,6 +63,7 @@ Each step ends with the CLAUDE.md acceptance criteria met and a report that name
 | R8–R12 ML defaults and data rules | Personalization, training data collection |
 | Anthropic API account (cost estimate in `docs/plan/anthropic-costs.md`) | Relay dev deploy, cloud help |
 | Apple Family Controls entitlement | iOS (later) |
+| R14–R17 (amendment 001: benchmark item sources, vendor APIs in `bench/`, when to publish the B spec, names) | First external benchmark run, spec publication |
 
 ## 6. Non-negotiables (full text in CLAUDE.md; listed so nobody misses them)
 
