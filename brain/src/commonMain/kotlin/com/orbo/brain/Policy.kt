@@ -24,6 +24,7 @@ public class PolicySource(
     public val confusables: Map<Char, String>,
     public val launcher: String,
     public val browsers: Set<String>,
+    public val lockedByDefault: Set<String>, // P4 locked list (A5)
 )
 
 internal class CompiledRule(val id: String, val category: String, val weight: Int, val slots: List<Slot>)
@@ -42,6 +43,7 @@ public class Policy internal constructor(internal val src: PolicySource) {
             require(src.threshold.getValue(c).getValue(band) in 1..BP) { "$c: threshold out of range" }
         }
         for ((key, lines) in src.appLines) require(lines.isNotEmpty() && lines.all { it.isNotBlank() }) { "app.$key: empty line" }
+        require(src.lockedByDefault.none { it in src.browsers || it == src.launcher }) { "locked_by_default: browser or launcher" }
         val ids = (src.phrases + src.domains).map { it.id }
         require(ids.size == ids.toSet().size) { "duplicate rule id" }
         for (r in src.phrases + src.domains) {
@@ -52,6 +54,9 @@ public class Policy internal constructor(internal val src: PolicySource) {
 
     public val version: String get() = src.version
     public val digest: String get() = src.digest
+
+    /** Apps setup never pre-approves and P4 shows locked (general AI chat apps, A5). */
+    public val lockedByDefault: Set<String> get() = src.lockedByDefault
 
     /** Kid-facing app lines for K5 / F1, by key; the shell speaks `appLines.getValue(key).first()`. */
     public val appLines: Map<String, List<String>> get() = src.appLines

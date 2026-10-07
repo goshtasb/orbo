@@ -9,3 +9,14 @@ browsers:
   - com.microsoft.emmx
   - com.opera.browser
   - com.duckduckgo.mobile.android
+
+# General AI chat apps: never on the default allowlist; P4 shows them locked like messaging (ruling A5, Ashkan
+# 2026-10-06, docs/strategy/competitor-learnings.md). Invariant 6: Orbo is a helper, not a companion, and so is nothing else
+# the kid can open. Package ids verified on Google Play 2026-10-06.
+locked_by_default:
+  - com.openai.chatgpt            # ChatGPT
+  - com.google.android.apps.bard  # Gemini
+  - com.anthropic.claude          # Claude
+  - ai.x.grok                     # Grok
+  - ai.character.app              # Character.AI
+  - ai.perplexity.app.android     # Perplexity
