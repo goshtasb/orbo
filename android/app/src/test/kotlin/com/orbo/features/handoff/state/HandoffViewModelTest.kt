@@ -7,6 +7,7 @@ import com.orbo.shared.profile.ConsentRecord
 import com.orbo.shared.profile.KidProfile
 import com.orbo.shared.profile.SettingsSnapshot
 import com.orbo.testing.FakeGuardian
+import com.orbo.testing.FakeLock
 import com.orbo.testing.FakeProfiles
 import com.orbo.testing.FakeSummaries
 import com.orbo.testing.FakeUnlock
@@ -42,7 +43,7 @@ class HandoffViewModelTest {
     @Test
     fun failedUnlockRefusesAndStartsNoSession() = runTest(dispatcher) {
         val summaries = FakeSummaries()
-        val vm = HandoffViewModel(FakeUnlock(false), FakeProfiles(consented), summaries, FakeGuardian())
+        val vm = HandoffViewModel(FakeUnlock(false), FakeProfiles(consented), summaries, FakeGuardian(), FakeLock())
         val events = ArrayList<HandoffEvent>()
         val job = launch { vm.events.collect { events += it } }
         vm.handOff(activity, sam)
@@ -55,7 +56,7 @@ class HandoffViewModelTest {
     @Test
     fun missingConsentRefusesEvenAfterUnlock() = runTest(dispatcher) {
         val summaries = FakeSummaries()
-        val vm = HandoffViewModel(FakeUnlock(true), FakeProfiles(SettingsSnapshot(profiles = listOf(sam))), summaries, FakeGuardian())
+        val vm = HandoffViewModel(FakeUnlock(true), FakeProfiles(SettingsSnapshot(profiles = listOf(sam))), summaries, FakeGuardian(), FakeLock())
         val events = ArrayList<HandoffEvent>()
         val job = launch { vm.events.collect { events += it } }
         vm.handOff(activity, sam)
@@ -68,12 +69,12 @@ class HandoffViewModelTest {
     @Test
     fun missingProtectionRefusesAndNamesIt() = runTest(dispatcher) {
         val summaries = FakeSummaries()
-        val vm = HandoffViewModel(FakeUnlock(true), FakeProfiles(consented), summaries, FakeGuardian(setOf("overlay", "accessibility")))
+        val vm = HandoffViewModel(FakeUnlock(true), FakeProfiles(consented), summaries, FakeGuardian(setOf("overlay", "accessibility")), FakeLock(setOf("home_role")))
         val events = ArrayList<HandoffEvent>()
         val job = launch { vm.events.collect { events += it } }
         vm.handOff(activity, sam)
         advanceTimeBy(5_000)
-        assertEquals(listOf<HandoffEvent>(HandoffEvent.Refused("protection_missing:accessibility,overlay")), events)
+        assertEquals(listOf<HandoffEvent>(HandoffEvent.Refused("protection_missing:accessibility,home_role,overlay")), events)
         assertTrue(summaries.started.isEmpty())
         job.cancel()
     }
@@ -81,7 +82,7 @@ class HandoffViewModelTest {
     @Test
     fun successCountsDownThenStartsKidModeWithAnOpenSession() = runTest(dispatcher) {
         val summaries = FakeSummaries()
-        val vm = HandoffViewModel(FakeUnlock(true), FakeProfiles(consented), summaries, FakeGuardian())
+        val vm = HandoffViewModel(FakeUnlock(true), FakeProfiles(consented), summaries, FakeGuardian(), FakeLock())
         val events = ArrayList<HandoffEvent>()
         val numbers = ArrayList<Int>()
         val job = launch { vm.events.collect { events += it } }

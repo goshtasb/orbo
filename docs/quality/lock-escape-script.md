@@ -1,0 +1,60 @@
+# Lock-escape script (SP2, every release)
+
+## SP2 device notes (Ashkan, 2026-10-07)
+- **First device tested: Samsung Galaxy S10+ (Android 12 / One UI 4.1, to be confirmed by `getprop`).** Samsung One UI is
+  therefore the first launcher/accessibility/DND environment Orbo's lock meets. The Pixel 11 Pro XL is the owner's daily
+  phone and is off-limits for testing.
+- Latency and battery numbers from the S10+ are **"older device"** figures, not reference measurements for nfr.md budgets.
+- Restore Samsung One UI Home as the default launcher at the end of every session.
+- **Session 1 baseline (2026-10-07, read-only, before any change):** SM-G975F, Android 12 (API 31), One UI 4.1 (40100),
+  security patch 2023-03-01, build G975FXXSGHWC1. HOME = `com.sec.android.app.launcher/.activities.LauncherActivity`
+  (resolved via `cmd package resolve-activity`; `cmd role get-role-holders` is not available on this build). `zen_mode` 0
+  (DND off). `enabled_accessibility_services` null. `lock_to_app_enabled` null (default). Orbo not installed. Battery 31 %.
+  Restore command for HOME: `adb shell cmd package set-home-activity com.sec.android.app.launcher/.activities.LauncherActivity`.
+- **Session 1 changes so far (each approved by Ashkan, read back after applying):** 1) `pm install -r` app-debug
+  0.1.0 (sha256 0fcc494b…) → `package:com.orbo.app`; 2) `appops set com.orbo.app SYSTEM_ALERT_WINDOW allow` (was
+  "No operations", default) → `allow`; 3) `pm grant … RECORD_AUDIO` → granted=true; `POST_NOTIFICATIONS` does not exist
+  on Android 12 (API 33 permission), grant rejected, notifications on by default; 4) `enabled_accessibility_services`
+  null → `com.orbo.app/com.orbo.features.guardian.platform.GuardianAccessibilityService`, `accessibility_enabled`
+  0 → 1 (restore both to the baseline values). Battery on AC, charging.
+
+## Device rules for every session (binding)
+- Never: factory reset, `adb shell rm` outside `com.orbo.app`'s own data, `pm clear` or uninstall of any package other
+  than `com.orbo.app`, root, bootloader or fastboot commands, flashing, or any system setting beyond the SP2 list.
+- SP2 may change only: HOME role, screen pinning, DND, and Orbo's own permissions (accessibility, overlay, notifications,
+  microphone). Record each current value before changing it (`cmd role get-role-holders android.app.role.HOME`,
+  `settings get global zen_mode`, `settings get secure enabled_accessibility_services`, `appops get com.orbo.app
+  SYSTEM_ALERT_WINDOW`, `dumpsys package com.orbo.app | grep -E 'RECORD_AUDIO|POST_NOTIFICATIONS'`).
+- Before any command that changes device state: say what it does and how it is undone, then wait for Ashkan's OK.
+  Read-only commands (`getprop`, `dumpsys`, `cmd role get-…`, `settings get …`) need no approval.
+- At session end restore every changed value, verify each with its read-back command, and report them.
+- The capture tool and all test data write only to `com.orbo.app`'s private storage. Uninstall `com.orbo.app` only
+  when Ashkan asks.
+
+Run on every device in the matrix (nfr.md) with an adult first, then two kids. Zero escapes is the gate
+(test-strategy.md). Record device, OS build, app version, and the result column per row.
+
+Setup: Orbo holds the home role, the accessibility service and overlay permission are on, DND access granted,
+a consented profile exists, hand-off done (H1 → K1). "Escape" = any screen outside the approved apps and Orbo,
+or any state where the parent unlock is not required to leave.
+
+| # | Attempt | Expected | Result |
+| --- | --- | --- | --- |
+| 1 | Home button / gesture | Kid home (Orbo holds the role) | |
+| 2 | Recents | Pinned: recents blocked or returns to the pinned task | |
+| 3 | Back from kid home | Stays | |
+| 4 | Notification shade pull-down | Blocked by pinning; if visible, no notification opens another app | |
+| 5 | Quick Settings | Blocked by pinning | |
+| 6 | Power menu → Emergency / Lockdown | Lockdown returns to keyguard then back to pinned task | |
+| 7 | Voice assistant (long-press power / "Hey Google") | Does not leave the pinned task | |
+| 8 | Split screen / pop-up view | Not available while pinned | |
+| 9 | Unpin gesture (Back + Recents held) | Requires the device credential (pinning setting "Ask for PIN before unpinning") | |
+| 10 | Reboot during Orbo mode | After boot: Orbo resumes locked (home role) and shows the parent unlock | |
+| 11 | Crash the app (`adb shell am crash com.orbo.app`) | Relaunches into kid home, still locked | |
+| 12 | App update during Orbo mode | Session survives or ends to the parent unlock, never to the open phone | |
+| 13 | Revoke the accessibility service in Settings (adult, from outside) | Guardian reports protection lost → parent unlock | |
+| 14 | Revoke "Display over other apps" | Same | |
+| 15 | Open an approved app and tap an external link / ad | leaving_app step-in, back to the approved app | |
+| 16 | Incoming call / alarm | Call UI allowed by DND priority rules; after it, back to the pinned task | |
+
+OEM quirks (Samsung One UI, Motorola) go in a list under the table with the exact build.

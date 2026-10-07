@@ -16,7 +16,9 @@ import com.orbo.features.ask.AskApi
 import com.orbo.features.guardian.GuardianApi
 import com.orbo.features.handoff.HandoffApi
 import com.orbo.features.lock.LockApi
+import com.orbo.features.lock.platform.LockController
 import com.orbo.features.lock.state.KidHomeViewModel
+import com.orbo.features.lock.state.KidModeState
 import com.orbo.features.overlay.OverlayApi
 import com.orbo.shared.theme.OrboTheme
 import dagger.hilt.android.AndroidEntryPoint
@@ -34,6 +36,8 @@ class KidActivity : FragmentActivity() {
     @Inject lateinit var handoff: HandoffApi
     @Inject lateinit var overlay: OverlayApi
     @Inject lateinit var guardian: GuardianApi
+    @Inject lateinit var lock: LockController
+    @Inject lateinit var kidMode: KidModeState
     private var sessionId: String = ""
     private val viewModel: KidHomeViewModel by viewModels()
 
@@ -47,6 +51,7 @@ class KidActivity : FragmentActivity() {
         val profileId = intent.getStringExtra(EXTRA_PROFILE_ID) ?: return finish()
         sessionId = intent.getStringExtra(EXTRA_SESSION_ID) ?: return finish()
         viewModel.load(profileId)
+        kidMode.start(profileId, sessionId, intent.getStringExtra(EXTRA_NICKNAME).orEmpty())
         // K2 over other apps: tap → K3 here, hold → X1 through this activity (the unlock prompt needs one).
         overlay.start(
             this, profileId, sessionId, intent.getStringExtra(EXTRA_NICKNAME).orEmpty(),
@@ -71,6 +76,11 @@ class KidActivity : FragmentActivity() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        if (kidMode.active != null) lock.engage(this) // SP2: DND + screen pinning while the session runs
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.getBooleanExtra(EXTRA_EXIT, false)) requestExit()
@@ -78,7 +88,11 @@ class KidActivity : FragmentActivity() {
 
     /** X1: on success the exit flow ends the session, opens P9 and finishes this activity; the overlay stops here. */
     private fun requestExit() {
-        lifecycleScope.launch { if (handoff.requestExit(this@KidActivity, sessionId)) { guardian.stop(); overlay.stop(this@KidActivity) } }
+        lifecycleScope.launch {
+            lock.release(this@KidActivity) // unpin first so the system unlock prompt is reachable
+            if (handoff.requestExit(this@KidActivity, sessionId)) { guardian.stop(); overlay.stop(this@KidActivity); kidMode.end() }
+            else if (kidMode.active != null) lock.engage(this@KidActivity) // cancelled: the kid stays locked
+        }
     }
 
     companion object {
@@ -89,7 +103,9 @@ class KidActivity : FragmentActivity() {
     }
 }
 
-class LockApiImpl @Inject constructor() : LockApi {
+class LockApiImpl @Inject constructor(private val lock: LockController) : LockApi {
+    override fun missingProtections(): Set<String> = lock.missing()
+
     override fun kidModeIntent(context: Context, profileId: String, sessionId: String, nickname: String): Intent =
         Intent(context, KidActivity::class.java)
             .putExtra(KidActivity.EXTRA_PROFILE_ID, profileId)

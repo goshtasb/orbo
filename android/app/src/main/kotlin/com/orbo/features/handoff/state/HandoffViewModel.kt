@@ -7,6 +7,7 @@ import com.orbo.R
 import com.orbo.brain.Policy
 import com.orbo.features.guardian.GuardianApi
 import com.orbo.features.handoff.platform.ParentUnlock
+import com.orbo.features.lock.LockApi
 import com.orbo.features.summary.SummaryApi
 import com.orbo.shared.profile.KidProfile
 import com.orbo.shared.profile.ProfileRepository
@@ -38,6 +39,7 @@ class HandoffViewModel @Inject constructor(
     private val profiles: ProfileRepository,
     private val summaries: SummaryApi,
     private val guardian: GuardianApi,
+    private val lock: LockApi,
 ) : ViewModel() {
     private val _phase = MutableStateFlow<HandoffPhase>(HandoffPhase.Idle)
     val phase: StateFlow<HandoffPhase> = _phase
@@ -52,7 +54,7 @@ class HandoffViewModel @Inject constructor(
             val subtitle = activity.getString(R.string.unlock_start, profile.nickname)
             if (!unlock.confirm(activity, title, subtitle)) return@launch refuse("unlock_failed")
             if (profiles.current().consent == null) return@launch refuse("consent_missing")
-            val missing = guardian.missingProtections(activity)
+            val missing = guardian.missingProtections(activity) + lock.missingProtections()
             if (missing.isNotEmpty()) return@launch refuse("protection_missing:" + missing.sorted().joinToString(","))
             val sessionId = summaries.startSession(profile.id, Policy.current.version)
             for (n in 3 downTo 1) {

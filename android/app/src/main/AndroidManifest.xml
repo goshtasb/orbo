@@ -7,6 +7,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> <!-- handoff: "Orbo is on for …" notice -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- ask: tap-to-talk only, never always-on -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" /> <!-- lock: Do Not Disturb during Orbo mode -->
 
     <application
         android:name=".OrboApplication"
@@ -16,12 +17,27 @@
         android:supportsRtl="true">
 
         <!-- Launcher-role, accessibility and overlay components are added by their features (lock, guardian, overlay). -->
-        <!-- Kid mode host (K1). Not exported: only Orbo starts it. Lock enforcement lands with SP2. -->
+        <!-- SP2: HOME-role entry. Exported because the system launches it; it only forwards (kid home or parent app). -->
+        <activity
+            android:name=".features.lock.ui.OrboHomeActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <!-- Kid mode host (K1). Not exported: only Orbo starts it. Pinning + DND via LockController (SP2). -->
         <activity
             android:name=".features.lock.ui.KidActivity"
             android:exported="false"
             android:screenOrientation="portrait"
             android:excludeFromRecents="true"
+            android:lockTaskMode="if_whitelisted"
             android:launchMode="singleTask" />
 
         <!-- M3 guardian observer: reads window content of approved apps for the brain; never performs gestures. -->

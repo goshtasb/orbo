@@ -1,15 +1,23 @@
 # Lock
 
 ## Overview
-Launcher role, allowlist enforcement, screen pinning, Do Not Disturb (SP2 lock spike first). Built 2026-10-06:
-K1 Kid home in `KidActivity` (immersive; greeting spoken for 4–7; hold-to-hear app names; labels for 8–12; icons
-from the installed apps). NOT yet enforcing anything: opening an app leaves Orbo's screen until SP2 lands.
+Launcher role, allowlist enforcement, screen pinning, Do Not Disturb (SP2). Built 2026-10-06: K1 Kid home in
+`KidActivity`; SP2 prep: `OrboHomeActivity` as the HOME-role entry (forwards to kid home while a session is active,
+to the parent app otherwise, so the phone is never without a launcher), `LockController` (DND priority filter +
+`startLockTask` while the session runs; released before the parent unlock and restored if the unlock is cancelled),
+`KidModeState`. Hand-off refuses to start while `home_role` or `dnd_access` is missing. NOT yet run on a device:
+the lock-escape script (docs/quality/lock-escape-script.md) is the SP2 gate.
+
+Restoring the dev phone's launcher after a session: Orbo cannot hand the role back by code; the exit flow (M2) opens
+Settings → Default apps → Home. Over adb: `adb shell cmd package set-home-activity <previous component>` (record it
+first with `adb shell cmd role get-role-holders android.app.role.HOME`).
 
 ## Usage
-`LockApi.kidModeIntent(context, profileId, sessionId)` → `KidActivity` (K1). Bound by `LockModule`.
+`LockApi.kidModeIntent(context, profileId, sessionId, nickname)` → `KidActivity`; `LockApi.missingProtections()`.
 
 ## Key Components
-`ui/KidActivity.kt`, `ui/KidHomeScreen.kt`, `state/KidHomeViewModel.kt`. Tests: `KidHomeScreenTest`.
+`ui/KidActivity.kt`, `ui/KidHomeScreen.kt`, `ui/OrboHomeActivity.kt`, `state/KidHomeViewModel.kt`,
+`state/KidModeState.kt`, `platform/LockController.kt`. Tests: `KidHomeScreenTest`, `KidModeStateTest`.
 
 ## Data Handled
 Allowlist and app ids from the settings store. No kid content.
