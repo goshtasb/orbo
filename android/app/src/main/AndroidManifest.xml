@@ -9,6 +9,16 @@
     <uses-permission android:name="android.permission.RECORD_AUDIO" /> <!-- ask: tap-to-talk only, never always-on -->
     <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" /> <!-- lock: Do Not Disturb during Orbo mode -->
 
+    <!-- Android 11+ package visibility: Orbo must see launchable apps to show the parent's allowlist on K1/P4 and to
+         label them in P9. It queries launcher activities only; it never reads other apps' data (S10+ session 1: the
+         calculator was installed but invisible). -->
+    <queries>
+        <intent>
+            <action android:name="android.intent.action.MAIN" />
+            <category android:name="android.intent.category.LAUNCHER" />
+        </intent>
+    </queries>
+
     <application
         android:name=".OrboApplication"
         android:label="@string/app_name"
