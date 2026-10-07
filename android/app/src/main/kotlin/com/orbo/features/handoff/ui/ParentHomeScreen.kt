@@ -27,9 +27,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -59,13 +61,21 @@ fun ParentHomeScreen(
     onOpenSession: (SessionRecord) -> Unit,
     onDismissQsOffer: () -> Unit,
     message: String? = null, // refused hand-off (F1 step D); shown once, then cleared through [onMessageShown]
+    messageAction: String? = null, // "Open settings" when the device has a screen to jump to
+    onMessageAction: () -> Unit = {},
     onMessageShown: () -> Unit = {},
 ) {
     val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(message) { if (message != null) { snackbar.showSnackbar(message, duration = SnackbarDuration.Long); onMessageShown() } }
+    LaunchedEffect(message) {
+        if (message != null) {
+            val result = snackbar.showSnackbar(message, actionLabel = messageAction, duration = SnackbarDuration.Long)
+            if (result == SnackbarResult.ActionPerformed) onMessageAction()
+            onMessageShown()
+        }
+    }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
-        snackbarHost = { SnackbarHost(snackbar) },
+        snackbarHost = { SnackbarHost(snackbar) { data -> Snackbar(data, actionOnNewLine = true) } },
         topBar = { ParentAppBar(if (state.tab == ParentTab.Summaries) stringResource(R.string.tab_summaries) else stringResource(R.string.app_name)) },
         bottomBar = { ParentNavBar(state.tab, onTab) },
     ) { padding ->
