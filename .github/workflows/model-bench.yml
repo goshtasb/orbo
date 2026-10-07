@@ -1,3 +1,4 @@
+# over-200: one workflow per SP1 bench so a single dispatch produces one comparable report (config limit is 100)
 name: model-bench
 
 # Manual: SP1 CPU baseline for candidate on-device models. Reports load time, peak RSS, latency and parse rate.
@@ -11,6 +12,10 @@ on:
       pii_repo:
         description: "Roblox PII Classifier repo for the ONNX probe"
         default: "Roblox/roblox-pii-classifier-v2"
+      grammar:
+        description: "Enforce the vision JSON contract with a server-side grammar (model-architecture.md §5)"
+        type: boolean
+        default: false
 
 jobs:
   tests:
@@ -20,7 +25,9 @@ jobs:
       - uses: actions/setup-python@v6
         with: { python-version: "3.12" }
       - working-directory: brain-lab
-        run: pip install pyyaml pytest && python -m pytest -q
+        run: |
+          set -euo pipefail
+          pip install pyyaml pytest && python -m pytest -q
 
   bench:
     needs: tests
@@ -38,6 +45,7 @@ jobs:
       - run: pip install pyyaml
       - name: Get llama.cpp (nightly tag the project marks as latest; CPU x64 build)
         run: |
+          set -euo pipefail
           TAG=$(gh release download -R ggml-org/llama.cpp --pattern nightly-tag.txt -O - | tr -d '[:space:]')
           echo "llama.cpp tag $TAG"
           gh release download -R ggml-org/llama.cpp "$TAG" --pattern 'llama-*-bin-ubuntu-x64.tar.gz' -O llama.tgz
@@ -47,17 +55,19 @@ jobs:
           nproc; free -m | head -2
       - name: Probe each model (load, peak RSS, latency, parse rate)
         run: |
+          set -euo pipefail
           IFS=',' read -ra MODELS <<< "${{ inputs.models }}"
-          echo "# SP1 CPU bench ($(nproc) vCPU, $(free -m | awk '/Mem:/{print $2}') MB RAM, llama.cpp $LLAMA_TAG, thinking off, max_tokens 300)" > bench.md
+          GRAMMAR_FLAG=""; [ "${{ inputs.grammar }}" = "true" ] && GRAMMAR_FLAG="--grammar"
+          echo "# SP1 CPU bench ($(nproc) vCPU, $(free -m | awk '/Mem:/{print $2}') MB RAM, llama.cpp $LLAMA_TAG, thinking off, max_tokens 300, grammar=${{ inputs.grammar }})" > bench.md
           for m in "${MODELS[@]}"; do
             echo "## $m" >> bench.md
             t0=$(date +%s); llama-server -hf "$m" --port 8080 -c 4096 --log-disable > server.log 2>&1 &
             pid=$!
             for i in $(seq 1 240); do curl -sf localhost:8080/health >/dev/null && break; sleep 5; done
             echo "- ready after $(( $(date +%s) - t0 )) s (download + load)" >> bench.md
-            python -m orbo_brain.evaluate --model http://127.0.0.1:8080/v1/chat/completions --perf-only >> bench.md 2>&1 \
+            python -m orbo_brain.evaluate --model http://127.0.0.1:8080/v1/chat/completions --perf-only $GRAMMAR_FLAG >> bench.md 2>&1 \
               || { echo "- FAILED; server log tail:" >> bench.md; tail -20 server.log >> bench.md; }
-            echo "- peak RSS: $(grep VmHWM /proc/$pid/status | awk '{print $2/1024 " MB"}')" >> bench.md
+            echo "- peak RSS: $(grep VmHWM /proc/$pid/status 2>/dev/null | awk '{print $2/1024 " MB"}' || echo n/a)" >> bench.md
             kill $pid; wait $pid 2>/dev/null || true
           done
           cat bench.md >> "$GITHUB_STEP_SUMMARY"
@@ -78,8 +88,32 @@ jobs:
       - run: pip install numpy onnxruntime tokenizers huggingface_hub
       - name: Probe the PII classifier (ONNX, CPU)
         run: |
-          echo "# PII classifier probe" > pii.md
-          python tools/bench_pii.py --repo "${{ inputs.pii_repo }}" >> pii.md 2>&1 || { echo "FAILED" >> pii.md; }
+          set -euo pipefail
+          echo "# PII classifier probe (F32 export, then INT8 dynamic quantization)" > pii.md
+          python tools/bench_pii.py --repo "${{ inputs.pii_repo }}" --mode f32 >> pii.md 2>&1 || { echo "F32 FAILED" >> pii.md; }
+          python tools/bench_pii.py --repo "${{ inputs.pii_repo }}" --mode int8 >> pii.md 2>&1 || { echo "INT8 FAILED" >> pii.md; }
           cat pii.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v5
         with: { name: pii, path: brain-lab/pii.md }
+
+  embed:
+    needs: tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: brain-lab
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.12" }
+      - run: pip install numpy onnxruntime tokenizers huggingface_hub
+      - name: Probe all-MiniLM-L6-v2 (Sentinel's encoder) F32 and quint8
+        run: |
+          set -euo pipefail
+          echo "# MiniLM embedding probe" > embed.md
+          python tools/bench_embed.py --file onnx/model.onnx >> embed.md 2>&1 || { echo "F32 FAILED" >> embed.md; }
+          python tools/bench_embed.py --file onnx/model_quint8_avx2.onnx >> embed.md 2>&1 || { echo "QUINT8 FAILED" >> embed.md; }
+          cat embed.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v5
+        with: { name: embed, path: brain-lab/embed.md }

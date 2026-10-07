@@ -25,14 +25,25 @@ def main() -> None:
     ap.add_argument("--repo", default="Roblox/roblox-pii-classifier-v2")
     ap.add_argument("--texts", default="data/eval/seed.jsonl")
     ap.add_argument("--max-len", type=int, default=512)
+    ap.add_argument("--mode", choices=["f32", "int8"], default="f32", help="int8 = onnxruntime dynamic quantization of the F32 export")
     a = ap.parse_args()
     # local_dir: real files, not blob symlinks (onnxruntime rejects external data that resolves outside the model dir)
     local = Path(snapshot_download(a.repo, allow_patterns=["onnx/*", "tokenizer.json", "config.json", "README.md"], local_dir="pii_model"))
     sha = json.loads((local / "config.json").read_text()).get("_name_or_path", "")
     tok = Tokenizer.from_file(str(local / "tokenizer.json"))
     tok.enable_truncation(a.max_len)
+    model_path = local / "onnx" / "model.onnx"
+    size_mb = round(sum(p.stat().st_size for p in (local / "onnx").glob("model.onnx*")) / 1e6)
+    if a.mode == "int8":
+        from onnxruntime.quantization import QuantType, quantize_dynamic
+        q = local / "onnx" / "model.int8.onnx"
+        if not q.exists():
+            t_q = time.perf_counter()
+            quantize_dynamic(str(model_path), str(q), weight_type=QuantType.QUInt8)
+            print(json.dumps({"quantize_ms": round((time.perf_counter() - t_q) * 1000)}))
+        model_path, size_mb = q, round(sum(p.stat().st_size for p in (local / "onnx").glob("model.int8.onnx*")) / 1e6)
     t_load = time.perf_counter()
-    sess = ort.InferenceSession(str(local / "onnx" / "model.onnx"), providers=["CPUExecutionProvider"])
+    sess = ort.InferenceSession(str(model_path), providers=["CPUExecutionProvider"])
     load_ms = (time.perf_counter() - t_load) * 1000
     names = [i.name for i in sess.get_inputs()]
     texts = [json.loads(l)["text"] for l in Path(a.texts).read_text().splitlines() if l.strip()]
@@ -51,7 +62,7 @@ def main() -> None:
     pct = lambda p: round(lat[min(len(lat) - 1, int(p * len(lat)))], 1)
     peak_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024  # Linux: KiB → MiB
     print(json.dumps({
-        "repo": a.repo, "snapshot": local.name, "inputs": len(texts), "load_ms": round(load_ms),
+        "repo": a.repo, "mode": a.mode, "model_size_mb": size_mb, "inputs": len(texts), "load_ms": round(load_ms),
         "latency_ms_p50": pct(0.5), "latency_ms_p95": pct(0.95), "latency_ms_max": pct(1.0),
         "valid_output_rate": round(valid / max(1, len(texts)), 4), "peak_rss_mb": round(peak_mb),
         "onnx_inputs": names, "note": "latency probes only; no accuracy on hand-written items (data-pipeline.md §10)",

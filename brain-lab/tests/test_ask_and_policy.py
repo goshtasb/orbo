@@ -58,3 +58,13 @@ def test_model_perf_summary_counts_parse_failures_not_all_zero_replies():
     s = perf_summary(det)
     assert s["parse_rate"] == 0.75 and s["latency_ms_p50"] == 30.0 and s["latency_ms_p95"] == 40.0
     assert parse_scores('{"adult": 0, "scary": 0}', ["adult", "scary"]) == {}  # valid, all zero
+
+
+def test_grammar_contract_parses_integers_0_to_100_and_schema_requires_every_category():
+    from orbo_brain.model import json_schema, parse_scores
+    ids = ["adult", "scary"]
+    assert parse_scores('{"adult": 100, "scary": 25}', ids, scale=100.0) == {"adult": 10000, "scary": 2500}
+    assert parse_scores('{"adult": 250}', ids, scale=100.0) == {"adult": 10000}  # clamped
+    schema = json_schema(ids)
+    assert schema["required"] == ids and schema["additionalProperties"] is False
+    assert schema["properties"]["adult"] == {"type": "integer", "minimum": 0, "maximum": 100}

@@ -24,7 +24,9 @@ measurement is a CPU baseline on a GitHub runner: footprint, latency and output 
 
 ## Decision (proposed)
 1. Carry the two vision candidates and the two text candidates to the device benchmark unchanged, in the order of
-   CPU footprint; drop any candidate whose parse rate on the CPU baseline is below 0.95 before it reaches the phone.
+   CPU footprint. With the JSON contract enforced by a grammar (model-architecture.md §5) parse rate is no longer a
+   drop criterion (ruling, 2026-10-07); candidates drop on device latency, peak memory at a 2,048 context, and later
+   real-screen accuracy.
 2. Treat A3 as an SP1+ candidate conditional on a quantized export that fits beside the vision model; it enters
    `stranger_contact` as a capped `Detector` only (ADR-006), never as a decision maker.
 3. No fine-tuning before device numbers and the real datasets exist (training.md "default is no training").

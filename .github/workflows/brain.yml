@@ -21,11 +21,15 @@ jobs:
       - run: pip install pyyaml pytest
       - name: Reference brain tests
         working-directory: brain-lab
-        run: python -m pytest -q && python -m orbo_brain.evaluate
+        run: |
+          set -euo pipefail
+          python -m pytest -q && python -m orbo_brain.evaluate
       - name: Generated policy and golden fixtures are current
         run: python3 scripts/gen_brain.py --check
       - name: Kotlin brain tests (unit + golden parity)
-        run: chmod +x gradlew && ./gradlew --no-daemon :brain:jvmTest
+        run: |
+          set -euo pipefail
+          chmod +x gradlew && ./gradlew --no-daemon :brain:jvmTest
   ios:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.ios }}
     runs-on: macos-latest
@@ -33,4 +37,6 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
         with: { distribution: temurin, java-version: "17" }
-      - run: chmod +x gradlew && ./gradlew --no-daemon :brain:iosSimulatorArm64Test
+      - run: |
+          set -euo pipefail
+          chmod +x gradlew && ./gradlew --no-daemon :brain:iosSimulatorArm64Test
