@@ -1,7 +1,7 @@
 # Orbo Child Safety Label Standard (working name, R17)
 
 Status: **internal draft. Nothing in this directory is published before Ashkan's ruling R16**
-(`docs/strategy/amendment-001-data-platform.md` §7). Decision record: `docs/adrs/ADR-012-label-standard-generated.md`.
+(`docs/strategy/amendment-001-data-platform.md` §7). Decision record: `docs/adrs/ADR-017-label-standard-generated.md`.
 
 ## What it is
 
@@ -94,5 +94,5 @@ The exact values are in the file; this README does not restate them.
 ## Related
 
 - `docs/strategy/amendment-001-data-platform.md` §3 (Program B), §7 (R16, R17)
-- `docs/adrs/ADR-012-label-standard-generated.md`
+- `docs/adrs/ADR-017-label-standard-generated.md`
 - `brain-lab/data/taxonomy.yaml`, `brain-lab/orbo_brain/policy.py`

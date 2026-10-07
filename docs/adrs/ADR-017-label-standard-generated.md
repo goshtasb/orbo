@@ -1,4 +1,4 @@
-# ADR-012: The label standard is generated from the brain's data files
+# ADR-017: The label standard is generated from the brain's data files
 
 ## Status
 Proposed (2026-10-07). Needs Ashkan's acceptance. Publication of anything under `standard/` is a separate
