@@ -62,3 +62,22 @@ def test_other_rules_still_fire():
         assert any("S-06 §3" in m for m in problems) and any("S-02 §5" in m for m in problems)
     finally:
         _cleanup()
+
+
+def test_nested_checkouts_and_claude_dir_are_not_scanned():
+    """ADR-016: an agent worktree under .claude/ or any directory with its own .git is another checkout."""
+    import shutil
+    nested = cs.ROOT / "zzprobe-nested"
+    claude = cs.ROOT / ".claude" / "worktrees" / "zzprobe-agent"
+    try:
+        for root in (nested, claude):
+            root.mkdir(parents=True, exist_ok=True)
+            (root / "big.md").write_text("x\n" * 300)
+        (nested / ".git").write_text("gitdir: elsewhere\n")
+        scanned = {p.resolve() for p in cs.files([])}
+        assert (nested / "big.md").resolve() not in scanned
+        assert (claude / "big.md").resolve() not in scanned
+        assert any(p.name == "check_standards.py" for p in scanned)
+    finally:
+        shutil.rmtree(nested, ignore_errors=True)
+        shutil.rmtree(claude, ignore_errors=True)
