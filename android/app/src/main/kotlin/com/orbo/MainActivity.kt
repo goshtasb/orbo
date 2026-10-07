@@ -1,6 +1,7 @@
 package com.orbo
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -50,7 +51,8 @@ class MainActivity : FragmentActivity() {
             handoff.events.collect { event ->
                 when (event) {
                     is HandoffEvent.StartKidMode -> startActivity(lock.kidModeIntent(this@MainActivity, event.profileId, event.sessionId, event.nickname))
-                    is HandoffEvent.Refused -> Unit // F1 / consent screens are Round 2; the parent simply stays on P8.
+                    // F1 / consent screens are Round 2; the parent stays on P8. The reason is a fixed token (never kid data).
+                    is HandoffEvent.Refused -> Log.i("Orbo", "hand-off refused: ${event.reason}")
                 }
             }
         }
