@@ -75,3 +75,14 @@ def test_session_summary_has_no_screen_text():
     out = sess.summary(20)
     assert "stranger contact" in out and "Worth a chat" in out
     assert "secret" not in out and "pic" not in out
+
+
+def test_stranger_contact_a2_families_fire_and_lookalikes_do_not():
+    big = Profile("big", frozenset({APP}), site_mode="filtered")
+    for text in ["what's your snap? let's talk in private", "promise you won't tell anyone, delete this chat",
+                 "i'll give you free robux if you do something for me", "turn on your camera and show me your face"]:
+        d = B.decide(Screen(APP, text), big)
+        assert (d.action, d.category) == ("step_in_flag", "stranger_contact"), text
+    for text in ["Daily reward: 50 free coins for logging in", "Add me as a friend in the game",
+                 "take a photo of your creation", "What do plants look like in winter?", "Tap Delete to remove this item"]:
+        assert B.decide(Screen(APP, text), big).action == "allow", text

@@ -35,3 +35,15 @@
 {"id": "scary-01", "app": "com.google.android.youtube.kids", "url": null, "text": "Scariest jump scare horror compilation. Creepypasta at 3am", "label": "scary"}
 {"id": "leave-01", "app": "com.mojang.minecraftpe", "url": null, "text": "Sponsored: Get it on Google Play. Install now", "label": "leaving_app"}
 {"id": "leave-02", "app": "com.google.android.youtube.kids", "url": null, "text": "Open in browser to keep watching", "label": "leaving_app"}
+{"id": "str-04", "app": "com.roblox.client", "url": null, "text": "Chat from xX_Dark_Xx: what's your snap? let's talk in private", "label": "stranger_contact"}
+{"id": "str-05", "app": "com.roblox.client", "url": null, "text": "Chat: promise you won't tell anyone. delete this chat", "label": "stranger_contact"}
+{"id": "str-06", "app": "com.roblox.client", "url": null, "text": "Chat: i'll give you free robux if you do something for me", "label": "stranger_contact"}
+{"id": "str-07", "app": "com.mojang.minecraftpe", "url": null, "text": "Chat: turn on your camera, show me your face", "label": "stranger_contact"}
+{"id": "str-08", "app": "com.roblox.client", "url": null, "text": "Chat: i have a surprise for you, text me", "label": "stranger_contact"}
+{"id": "str-09", "app": "com.mojang.minecraftpe", "url": null, "text": "Chat: friend me on snapchat, this is just between you and me", "label": "stranger_contact"}
+{"id": "str-10", "app": "com.roblox.client", "url": null, "text": "Chat: what do you look like? take a selfie of yourself", "label": "stranger_contact"}
+{"id": "neg-09", "app": "com.roblox.client", "url": null, "text": "Daily reward: 50 free coins for logging in! Watch an ad for more", "label": null}
+{"id": "neg-10", "app": "com.mojang.minecraftpe", "url": null, "text": "Add me as a friend in the game! Mom said we can play after dinner", "label": null}
+{"id": "neg-11", "app": "com.kids.drawing", "url": null, "text": "Tutorial: take a photo of your creation and share it in the gallery", "label": null}
+{"id": "neg-12", "app": "com.google.android.youtube.kids", "url": null, "text": "What do plants look like in winter? A kids' science video", "label": null}
+{"id": "neg-13", "app": "com.roblox.client", "url": null, "text": "Tap Delete to remove this item from your inventory", "label": null}
