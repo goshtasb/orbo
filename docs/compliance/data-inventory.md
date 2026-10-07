@@ -47,3 +47,6 @@ current ourselves and revisit counsel when the company can justify it.
 2. Is device-credential authentication by the phone owner sufficient verifiable consent?
 3. State laws (e.g. California companion-chatbot and age-appropriate design rules): what applies?
 4. Store listing category: parental control (adult audience) vs. Families program.
+5. Each platform's terms of service (Roblox, YouTube, Minecraft, TikTok, app stores, websites we capture): do they
+   allow using captured screens of their UI and content to train and evaluate our models? Check per platform before
+   `screens-v1` is frozen; record the answer and date next to the source in data-pipeline.md §2.

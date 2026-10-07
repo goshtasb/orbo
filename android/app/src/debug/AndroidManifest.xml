@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- DEBUG ONLY: dataset capture tool for adult testers (docs/ml/data-pipeline.md §9). Never merged into release. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name="com.orbo.debugcapture.CaptureSetupActivity"
+            android:exported="true"
+            android:label="Orbo Capture (debug)">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity
+            android:name="com.orbo.debugcapture.CapturePreviewActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:label="Capture preview (debug)" />
+        <service
+            android:name="com.orbo.debugcapture.CaptureTileService"
+            android:exported="true"
+            android:icon="@android:drawable/ic_menu_camera"
+            android:label="Orbo capture"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+    </application>
+</manifest>
