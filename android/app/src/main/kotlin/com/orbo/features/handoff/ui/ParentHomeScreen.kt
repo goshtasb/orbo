@@ -27,9 +27,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -53,9 +58,14 @@ fun ParentHomeScreen(
     onHandOff: (KidCardState) -> Unit,
     onOpenSession: (SessionRecord) -> Unit,
     onDismissQsOffer: () -> Unit,
+    message: String? = null, // refused hand-off (F1 step D); shown once, then cleared through [onMessageShown]
+    onMessageShown: () -> Unit = {},
 ) {
+    val snackbar = remember { SnackbarHostState() }
+    LaunchedEffect(message) { if (message != null) { snackbar.showSnackbar(message, duration = SnackbarDuration.Long); onMessageShown() } }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = { ParentAppBar(if (state.tab == ParentTab.Summaries) stringResource(R.string.tab_summaries) else stringResource(R.string.app_name)) },
         bottomBar = { ParentNavBar(state.tab, onTab) },
     ) { padding ->

@@ -22,6 +22,7 @@ import com.orbo.features.handoff.state.HandoffViewModel
 import com.orbo.features.handoff.state.ParentHomeViewModel
 import com.orbo.features.handoff.ui.CountdownScreen
 import com.orbo.features.handoff.ui.ParentHomeScreen
+import com.orbo.features.handoff.ui.refusalMessage
 import com.orbo.features.lock.LockApi
 import com.orbo.features.summary.state.SummaryViewModel
 import com.orbo.features.summary.ui.SummaryScreen
@@ -38,6 +39,7 @@ class MainActivity : FragmentActivity() {
     @Inject lateinit var lock: LockApi
     private val handoff: HandoffViewModel by viewModels()
     private val summaryToOpen = mutableStateOf<String?>(null)
+    private val refusal = mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,8 +63,8 @@ class MainActivity : FragmentActivity() {
             handoff.events.collect { event ->
                 when (event) {
                     is HandoffEvent.StartKidMode -> startActivity(lock.kidModeIntent(this@MainActivity, event.profileId, event.sessionId, event.nickname))
-                    // F1 / consent screens are Round 2; the parent stays on P8. The reason is a fixed token (never kid data).
-                    is HandoffEvent.Refused -> Log.i("Orbo", "hand-off refused: ${event.reason}")
+                    // The parent stays on P8 and reads why (F1 step D). The reason is a fixed token (never kid data).
+                    is HandoffEvent.Refused -> { Log.i("Orbo", "hand-off refused: ${event.reason}"); refusal.value = refusalMessage(this@MainActivity, event.reason) }
                 }
             }
         }
@@ -83,6 +85,7 @@ class MainActivity : FragmentActivity() {
                         state, onTab = vm::selectTab,
                         onHandOff = { kid -> handoff.handOff(this@MainActivity, kid.profile) },
                         onOpenSession = { summaryId = it.id }, onDismissQsOffer = vm::dismissQsOffer,
+                        message = refusal.value, onMessageShown = { refusal.value = null },
                     )
                 }
             }

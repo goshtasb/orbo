@@ -79,6 +79,22 @@ class HandoffViewModelTest {
         job.cancel()
     }
 
+    /** Repro (S10+ 2026-10-07): with lock_to_app_exit_locked = 0 the credential was asked first; F1 step D comes before E. */
+    @Test
+    fun missingProtectionRefusesBeforeTheCredentialIsAsked() = runTest(dispatcher) {
+        val unlock = FakeUnlock(true)
+        val summaries = FakeSummaries()
+        val vm = HandoffViewModel(unlock, FakeProfiles(consented), summaries, FakeGuardian(), FakeLock(setOf("unpin_credential")))
+        val events = ArrayList<HandoffEvent>()
+        val job = launch { vm.events.collect { events += it } }
+        vm.handOff(activity, sam)
+        advanceTimeBy(5_000)
+        assertEquals(listOf<HandoffEvent>(HandoffEvent.Refused("protection_missing:unpin_credential")), events)
+        assertEquals(0, unlock.calls, "no credential prompt for a hand-off that cannot start")
+        assertTrue(summaries.started.isEmpty())
+        job.cancel()
+    }
+
     @Test
     fun successCountsDownThenStartsKidModeWithAnOpenSession() = runTest(dispatcher) {
         val summaries = FakeSummaries()

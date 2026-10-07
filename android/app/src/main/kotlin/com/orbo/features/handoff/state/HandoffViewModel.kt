@@ -46,16 +46,17 @@ class HandoffViewModel @Inject constructor(
     private val _events = MutableSharedFlow<HandoffEvent>(extraBufferCapacity = 1)
     val events: SharedFlow<HandoffEvent> = _events
 
-    /** "Hand to {name}" (≤ 3 taps, < 10 s): unlock, consent check, open the session, count down, start kid mode. */
+    /** "Hand to {name}" (≤ 3 taps, < 10 s): protections check, unlock, consent check, open the session, count down, start kid mode. */
     fun handOff(activity: FragmentActivity, profile: KidProfile) {
         if (_phase.value != HandoffPhase.Idle) return
         viewModelScope.launch {
             val title = activity.getString(R.string.unlock_title)
             val subtitle = activity.getString(R.string.unlock_start, profile.nickname)
-            if (!unlock.confirm(activity, title, subtitle)) return@launch refuse("unlock_failed")
-            if (profiles.current().consent == null) return@launch refuse("consent_missing")
+            // F1 step D before E: a missing protection refuses before the credential is asked (S10+ session 2).
             val missing = guardian.missingProtections(activity) + lock.missingProtections()
             if (missing.isNotEmpty()) return@launch refuse("protection_missing:" + missing.sorted().joinToString(","))
+            if (!unlock.confirm(activity, title, subtitle)) return@launch refuse("unlock_failed")
+            if (profiles.current().consent == null) return@launch refuse("consent_missing")
             val sessionId = summaries.startSession(profile.id, Policy.current.version)
             for (n in 3 downTo 1) {
                 _phase.value = HandoffPhase.Countdown(profile, n)

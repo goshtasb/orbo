@@ -82,15 +82,22 @@ class KidActivity : FragmentActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (kidMode.active != null) {
-            lock.engage(this) // SP2: DND + screen pinning while the session runs
-            lock.watchUnpin(this) { Log.i("OrboExit", "source: unexpected unpin"); requestExit() } // fail closed
+        if (kidMode.active != null) protect()
+    }
+
+    /** SP2: DND + screen pinning, and the unpin watchdog for the whole session, also while an approved app is in front. */
+    private fun protect() {
+        lock.engage(this)
+        lock.watchUnpin { reason ->
+            Log.i("OrboExit", "source: unexpected unpin ($reason)")
+            if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) requestExit()
+            else startActivity(intent.putExtra(EXTRA_EXIT, true).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)) // an approved app is in front: come back first
         }
     }
 
-    override fun onPause() {
-        lock.stopWatching()
-        super.onPause()
+    override fun onDestroy() {
+        if (isFinishing) lock.stopWatching()
+        super.onDestroy()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -103,7 +110,7 @@ class KidActivity : FragmentActivity() {
         lifecycleScope.launch {
             lock.release(this@KidActivity) // unpin first so the system unlock prompt is reachable
             if (handoff.requestExit(this@KidActivity, sessionId)) { guardian.stop(); overlay.stop(this@KidActivity); kidMode.end() }
-            else if (kidMode.active != null) lock.engage(this@KidActivity) // cancelled: the kid stays locked
+            else if (kidMode.active != null) protect() // cancelled: the kid stays locked, watchdog re-armed
         }
     }
 

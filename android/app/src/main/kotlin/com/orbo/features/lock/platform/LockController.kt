@@ -55,20 +55,33 @@ class LockController @Inject constructor(@ApplicationContext private val context
     private val handler = Handler(Looper.getMainLooper())
     private var watchdog: Runnable? = null
 
+    fun isPinned(): Boolean = context.getSystemService(ActivityManager::class.java).lockTaskModeState != ActivityManager.LOCK_TASK_MODE_NONE
+
     /**
      * Fail closed on an unexpected unpin (S10+ session 1: the Back+Recents hold unpinned with no credential and Orbo
-     * noticed nothing). While the session runs, checks the lock task state every second; NONE → [onUnpinned].
+     * noticed nothing). Polls the lock task state every [POLL_MS]. The system's "Pin this app?" dialog waits for the
+     * parent's tap, so the unpin check arms only after the task was seen pinned (S10+ session 2: a fixed 3 s grace fired
+     * during that dialog and ended the session). A pin never confirmed within [PIN_CONFIRM_MS] fails closed too:
+     * [onUnpinned] gets `"unpinned"` or `"pin_not_confirmed"`. Runs until [stopWatching] / [release].
      */
-    fun watchUnpin(activity: Activity, onUnpinned: () -> Unit) {
+    fun watchUnpin(onUnpinned: (String) -> Unit) {
         stopWatching()
-        val am = activity.getSystemService(ActivityManager::class.java)
+        var sawPinned = false
+        var waitedMs = 0L
         val r = object : Runnable {
             override fun run() {
-                if (am.lockTaskModeState == ActivityManager.LOCK_TASK_MODE_NONE) { watchdog = null; onUnpinned() } else handler.postDelayed(this, 1_000)
+                val pinned = isPinned()
+                if (pinned) sawPinned = true
+                waitedMs += POLL_MS
+                when {
+                    !pinned && sawPinned -> { watchdog = null; onUnpinned("unpinned") }
+                    !pinned && waitedMs >= PIN_CONFIRM_MS -> { watchdog = null; onUnpinned("pin_not_confirmed") }
+                    else -> handler.postDelayed(this, POLL_MS)
+                }
             }
         }
         watchdog = r
-        handler.postDelayed(r, 3_000) // grace for the system's own "Pin this app?" dialog
+        handler.postDelayed(r, POLL_MS)
     }
 
     fun stopWatching() { watchdog?.let(handler::removeCallbacks); watchdog = null }
@@ -79,5 +92,10 @@ class LockController @Inject constructor(@ApplicationContext private val context
         runCatching { activity.stopLockTask() }
         previousFilter?.let { if (hasDndAccess()) notifications.setInterruptionFilter(it) }
         previousFilter = null
+    }
+
+    companion object {
+        const val POLL_MS = 1_000L
+        const val PIN_CONFIRM_MS = 20_000L
     }
 }

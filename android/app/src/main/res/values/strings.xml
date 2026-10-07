@@ -48,6 +48,16 @@
     <string name="unlock_title" formatted="false">Confirm it\'s you</string>
     <string name="unlock_start">Start Orbo for %1$s</string>
     <string name="unlock_exit" formatted="false">Leave Orbo mode</string>
+    <!-- Hand-off refusal (flows.md F1 step D). Wording drafted 2026-10-07 for Ashkan's ruling "refuse with a clear parent
+         message"; the sentences themselves still need his copy review. -->
+    <string name="handoff_refused_protection">Orbo can\'t start yet: %1$s.</string>
+    <string name="handoff_refused_consent" formatted="false">Orbo can\'t start yet: finish the consent step in setup.</string>
+    <string name="protection_unpin_credential" formatted="false">turn on \"Ask for PIN before unpinning\" under App pinning in Settings</string>
+    <string name="protection_home_role" formatted="false">make Orbo the Home app</string>
+    <string name="protection_dnd_access" formatted="false">allow Do Not Disturb access for Orbo</string>
+    <string name="protection_accessibility" formatted="false">turn Orbo on in Accessibility settings</string>
+    <string name="protection_overlay" formatted="false">allow Orbo to display over other apps</string>
+    <string name="protection_other" formatted="false">finish the permission steps in setup</string>
     <string name="h1_handing">Handing over to %1$s</string>
     <string name="p9_title">%1$s\'s session</string>
     <string name="p9_time" formatted="false">Time</string>
