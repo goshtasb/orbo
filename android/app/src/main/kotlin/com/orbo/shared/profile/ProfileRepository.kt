@@ -10,6 +10,8 @@ interface ProfileRepository {
     suspend fun upsert(profile: KidProfile)
     suspend fun remove(profileId: String)
     suspend fun recordConsent(record: ConsentRecord)
+    /** Marks Orbo mode running (or null = ended) so a process restart can resume locked. */
+    suspend fun setActiveSession(session: ActiveSession?)
 }
 
 /** Encrypted DataStore implementation (ADR-010). */
@@ -28,6 +30,10 @@ class DataStoreProfileRepository(private val store: DataStore<SettingsSnapshot>)
 
     override suspend fun recordConsent(record: ConsentRecord) {
         store.updateData { it.copy(consent = record) }
+    }
+
+    override suspend fun setActiveSession(session: ActiveSession?) {
+        store.updateData { it.copy(activeSession = session) }
     }
 }
 

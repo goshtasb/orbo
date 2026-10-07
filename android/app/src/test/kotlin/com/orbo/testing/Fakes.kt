@@ -28,6 +28,7 @@ class FakeProfiles(initial: SettingsSnapshot = SettingsSnapshot()) : ProfileRepo
     override suspend fun upsert(profile: KidProfile) { store.updateData { s -> s.copy(profiles = s.profiles.filterNot { it.id == profile.id } + profile) } }
     override suspend fun remove(profileId: String) { store.updateData { s -> s.copy(profiles = s.profiles.filterNot { it.id == profileId }) } }
     override suspend fun recordConsent(record: ConsentRecord) { store.updateData { it.copy(consent = record) } }
+    override suspend fun setActiveSession(session: com.orbo.shared.profile.ActiveSession?) { store.updateData { it.copy(activeSession = session) } }
 }
 
 class FakeUnlock(private val result: Boolean) : ParentUnlock {
@@ -64,4 +65,6 @@ class FakeGuardian(private val missing: Set<String> = emptySet()) : com.orbo.fea
 class FakeLock(private val missing: Set<String> = emptySet()) : com.orbo.features.lock.LockApi {
     override fun kidModeIntent(context: android.content.Context, profileId: String, sessionId: String, nickname: String) = android.content.Intent()
     override fun missingProtections(): Set<String> = missing
+    val returned = ArrayList<String?>()
+    override fun returnToKidTask(context: android.content.Context, openPackage: String?) { returned += openPackage }
 }

@@ -38,18 +38,20 @@ class ScreenObserver(
     /** Package of the last approved app the kid used (where a step-in returns to). */
     val returnTarget: String? get() = lastApprovedApp
 
-    suspend fun onScreen(app: String, text: String, url: String?) {
-        if (app == launcherPackage) return // Orbo's own windows (K1, overlay) are never scored
-        if (app in systemWindows) return // pinning dialog, shades, permission prompts: not apps (policy data `system_windows`)
-        if (stepInShowing) return // the scrim is up; the next decision happens on the returned-to screen
+    /** Returns a fixed token `action/category` for the decision taken, or null when the screen was skipped (log evidence only). */
+    suspend fun onScreen(app: String, text: String, url: String?): String? {
+        if (app == launcherPackage) return null // Orbo's own windows (K1, overlay) are never scored
+        if (app in systemWindows) return null // pinning dialog, shades, permission prompts: not apps (policy data `system_windows`)
+        if (stepInShowing) return null // the scrim is up; the next decision happens on the returned-to screen
         val key = app.hashCode() * 31 + text.hashCode() + (url?.hashCode() ?: 0)
-        if (key == lastKey) return // identical content: no new decision (TYPE_WINDOW_CONTENT_CHANGED storms)
+        if (key == lastKey) return null // identical content: no new decision (TYPE_WINDOW_CONTENT_CHANGED storms)
         lastKey = key
         trackAppTime(app)
         val screen = Screen(app, text, url)
         val decision = brain.decide(screen, profile, session.eventIndex, appLabel(lastApprovedApp ?: app))
         session.record(screen, decision) // counts and categories only
-        if (decision.action == "allow") { lastApprovedApp = app; return }
+        val token = decision.action + "/" + (decision.category ?: "-")
+        if (decision.action == "allow") { lastApprovedApp = app; return token }
         presenter.record(sessionId, decision, app)
         when (val prompt = presenter.promptFor(decision, band)) {
             is OrboPrompt.StepIn -> {
@@ -59,6 +61,7 @@ class ScreenObserver(
             is OrboPrompt.Nudge -> overlay.present(prompt)
             null -> Unit
         }
+        return token
     }
 
     /** Called by the overlay when the step-in ended ([OK] or auto-return): back to the last approved app. */

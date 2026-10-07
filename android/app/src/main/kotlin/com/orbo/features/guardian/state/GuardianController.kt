@@ -65,7 +65,13 @@ class GuardianController @Inject constructor(
     /** Called by the service for every screen change; serialized so decisions stay in event order. */
     fun onScreen(app: String, text: String, url: String?) {
         val current = observer ?: return
-        scope.launch { lock.withLock { current.onScreen(app, text, url) } }
+        val received = android.os.SystemClock.elapsedRealtime()
+        scope.launch {
+            lock.withLock {
+                // Evidence for the 1.5 s step-in budget: app id, decision token and latency only; never screen text (Invariant 3).
+                current.onScreen(app, text, url)?.let { Log.i("OrboGuardian", "decision $it app=$app in ${android.os.SystemClock.elapsedRealtime() - received} ms") }
+            }
+        }
     }
 
     /** The service was unbound or destroyed while Orbo mode runs: fail closed (S-05 §2). [reason] is a fixed token. */

@@ -41,6 +41,7 @@ class KidActivity : FragmentActivity() {
     @Inject lateinit var lock: LockController
     @Inject lateinit var lockApi: com.orbo.features.lock.LockApi
     @Inject lateinit var kidMode: KidModeState
+    @Inject lateinit var installedApps: com.orbo.shared.apps.InstalledApps
     private var sessionId: String = ""
     private val viewModel: KidHomeViewModel by viewModels()
 
@@ -103,6 +104,10 @@ class KidActivity : FragmentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         if (intent.getBooleanExtra(EXTRA_EXIT, false)) requestExit()
+        // K4 "returns": the guardian sends the approved app here so it reopens inside the pinned task (LockApi.returnToKidTask).
+        intent.getStringExtra(EXTRA_OPEN_APP)?.let { pkg ->
+            installedApps.launchIntentInCallerTask(pkg)?.let { Log.i("OrboLock", "return to $pkg in pinned task"); startActivity(it) }
+        }
     }
 
     /** X1: on success the exit flow ends the session, opens P9 and finishes this activity; the overlay stops here. */
@@ -119,11 +124,28 @@ class KidActivity : FragmentActivity() {
         const val EXTRA_SESSION_ID = "sessionId"
         const val EXTRA_NICKNAME = "nickname"
         const val EXTRA_EXIT = "exit"
+        const val EXTRA_OPEN_APP = "openApp"
     }
 }
 
-class LockApiImpl @Inject constructor(private val lock: LockController) : LockApi {
+class LockApiImpl @Inject constructor(private val lock: LockController, private val kidMode: KidModeState) : LockApi {
     override fun missingProtections(): Set<String> = lock.missing()
+
+    override fun returnToKidTask(context: Context, openPackage: String?) {
+        val active = kidMode.active ?: return
+        runCatching { context.startActivity(returnIntent(context, active, openPackage)) }
+    }
+
+    companion object {
+        /** singleTask KidActivity + CLEAR_TOP: the offending app above it in the pinned task is finished, then K1 reopens [openPackage] same-task. */
+        fun returnIntent(context: Context, active: KidModeState.Active, openPackage: String?): Intent =
+            Intent(context, KidActivity::class.java)
+                .putExtra(KidActivity.EXTRA_PROFILE_ID, active.profileId)
+                .putExtra(KidActivity.EXTRA_SESSION_ID, active.sessionId)
+                .putExtra(KidActivity.EXTRA_NICKNAME, active.nickname)
+                .putExtra(KidActivity.EXTRA_OPEN_APP, openPackage)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    }
 
     override fun kidModeIntent(context: Context, profileId: String, sessionId: String, nickname: String): Intent =
         Intent(context, KidActivity::class.java)

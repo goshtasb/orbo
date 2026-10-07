@@ -15,6 +15,7 @@ data class KidProfile(
     val allowlist: Set<String> = emptySet(),
     val cloudHelp: Boolean = false,
     val sessionLimitMin: Int? = null,
+    val allowedSites: Set<String> = emptySet(), // browser hosts the kid may open (R1 allowlist mode); empty = none
 ) {
     init {
         require(nickname.length in 1..20) { "nickname must be 1–20 characters" }
@@ -30,11 +31,16 @@ data class ConsentRecord(
     val trainingOptIn: Boolean = false,
 )
 
-/** The `settings` store snapshot (data-model.md): consent, profiles, policy version seen. */
+/** The running Orbo mode session, persisted so a reboot or crash comes back locked (lock-escape rows 10–11). */
+@Serializable
+data class ActiveSession(val profileId: String, val sessionId: String, val nickname: String, val startedAtEpochMs: Long)
+
+/** The `settings` store snapshot (data-model.md): consent, profiles, policy version seen, active session. */
 @Serializable
 data class SettingsSnapshot(
     val schemaVersion: Int = 1,
     val consent: ConsentRecord? = null,
     val profiles: List<KidProfile> = emptyList(),
     val policyVersion: String? = null,
+    val activeSession: ActiveSession? = null,
 )
