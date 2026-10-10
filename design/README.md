@@ -20,6 +20,8 @@ Approved by Ashkan 2026-10-06. Stored unchanged from the design team's export in
   Future pending copy follows the same rule: debug builds only until reviewed (`src/debug/res/values/`).
 - Round 2 screens: P1–P7 setup, P10 settings, K5 time's up, K6 notice, F1 fail closed; app, notification and
   Quick Settings icons. UI for these waits for Round 2.
+- **Pending Round 2 visual design, built in the Round 1 language per Amendment 003 §4 (2026-10-10):** role choice,
+  kid-device setup (kid pick, grown-up PIN, protections), PIN pad, kid-device parent panel. Copy in the debug pending set.
 - Final Lottie files (Round 3); build from the SVG poses and motion spec until they arrive.
 
 ## What engineering must adapt when copying in

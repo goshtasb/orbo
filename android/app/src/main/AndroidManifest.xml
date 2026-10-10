@@ -53,6 +53,9 @@
             android:taskAffinity="com.orbo.app.kidmode"
             android:launchMode="singleTask" />
 
+        <!-- Kid-device PIN gate (PRD v2 S2.3). Not exported: only Orbo opens it. -->
+        <activity android:name=".features.kiddevice.ui.PinUnlockActivity" android:exported="false" android:screenOrientation="portrait" />
+
         <!-- M3 guardian observer: reads window content of approved apps for the brain; never performs gestures. -->
         <service
             android:name=".features.guardian.platform.GuardianAccessibilityService"

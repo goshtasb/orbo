@@ -35,7 +35,14 @@ data class ConsentRecord(
 @Serializable
 data class ActiveSession(val profileId: String, val sessionId: String, val nickname: String, val startedAtEpochMs: Long)
 
-/** The `settings` store snapshot (data-model.md): consent, profiles, policy version seen, active session. */
+/** PRD v2 S1.4: the parent PIN is stored only as a salted hash inside the Keystore-backed settings store (ADR-010). */
+@Serializable
+data class ParentPin(val hashHex: String, val saltHex: String, val iterations: Int)
+
+/**
+ * The `settings` store snapshot (data-model.md): consent, profiles, policy version seen, active session, and since
+ * amendment 003 the device role (`parent_phone` | `kid_device`), the kid this device belongs to, and the parent PIN.
+ */
 @Serializable
 data class SettingsSnapshot(
     val schemaVersion: Int = 1,
@@ -43,4 +50,7 @@ data class SettingsSnapshot(
     val profiles: List<KidProfile> = emptyList(),
     val policyVersion: String? = null,
     val activeSession: ActiveSession? = null,
+    val deviceRole: String? = null,
+    val kidDeviceProfileId: String? = null,
+    val parentPin: ParentPin? = null,
 )

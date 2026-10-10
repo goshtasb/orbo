@@ -17,10 +17,13 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class OrboHomeActivity : ComponentActivity() {
     @Inject lateinit var kidMode: KidModeState
+    @Inject lateinit var kidDevice: com.orbo.features.kiddevice.KidDeviceApi
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
+            // Kid's own device (amendment 003): always-on, today's day session, no hand-off step; from boot, since Orbo is HOME.
+            kidDevice.homeIntent(this@OrboHomeActivity)?.let { startActivity(it); finish(); return@launch }
             val active = kidMode.resume()
             val next = if (active != null) {
                 Intent(this@OrboHomeActivity, KidActivity::class.java)

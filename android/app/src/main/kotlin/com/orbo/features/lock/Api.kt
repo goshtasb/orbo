@@ -20,4 +20,8 @@ interface LockApi {
      * No-op without an active session.
      */
     fun returnToKidTask(context: Context, openPackage: String?)
+
+    /** Kid-device mode (amendment 003) needs only the HOME role from this feature; pinning and DND are hand-off mode. */
+    fun isHomeRoleHeld(): Boolean
+    fun requestHomeRoleIntent(): Intent
 }

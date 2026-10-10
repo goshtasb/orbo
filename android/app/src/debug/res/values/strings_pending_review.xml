@@ -18,4 +18,29 @@
 
     <!-- A6 (docs/strategy/competitor-learnings.md): final wording comes from docs/compliance/play-accessibility-disclosure.md before SP3 -->
     <string name="accessibility_service_description" formatted="false">Orbo reads the screen of the apps you approved, only while Orbo mode is on, to step in on unsafe content. Nothing it sees is stored or sent anywhere.</string>
+    <!-- Amendment 003 / PRD v2 (2026-10-10): kid-device role, setup, PIN, parent panel — PENDING COPY REVIEW -->
+    <string name="role_title" formatted="false">Whose device is this?</string>
+    <string name="role_kid" formatted="false">My kid\'s own device</string>
+    <string name="role_parent" formatted="false">My phone, I\'ll hand it to my kid</string>
+    <string name="kd_pick_kid" formatted="false">Who uses this device?</string>
+    <string name="kd_pin_title" formatted="false">Grown-up PIN (4–6 digits)</string>
+    <string name="kd_pin_enter" formatted="false">Enter PIN</string>
+    <string name="kd_pin_confirm" formatted="false">Type it again</string>
+    <string name="kd_pin_mismatch" formatted="false">The PINs don\'t match</string>
+    <string name="kd_pin_prompt_title" formatted="false">Grown-up PIN</string>
+    <string name="kd_pin_wrong" formatted="false">Wrong PIN</string>
+    <string name="kd_pin_ok" formatted="false">OK</string>
+    <string name="kd_pin_cancel" formatted="false">Cancel</string>
+    <string name="kd_protections_title" formatted="false">Protections</string>
+    <string name="kd_protection_home" formatted="false">Make Orbo the Home app</string>
+    <string name="kd_protection_accessibility" formatted="false">Turn on Orbo in Accessibility (it reads only approved apps)</string>
+    <string name="kd_protection_overlay" formatted="false">Let Orbo draw over other apps</string>
+    <string name="kd_open" formatted="false">Open settings</string>
+    <string name="kd_start" formatted="false">Start Orbo on this device</string>
+    <string name="kd_panel_title">Orbo is on for %1$s</string>
+    <string name="kd_protections_ok" formatted="false">All protections are on</string>
+    <string name="kd_protections_missing">Missing: %1$s</string>
+    <string name="kd_back_home">Back to %1$s\'s home</string>
+    <string name="kd_change_home" formatted="false">Change the Home app</string>
+    <string name="kd_turn_off" formatted="false">Turn off kid-device mode</string>
 </resources>

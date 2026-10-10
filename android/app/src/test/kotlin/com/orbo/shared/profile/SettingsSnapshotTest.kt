@@ -15,6 +15,7 @@ class SettingsSnapshotTest {
         val s = json.decodeFromString(SettingsSnapshot.serializer(), old)
         assertNull(s.activeSession)
         assertEquals(emptySet(), s.profiles.single().allowedSites)
+        assertNull(s.deviceRole); assertNull(s.kidDeviceProfileId); assertNull(s.parentPin)
     }
 
     @Test
