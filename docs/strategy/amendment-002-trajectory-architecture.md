@@ -1,7 +1,8 @@
 # Amendment 002 — Trajectory reset and architecture restructure
 
 Status: **direction approved by Ashkan (2026-10-07).** Each ADR named below is Proposed until he accepts it.
-Supersedes the conflicting parts of Amendment 001. Repo path: `docs/strategy/amendment-002-trajectory-architecture.md`.
+Supersedes the conflicting parts of Amendment 001.
+**P0 updated by [Amendment 003](./amendment-003-kids-own-devices.md) (2026-10-10):** the primary product is Orbo on the kid's own device; work orders K1–K7 replace the P0 track; WO-1 is paused except hand-off fixes, WO-2 and WO-3–WO-8 stay paused until K1–K7 pass. Repo path: `docs/strategy/amendment-002-trajectory-architecture.md`.
 Research basis: "Orbo Moat — Market Research and Lock-Down Plan" (2026-10-07).
 
 ## 1. What changed and why

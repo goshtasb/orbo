@@ -30,6 +30,7 @@ Ruled by Ashkan 2026-10-06: R1, R2, R4, R5, R6 accepted as recommended; R3 reope
 - **R7** final app id. **R8–R12** ML defaults and data (docs/ml/).
 - **R14–R17** amendment 001 (data platform): item sources, vendor APIs in `bench/`, spec publication, names. Until R14/R15: `bench/` runs Orbo's own on-device models only; nothing for program C (D is dropped by amendment 002).
 - **R18–R20** amendment 002: trademark search, dataset storage provider, pilot distribution path. **ADR-012/013/014** (WO-3/6/7) proposed with their work orders; ADR-015 (C) later.
+- **Amendment 003 (2026-10-10):** **ADR-019** kid-device lock, **ADR-020** pairing + E2E relay + Invariant 3 wording, **ADR-021** time; relay host for dev; second Android device for the parent role (else emulator). Decided: kid's own device first, normal install, no Max lock, no pilot/store/crash-server work until the PRD v2 local success criteria pass.
 - ~~UI/UX approval~~ approved 2026-10-06 (U1–U6 as recommended).
 - **Anthropic account**: cost estimate in [anthropic-costs.md](./anthropic-costs.md); connect when you approve.
 - **ADR-009** iOS screen visibility (screen recording + Screen Time shields): proposed; confirm before SP5.
