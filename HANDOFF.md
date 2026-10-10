@@ -8,10 +8,16 @@ visual design and the working brain engine. It is the `dev` branch of the privat
 1. [CLAUDE.md](./CLAUDE.md): acceptance criteria, the six Orbo Invariants, environments, commands.
 2. [standards/00-manifest.md](./standards/00-manifest.md), then the standards it routes you to.
 3. [docs/README.md](./docs/README.md): index of every spec, with status.
-4. [docs/product/prd.md](./docs/product/prd.md) and [nfr.md](./docs/product/nfr.md): what to build, budgets.
+4. [docs/product/prd.md](./docs/product/prd.md) (v2: kid's own device first; v1 kept as [prd-v1.md](./docs/product/prd-v1.md)) and
+   [nfr.md](./docs/product/nfr.md): what to build, budgets.
 5. [docs/architecture/](./docs/architecture/system.md): system, network, security, flows, data model.
 6. [design/README.md](./design/README.md) and [design/v1/README.md](./design/v1/README.md): approved visuals.
 7. [docs/plan/milestones.md](./docs/plan/milestones.md) and [rulings-needed.md](./docs/plan/rulings-needed.md).
+8. [docs/strategy/amendment-002-trajectory-architecture.md](./docs/strategy/amendment-002-trajectory-architecture.md):
+   the current trajectory (P0–P3), target architecture and work orders WO-1..WO-8. It supersedes the conflicting
+   parts of [amendment 001](./docs/strategy/amendment-001-data-platform.md).
+9. [docs/strategy/amendment-003-kids-own-devices.md](./docs/strategy/amendment-003-kids-own-devices.md): **the current
+   direction (2026-10-10)**: Orbo on the kid's own device, parent app on the parent's phone, work orders K1–K7.
 
 ## 2. What exists today
 
@@ -43,12 +49,30 @@ visual design and the working brain engine. It is the `dev` branch of the privat
 
 Each step ends with the CLAUDE.md acceptance criteria met and a report that names what was not checked.
 
+## 3a. Trajectory (Amendment 002, 2026-10-07)
+
+Priority order, not to be reordered without Ashkan: **P0 app** (WO-1 pinning and escape rows, WO-2 pilot readiness) →
+**P1 dataset engine** (WO-6, ADR-013) → **P2 audit test** (WO-7, ADR-014; Orbo's own models only until R14/R15) →
+**P3 C design only** (WO-8, ADR-015). Structural work orders WO-3 (label/action split, ADR-012), WO-4 (band map) and
+WO-5 (standard generator) follow P0. One branch and PR per work order; WO-3, WO-6 and WO-7 wait for their ADRs to be
+accepted before merge. Program D is dropped. Full text: `docs/strategy/amendment-002-trajectory-architecture.md`.
+
+**Amendment 003 (2026-10-10) updates P0:** the primary product is Orbo on the kid's own device (normal install, no
+device owner). Work orders **K1 kid-device mode → K2 guardian proof → K3 PIN + tamper → K4 time → K5 pairing + relay →
+K6 parent app → K7 requests**, one branch and PR each, each reported with a pass/fail table; ADR-019 (kid-device lock),
+ADR-020 (pairing + E2E relay, Invariant 3 wording) and ADR-021 (time) are drafted Proposed with K1, K5 and K4. Hand-off
+mode stays as built (bug fixes only). Everything else, including WO-1 (except hand-off fixes), WO-2 and WO-3–WO-8, is
+paused until K1–K7 pass. Before any S10+ change, list every setting and role to be changed with its restore and get
+Ashkan's OK.
+
 ## 4. Do not build yet
 
 - Round 2 screens: P1–P7 setup, P10 settings, K5, K6, F1 and the app/notification/QS icons (not designed).
 - The Oops state (proposal), strings marked pending copy review (debug builds only).
 - Personalization (needs ADR-006 accepted), anything that trains a model, the relay in production.
 - Any Google Play upload (parked until the last step).
+- Amendment 001: no external model API call from `bench/` (incl. Claude, Gemini) and nothing for programs C or D
+  until Ashkan rules on R14 and R15 and accepts the ADRs; the B spec is not published before R16.
 
 ## 5. Decisions still open (owner: Ashkan)
 
@@ -59,6 +83,10 @@ Each step ends with the CLAUDE.md acceptance criteria met and a report that name
 | R8–R12 ML defaults and data rules | Personalization, training data collection |
 | Anthropic API account (cost estimate in `docs/plan/anthropic-costs.md`) | Relay dev deploy, cloud help |
 | Apple Family Controls entitlement | iOS (later) |
+| R14–R17 (amendment 001: benchmark item sources, vendor APIs in `bench/`, when to publish the B spec, names) | First external benchmark run, spec publication |
+| R18–R20 (amendment 002: trademark search, dataset storage provider, pilot distribution path) | Publication and store listing, WO-6, WO-2 |
+| ADR-012 / 013 / 014 acceptance (WO-3, WO-6, WO-7); ADR-015 later (C) | Merge of those work orders |
+| ADR-019 / 020 / 021 acceptance; relay host for dev (same Worker or sibling); second Android device for the parent role or emulator (amendment 003 §6) | Merge of K1, K5, K4; K5 test setup |
 
 ## 6. Non-negotiables (full text in CLAUDE.md; listed so nobody misses them)
 

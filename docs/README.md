@@ -5,7 +5,7 @@ Everything a developer needs before writing code. Status: **ready; UX approved 2
 | Area | Doc | Status |
 | --- | --- | --- |
 | Rules for agents and humans | [CLAUDE.md](../CLAUDE.md), [standards/](../standards/00-manifest.md) | Ready |
-| Product requirements | [product/prd.md](./product/prd.md) | Ready |
+| Product requirements | [product/prd.md](./product/prd.md) (v2, kid's own device first; [v1](./product/prd-v1.md) kept for history) | Approved 2026-10-10 |
 | Non-functional requirements | [product/nfr.md](./product/nfr.md) | Ready (budgets confirmed in SP1) |
 | Glossary | [product/glossary.md](./product/glossary.md) | Ready |
 | UI/UX spec | [ux/](./ux/README.md) | Approved 2026-10-06 |
@@ -24,6 +24,10 @@ Everything a developer needs before writing code. Status: **ready; UX approved 2
 | Plan, spikes, backlog | [plan/milestones.md](./plan/milestones.md) | Ready |
 | Rulings | [plan/rulings-needed.md](./plan/rulings-needed.md) | Updated 2026-10-06 |
 | Competitor learnings (what we adopt, what we never copy) | [strategy/competitor-learnings.md](./strategy/competitor-learnings.md) | Ruled 2026-10-06; §3 binding |
+| Amendment 001: data platform (benchmark A, label standard B; C + D pipeline) | [strategy/amendment-001-data-platform.md](./strategy/amendment-001-data-platform.md) | Direction approved 2026-10-07; partly superseded by Amendment 002 |
+| **Amendment 002: trajectory reset and architecture** (P0 app → P1 dataset → P2 audit test → P3 C design; work orders WO-1..WO-8) | [strategy/amendment-002-trajectory-architecture.md](./strategy/amendment-002-trajectory-architecture.md) | Direction approved 2026-10-07; ADR-012/013/014 proposed with WO-3/6/7; R14–R20 open |
+| New modules `standard/` (generated), `dataset/`, `bench/`, `telemetry/` (reserved) | Amendment 002 §3 | Built per work order; nothing published (R16); no data in git |
+| **Amendment 003: kid's own device first** (always-on kid device, parent app on the parent's phone, PIN, time, pairing; work orders K1–K7; ADR-019/020/021 proposed with them) | [strategy/amendment-003-kids-own-devices.md](./strategy/amendment-003-kids-own-devices.md) | Decided 2026-10-10; everything else paused until K1–K7 pass |
 | Anthropic cost estimate | [plan/anthropic-costs.md](./plan/anthropic-costs.md) | Ready |
 | On-device engines | [plan/engines.md](./plan/engines.md) | Candidates verified; SP1 pending |
 | ML architecture and processes (non-Claude models) | [ml/](./ml/README.md) | Design written; nothing trained or benchmarked (SP1) |

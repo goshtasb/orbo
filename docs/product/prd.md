@@ -1,69 +1,75 @@
-# PRD — Orbo Kids v1 (Android)
+# PRD v2 — Orbo Kids (kid's own device first)
 
-**One line:** a parent turns Orbo on, hands over their phone, and Orbo keeps the child inside approved apps,
-helps them, steps in on unsafe screens, and leaves the parent a short summary.
+Status: **approved by Ashkan 2026-10-10.** Replaces PRD v1 (kept as [prd-v1.md](./prd-v1.md) for history). Direction: [Amendment 003](../strategy/amendment-003-kids-own-devices.md).
+NFRs (`nfr.md`), invariants and standards still apply except where Amendment 003 changes them.
 
-Non-functional requirements: [nfr.md](./nfr.md). Terms: [glossary.md](./glossary.md).
-UI/UX is specified only in [docs/ux](../ux/README.md) (approved 2026-10-06).
+**One line:** Orbo lives on the kid's own tablet or phone. It keeps the kid in approved apps, helps them by voice,
+steps in on unsafe screens in real time, and keeps the parent informed on their own phone, while everything the
+kid sees or says stays on the kid's device.
 
 ## Users
 
 | User | Need |
 | --- | --- |
-| Parent (phone owner, Android) | Hand off in under 10 s; private apps protected; know what happened without hovering |
-| Little kid (4–7) | Voice help, simple steps, gentle redirection |
-| Big kid (8–12) | Real answers, help when stuck, clear and kind limits |
+| Parent (owns or manages the kid's device; has their own phone) | Set up once in ≤ 10 minutes; trust it all day; get alerts and summaries on their own phone; approve requests remotely |
+| Little kid 4–7 | Voice-first help; gentle redirection; no reading required |
+| Big kid 8–12 | Real answers and help when stuck; clear, kind limits; a way to ask for more time or a new app |
 
-## Epics, stories and acceptance criteria
+## Modes
 
-### E1 Setup (first run)
-- **S1.1** As a parent, I read a plain-language notice and give consent before anything runs.
-  - AC: Orbo mode cannot start without a consent record (S-05 §5). Consent shows date and version.
-- **S1.2** As a parent, I create a kid profile (first name or nickname, age band).
-  - AC: no last name, birth date, photo or school is asked for.
-- **S1.3** As a parent, I pick approved apps.
-  - AC: messaging, email, phone, payments, browser, settings and general AI chat apps (`locked_by_default`) are off by
-    default; parent can enable browser. AI chat apps stay locked (A5, 2026-10-06).
-- **S1.4** As a parent, I grant required permissions in a guided walkthrough.
-  - AC: each permission screen states why (security.md permission table); setup can't finish with one missing.
+| Mode | Device | Status |
+| --- | --- | --- |
+| **Kid device (primary)** | Kid's own Android tablet or phone; always on | v1 |
+| Hand-off (secondary) | Parent's phone lent to the kid | Kept as built; no new work beyond bug fixes |
+| Kid device on iPhone/iPad | Kid's own iOS device | After spike SP5 (ADR-009) |
+| Max lock (Android device owner) | New or reset devices | **Not now** |
 
-### E2 Hand-off
-- **S2.1** As a parent, I start Orbo mode from the app or a Quick Settings tile in ≤ 3 taps.
-  - AC: biometric/device credential confirms; lock, DND and the persistent notice turn on; under 10 s.
-- **S2.2** As a kid, I see a home screen with only my approved apps and Orbo.
+## Epics and acceptance criteria
 
-### E3 Lock
-- **S3.1** The kid cannot leave approved apps.
-  - AC: zero escapes in the lock-escape suite (test-strategy.md), including reboot and crash.
-- **S3.2** Notifications don't appear during Orbo mode.
+### E1 Setup on the kid's device (parent does it)
+- S1.1 Parent installs Orbo on the kid's device, reads the plain-language notice, gives consent. AC: nothing runs before consent.
+- S1.2 Parent creates the kid profile: nickname, age band (4–7 / 8–12), optional interests. AC: no last name, birthday, photo or school.
+- S1.3 Parent picks approved apps and websites. AC: messaging, browsers, stores, settings and AI chat apps off by default.
+- S1.4 Parent sets a **parent PIN** (4–6 digits) on the kid's device. AC: stored only as a salted hash in Keystore-backed storage.
+- S1.5 Guided permission walkthrough (accessibility, overlay, notifications, mic, device admin, usage access). AC: setup cannot finish with one missing; each screen says why.
+- S1.6 Parent pairs the kid's device with their own phone by scanning a QR code. AC: pairing works without accounts or email; it can be skipped and done later.
 
-### E4 Floating Orbo
-- **S4.1** Orbo floats over approved apps; the kid can drag it; it wobbles when listening and speaking.
-- **S4.2** Orbo never covers system buttons the kid needs inside an approved app.
+### E2 Always-on protection (kid device)
+- S2.1 Orbo is the home screen and shows only approved apps. AC: protection active from boot, without any hand-off step.
+- S2.2 A non-approved app or blocked site shows Orbo's "not in your apps" screen and returns home. AC: ≤ 1 s, no flash of the blocked app's content longer than one frame where measurable.
+- S2.3 Settings, app stores, uninstall and protection toggles are guarded by the parent PIN. AC: kid cannot reach them without the PIN.
+- S2.4 Tamper (accessibility or device admin turned off, Orbo force-stopped): fail closed. AC: device shows "Orbo needs a grown-up" until the PIN; the parent phone gets an alert when paired.
+- S2.5 Persistent, visible "Orbo is on" indicator. AC: always present (Invariant 5).
 
-### E5 Ask Orbo
-- **S5.1** The kid taps Orbo and asks a question by voice; Orbo answers aloud.
-  - AC: simple asks answered in ≤ 2 s (nfr.md); sensitive topics get the scripted answer and a parent flag.
-- **S5.2** The kid asks "what's this?" about the screen; Orbo explains in steps.
-- **S5.3** If the parent enabled cloud help, hard questions go to Claude via the relay, text only.
+### E3 Guardian (unchanged from v1 E6)
+- Rules + optional on-device model; steps in with the scripted line; fail closed. AC: eval gates per band; step-in ≤ 1.5 s p95.
 
-### E6 Guardian
-- **S6.1** On an unsafe screen, Orbo steps in with a scripted line and returns to an approved app.
-  - AC: eval gates (eval-spec.md) met for both age bands; fail closed on any error.
-- **S6.2** Little-kid and big-kid profiles behave per the taxonomy's age-band actions.
+### E4 Floating Orbo and Ask Orbo (unchanged from v1 E4/E5)
+- Tap to ask by voice; "where do I tap?" pointing; scripted answers for sensitive topics; optional cloud help through the relay, off by default.
 
-### E7 Exit and summary
-- **S7.1** The parent exits with biometric/device credential from Orbo or the notice.
-- **S7.2** The parent sees: duration, apps used, step-ins with category and time.
-  - AC: never shows screen text, questions or answers. Summaries auto-delete after 30 days.
+### E5 Time
+- S5.1 Daily time limit per day of week; S5.2 schedules (bedtime, school hours) with allowed-app exceptions (e.g. reading app);
+  S5.3 warning at 5 and 2 minutes, then "time's up" lock. AC: limits survive reboot and clock changes.
 
-### E8 Parental rights (COPPA)
-- **S8.1** The parent can view, export and delete all stored data, and withdraw consent (deletes everything).
+### E6 Requests (kid → parent)
+- S6.1 Kid asks Orbo for more time or a new app. S6.2 Parent approves or denies on their phone, or enters the PIN on the kid's device.
+- AC: works offline on the kid's device by PIN; the remote path when paired; requests carry no content beyond app name and minutes asked.
 
-## Out of scope for v1
-iPhone; remote control from another phone; the kid's own device; open chat or companionship; training on
-any user data; custom Orbo voice.
+### E7 Parent app (parent's phone)
+- S7.1 Kid cards: today's time, apps used, step-ins. S7.2 Alerts for flagged step-ins and tamper, near real time when online.
+- S7.3 Approve requests. S7.4 Change apps, sites, limits, schedules remotely. S7.5 One-time unlock code for the kid's device.
+- AC: shows events only (time, app, category, minutes); never screen text, questions, answers, URLs, screenshots or audio.
 
-## Success metrics (beta)
-See spec targets in [nfr.md](./nfr.md) and [eval-spec.md](../quality/eval-spec.md); product metric:
-≥ 60% of parents reuse Orbo within 7 days.
+### E8 Hand-off mode (secondary)
+- As built in v1 (P8, H1, K1–K4, X1, P9). Bug fixes only.
+
+### E9 Parental rights (COPPA)
+- View, export and delete everything on both devices; withdraw consent deletes everything and unpairs. AC: deletion propagates to the relay queue.
+
+## Out of scope (v1)
+Max lock; iPhone/iPad until SP5 passes; location; message transcripts or screenshots to parents; open AI chat or
+companionship; training on any user data; custom Orbo voice; Play Store launch (decided later).
+
+## Success (local, before any pilot)
+On the S10+ in kid-device mode: all E2 escape tests pass, guardian steps in on the three real screens, Ask Orbo
+speaks, time limits enforce, a paired parent phone receives an alert and approves a request. Pilot planning only after that.
