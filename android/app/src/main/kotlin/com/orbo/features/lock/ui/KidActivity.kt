@@ -42,6 +42,9 @@ class KidActivity : FragmentActivity() {
     @Inject lateinit var lockApi: com.orbo.features.lock.LockApi
     @Inject lateinit var kidMode: KidModeState
     @Inject lateinit var installedApps: com.orbo.shared.apps.InstalledApps
+    @Inject lateinit var kidDevice: com.orbo.features.kiddevice.KidDeviceApi
+    /** Amendment 003: the kid's own device runs always-on; the HOME role plus the guardian's block screen are the lock, not pinning. */
+    private val kidDeviceMode: Boolean get() = intent.getBooleanExtra(com.orbo.features.kiddevice.EXTRA_KID_DEVICE, false)
     private var sessionId: String = ""
     private val viewModel: KidHomeViewModel by viewModels()
 
@@ -88,6 +91,7 @@ class KidActivity : FragmentActivity() {
 
     /** SP2: DND + screen pinning, and the unpin watchdog for the whole session, also while an approved app is in front. */
     private fun protect() {
+        if (kidDeviceMode) return
         lock.engage(this)
         lock.watchUnpin { reason ->
             Log.i("OrboExit", "source: unexpected unpin ($reason)")
@@ -112,6 +116,16 @@ class KidActivity : FragmentActivity() {
 
     /** X1: on success the exit flow ends the session, opens P9 and finishes this activity; the overlay stops here. */
     private fun requestExit() {
+        if (kidDeviceMode) {
+            // PIN, then the parent panel; the day session keeps running and Home still returns to K1.
+            lifecycleScope.launch {
+                if (kidDevice.confirmParentPin(this@KidActivity, getString(com.orbo.R.string.kd_pin_prompt_title), getString(com.orbo.R.string.kd_pin_enter))) {
+                    Log.i("OrboExit", "kid device: parent panel")
+                    startActivity(Intent(this@KidActivity, Class.forName("com.orbo.MainActivity")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                }
+            }
+            return
+        }
         lifecycleScope.launch {
             lock.release(this@KidActivity) // unpin first so the system unlock prompt is reachable
             if (handoff.requestExit(this@KidActivity, sessionId)) { guardian.stop(); overlay.stop(this@KidActivity); kidMode.end() }
@@ -130,6 +144,9 @@ class KidActivity : FragmentActivity() {
 
 class LockApiImpl @Inject constructor(private val lock: LockController, private val kidMode: KidModeState) : LockApi {
     override fun missingProtections(): Set<String> = lock.missing()
+
+    override fun isHomeRoleHeld(): Boolean = lock.isHomeRoleHeld()
+    override fun requestHomeRoleIntent(): Intent = lock.requestHomeRoleIntent()
 
     override fun returnToKidTask(context: Context, openPackage: String?) {
         val active = kidMode.active ?: return

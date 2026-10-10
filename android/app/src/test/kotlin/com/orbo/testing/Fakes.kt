@@ -29,6 +29,8 @@ class FakeProfiles(initial: SettingsSnapshot = SettingsSnapshot()) : ProfileRepo
     override suspend fun remove(profileId: String) { store.updateData { s -> s.copy(profiles = s.profiles.filterNot { it.id == profileId }) } }
     override suspend fun recordConsent(record: ConsentRecord) { store.updateData { it.copy(consent = record) } }
     override suspend fun setActiveSession(session: com.orbo.shared.profile.ActiveSession?) { store.updateData { it.copy(activeSession = session) } }
+    override suspend fun setDeviceRole(role: String?, kidDeviceProfileId: String?) { store.updateData { it.copy(deviceRole = role, kidDeviceProfileId = kidDeviceProfileId) } }
+    override suspend fun setParentPin(pin: com.orbo.shared.profile.ParentPin?) { store.updateData { it.copy(parentPin = pin) } }
 }
 
 class FakeUnlock(private val result: Boolean) : ParentUnlock {
@@ -67,4 +69,7 @@ class FakeLock(private val missing: Set<String> = emptySet()) : com.orbo.feature
     override fun missingProtections(): Set<String> = missing
     val returned = ArrayList<String?>()
     override fun returnToKidTask(context: android.content.Context, openPackage: String?) { returned += openPackage }
+    var homeRole = true
+    override fun isHomeRoleHeld(): Boolean = homeRole
+    override fun requestHomeRoleIntent() = android.content.Intent("role")
 }

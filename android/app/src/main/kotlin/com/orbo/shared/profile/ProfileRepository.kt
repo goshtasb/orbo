@@ -12,6 +12,9 @@ interface ProfileRepository {
     suspend fun recordConsent(record: ConsentRecord)
     /** Marks Orbo mode running (or null = ended) so a process restart can resume locked. */
     suspend fun setActiveSession(session: ActiveSession?)
+    /** Amendment 003: `parent_phone`, `kid_device` (with the kid it belongs to) or null = not chosen yet. */
+    suspend fun setDeviceRole(role: String?, kidDeviceProfileId: String?)
+    suspend fun setParentPin(pin: ParentPin?)
 }
 
 /** Encrypted DataStore implementation (ADR-010). */
@@ -34,6 +37,14 @@ class DataStoreProfileRepository(private val store: DataStore<SettingsSnapshot>)
 
     override suspend fun setActiveSession(session: ActiveSession?) {
         store.updateData { it.copy(activeSession = session) }
+    }
+
+    override suspend fun setDeviceRole(role: String?, kidDeviceProfileId: String?) {
+        store.updateData { it.copy(deviceRole = role, kidDeviceProfileId = kidDeviceProfileId) }
+    }
+
+    override suspend fun setParentPin(pin: ParentPin?) {
+        store.updateData { it.copy(parentPin = pin) }
     }
 }
 

@@ -38,6 +38,8 @@ import javax.inject.Inject
 @AndroidEntryPoint
 class MainActivity : FragmentActivity() {
     @Inject lateinit var lock: LockApi
+    @Inject lateinit var kidDevice: com.orbo.features.kiddevice.KidDeviceApi
+    @Inject lateinit var profiles: com.orbo.shared.profile.ProfileRepository
     private val handoff: HandoffViewModel by viewModels()
     private val summaryToOpen = mutableStateOf<String?>(null)
     private val refusal = mutableStateOf<Refusal?>(null)
@@ -46,7 +48,18 @@ class MainActivity : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         summaryToOpen.value = intent.getStringExtra("summaryId")
-        setContent { OrboTheme { ParentRoot() } }
+        setContent {
+            OrboTheme {
+                // Amendment 003: one APK, two roles. The hand-off home (P8) is the parent-phone role; the kid-device role gets its own root.
+                val role by kidDevice.state.collectAsState(initial = null)
+                val r = role
+                when {
+                    r == null -> Unit // store not read yet
+                    r.role == com.orbo.features.kiddevice.DeviceRole.parent_phone -> ParentRoot()
+                    else -> com.orbo.features.kiddevice.ui.KidDeviceRoot(kidDevice, profiles, this, r, onParentPhone = {})
+                }
+            }
+        }
     }
 
     /** X1 ends in P9: the exit flow re-delivers this running activity an intent carrying the session id. */

@@ -58,6 +58,7 @@ flowchart LR
 | `features/ask` | Mic capture, routing a question through the brain, speaking the answer | Storing questions or answers |
 | `features/summary` | Writing and showing the parent summary | Storing screen text |
 | `features/setup` | Consent, profiles, allowlist, permission walkthrough | Starting Orbo mode without consent |
+| `features/kiddevice` | Device role, parent PIN, kid-device setup, day session, always-on entry (amendment 003, ADR-019) | Reading screens, deciding what is unsafe |
 | `relay/` | Authenticating installs, forwarding text questions to Claude, rate limits | Storing or logging bodies |
 
 ## Runtime
